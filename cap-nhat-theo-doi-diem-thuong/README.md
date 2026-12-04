@@ -61,3 +61,16 @@ python3 /tmp/mens-commerce-addon/verify.py
 ## Phục hồi
 
 Installer in đường dẫn `SAO LUU: /home/.../mens-commerce-backup-...`. Nếu build thất bại, **không chạy deploy**; dùng bản sao lưu đó để khôi phục từng file đã thay đổi. Các file Java/HTML/CSS mới nằm trong `src/...` có thể xóa sau khi kiểm tra chúng thuộc đúng bản vá. Dữ liệu database mới không tự xóa vì tránh phá hủy dữ liệu.
+## Vá tương thích OrderService có `placeInternal(...)` (04/12/2026)
+
+Một số phiên bản mua hàng vãng lai trả về `new OrderReceipt(code,total,payment)` thay vì `paymentMethod`. Bộ cài nguyên gốc sẽ dừng với thông báo `thieu return new OrderReceipt` dù phương thức có tồn tại. Trước khi thực hiện `--check` / `--apply`, cập nhật bộ cài đã giải nén:
+
+```bash
+cd /workspaces/mens-store
+git fetch origin main
+git show FETCH_HEAD:cap-nhat-theo-doi-diem-thuong/fix-order-receipt.py > /tmp/mens-commerce-addon/fix-order-receipt.py
+python3 /tmp/mens-commerce-addon/fix-order-receipt.py /tmp/mens-commerce-addon/install.py
+python3 /tmp/mens-commerce-addon/install.py /workspaces/mens-store/mens-store --check
+```
+
+Bản sửa chỉ cập nhật **script cài đặt** và lưu bản sao lưu; không chỉnh dự án Java, SQL, Docker trước khi thực hiện `--apply`. Có kiểm thử riêng cho cấu trúc `placeDirect() / placeInternal()` và biến `payment`, cũng như trường hợp `paymentMethod` cũ. Nếu bước kiểm tra vẫn báo lỗi khác phiên bản, **không ép cài**.
