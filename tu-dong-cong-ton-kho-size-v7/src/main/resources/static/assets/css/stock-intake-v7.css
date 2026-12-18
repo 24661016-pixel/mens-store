@@ -1,0 +1,8 @@
+/* MENS STORE V7: mode switch and live aggregate preview. */
+.msiv7-mode {display:flex;align-items:flex-end;flex-wrap:wrap;gap:12px;background:#f8f4ee;border:1px solid #e8d9c7;border-radius:12px;padding:12px 14px;margin:0 0 16px}
+.msiv7-mode label {display:flex;flex-direction:column;gap:5px;font-weight:700;font-size:.9rem;color:#3e3934}
+.msiv7-mode select {border:1px solid #d7c7b8;border-radius:8px;background:#fff;padding:10px 12px;font:inherit;color:#272522;max-width:100%;min-width:260px}
+.msiv7-hint {margin:0;flex:1;min-width:220px;color:#6b5a4d;line-height:1.5;font-size:.85rem}
+.msiv7-aggregate {font-weight:800;color:#8f4c2c}
+.msiv7-notice {font-size:.84rem;color:#715c47;padding:8px 0 0}
+@media(max-width:550px){.msiv7-mode select{width:100%;min-width:0}.msiv7-mode label{width:100%}.msiv7-hint{min-width:0}}
