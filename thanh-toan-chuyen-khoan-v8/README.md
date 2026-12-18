@@ -57,3 +57,32 @@ Truy cập trang `/dat-hang`. Tùy chọn **Chuyển khoản** phải có thể 
 - Không chạy `docker compose down -v`, `docker volume prune`; không gửi file `.env` cho người khác.
 
 Mã nguồn ZIP đầy đủ V8 bao gồm `install.py`, `configure_bank.py`, `rollback.py`, `TEST_REPORT.md` và kiểm thử 7/7 đạt trên bản tham chiếu. Bản thử **chưa** chạy trên MySQL/Codespace thực tế.
+
+## Vá mã nguồn (khuyến nghị trước khi nhận tiền)
+
+Bản gốc của MENS STORE có số tài khoản fallback chưa được xác minh. Sau khi đã kiểm tra Codespaces và sao lưu database, loại bỏ fallback, đồng thời hiển thị **tên chủ tài khoản** ở checkout:
+
+```bash
+cd /workspaces/mens-store
+git fetch origin main
+git show FETCH_HEAD:thanh-toan-chuyen-khoan-v8/install.py > /tmp/install-bank-v8.py
+cd /workspaces/mens-store/mens-store
+python3 /tmp/install-bank-v8.py . --check
+# CHI KHI CHECK OK, DA SAO LUU va MYSQL KHOE:
+python3 /tmp/install-bank-v8.py . --apply
+mvn -DskipTests compile
+```
+
+Nếu Maven báo `BUILD SUCCESS` và Docker không còn lỗi storage, mới dùng `docker compose up -d --build web`. Khi `--check` báo không tương thích, **dừng**, không tự thay các file Java đã tùy chỉnh.
+
+Khi cần hoàn tác source vừa vá:
+
+```bash
+cd /workspaces/mens-store
+git show FETCH_HEAD:thanh-toan-chuyen-khoan-v8/rollback.py > /tmp/rollback-bank-v8.py
+python3 /tmp/rollback-bank-v8.py '<THU_MUC_BACKUP_IN_RA>' --check
+# CHI KHI CHECK OK:
+python3 /tmp/rollback-bank-v8.py '<THU_MUC_BACKUP_IN_RA>' --apply
+```
+
+Quan trọng: không chạy lệnh thêm hàng/đặt hàng thử nếu MySQL chưa an toàn. Không tự chuyển tiền trong kiểm thử QR.
