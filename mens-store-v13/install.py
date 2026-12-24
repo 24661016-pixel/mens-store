@@ -89,7 +89,8 @@ def patch_java(path,s):
         '''+shared%(('m',)*4))
     return s.rstrip()+'\n// '+V+'\n'
 
-def plan(root):
+def _generate(root, *, admin_only):
+    """Only the backup matcher asks for a reconstruction of the former storefront."""
     def read(path): return (root/path).read_text(encoding="utf-8")
     changes={}
     def stage(path,value):
@@ -112,6 +113,11 @@ def plan(root):
         prop+='\n# '+V+'\nspring.jpa.hibernate.ddl-auto=none\nspring.jpa.open-in-view=false\n'
     stage(RES+'application.properties',prop)
     for p in (HERE/'assets').iterdir():
+        if admin_only and p.suffix=='.webp': continue
+        if admin_only and p.name=='studio.js':
+            js=p.read_text()
+            stage(A+p.name,js[:js.index('  // The only replacements')]+js[js.index("  document.addEventListener('submit'"):])
+            continue
         if p.name=='chart.js.gz': stage(A+'chart.js',gzip.decompress(p.read_bytes()))
         elif p.is_file(): stage(A+p.name,p.read_bytes())
     for p in (HERE/'java').rglob('*.java'):
@@ -147,6 +153,7 @@ def plan(root):
         stage(JAVA+name,code)
     stage('src/test/java/com/example/mens_store/service/RevenueServiceTest.java',(HERE/'tests/RevenueServiceTest.java').read_bytes())
     for path in ['config/CustomerPrincipal.java','config/SecurityConfig.java','controller/ShopController.java','controller/AdminController.java']:
+        if admin_only and path=='controller/ShopController.java': continue
         stage(JAVA+path,patch_java(path,read(JAVA+path)))
     commerce=JAVA+"service/MensCommerce.java"
     if (root/commerce).is_file():
@@ -183,6 +190,7 @@ def plan(root):
     menu='\n'.join('<a th:href="@{'+route+'}"><i class="bi bi-'+icon+'"></i>'+html.escape(title)+'</a>' for route,title,icon in nav)
     for p in (HERE/'templates').rglob('*.html'):
         k=p.relative_to(HERE/'templates').as_posix()
+        if admin_only and not k.startswith('admin/'): continue
         s=p.read_text().replace('<!--LINKS-->',menu).replace('<!--ORDERLINK-->',orderlink).replace('<!--TRACK-->',track).replace('<!--REWARDS-->',rewards).replace('<!--AVATAR-->',avatar)
         if k=='admin/dashboard.html':
             for status in ['CHO_XAC_NHAN','DA_XAC_NHAN','DANG_GIAO','HOAN_TAT','DA_HUY']:
@@ -196,6 +204,7 @@ def plan(root):
 <script defer th:src="@{/assets/studio/studio.js}"></script>'''
     for p in (root/T).rglob('*.html'):
         k=p.relative_to(root/T).as_posix()
+        if admin_only and not k.startswith('admin/'): continue
         if (HERE/'templates'/k).exists() or k=='admin/nav.html': continue
         s=original=p.read_text()
         if '<!-- '+V+' -->' in s: continue
@@ -259,9 +268,29 @@ def plan(root):
             if k=='fragments.html' and 'bootstrap.min.css' not in s:
                 s=s.replace('<link rel="stylesheet"', '<link rel="stylesheet" th:href="@{/vendor/bootstrap/bootstrap.min.css}">\n    <link rel="stylesheet"',1)
         if s!=original: stage(T+k,s.rstrip()+'\n<!-- '+V+' -->\n')
-    style=RES+'static/assets/css/style.css'
-    stage(style,re.sub(r"@import url\(['\"]https://fonts.googleapis.com/[^\n]+",'',read(style)))
+    if admin_only:
+        layout='admin/studio-layout'
+        paths={T+p.relative_to(root/T).as_posix() for p in (root/T/'admin').rglob('*.html')}
+        paths.update(k for k in changes if k.startswith(T+'admin/'))
+        for path in paths:
+            if path==T+layout+'.html': continue
+            source=changes[path].decode() if path in changes else read(path)
+            text=re.sub(r'~\{fragments\s*::\s*head\(', '~{'+layout+' :: head(',source)
+            text=re.sub(r'~\{studio\s*::\s*(filters|pages)\(',r'~{'+layout+r' :: \1(',text)
+            changes.pop(path,None)
+            stage(path,text)
+    else:
+        style=RES+'static/assets/css/style.css'
+        stage(style,re.sub(r"@import url\(['\"]https://fonts.googleapis.com/[^\n]+",'',read(style)))
     return changes
+
+def plan(root):
+    from storefront import restore
+    changes=_generate(root,admin_only=True)
+    client=restore(root, HERE, JAVA, RES, V, _generate)
+    if changes.keys() & client.keys():
+        raise ValueError('Tệp giao diện cửa hàng bị đưa vào phần quản trị.')
+    return {**changes,**client}
 
 
 def atomic(path,data):
@@ -320,9 +349,13 @@ def verify_archive(root,archive):
     with zipfile.ZipFile(archive) as jar:
         prefix='BOOT-INF/classes/'
         for path in ['templates/admin/revenue.html','templates/admin/studio-nav.html',
-                     'static/assets/studio/revenue.js']:
+                     'templates/admin/studio-layout.html','static/assets/studio/revenue.js',
+                     'templates/home.mens.html','templates/products.html','templates/fragments.html',
+                     'templates/cart.html','templates/checkout.html','templates/detail.html']:
             if jar.read(prefix+path)!=(root/RES/path).read_bytes():
                 raise ValueError('Gói web chưa cập nhật '+path)
+            if path.startswith('templates/') and not path.startswith('templates/admin/') and b'/assets/studio/' in jar.read(prefix+path):
+                raise ValueError('Cửa hàng vẫn đang tải giao diện quản trị '+path)
         app=prefix+'com/example/mens_store/'
         if (b'hasStaffGrant' not in jar.read(app+'config/SecurityConfig.class') or
             b'/doanh-thu' not in jar.read(app+'controller/RevenueController.class')):
@@ -346,11 +379,13 @@ def deploy(root,prev,wanted):
             return r.read(2000000)
     for i in range(65):
         try:
-            if (get('/assets/studio/studio.css')==expected and get('/assets/studio/revenue.js')==script and
-                b'/dang-nhap' in get('/quan-tri/doanh-thu') and b'ms-hero' in get('/') and
-                b'ms-filter' in get('/san-pham') and b'ms-form' in get('/lien-he') and
+            shop=[get('/'),get('/san-pham')]
+            if (all(b'<html' in page.lower() and b'/assets/studio/' not in page and
+                    b'ms-hero' not in page and b'ms-filter' not in page for page in shop) and
+                get('/assets/studio/studio.css')==expected and get('/assets/studio/revenue.js')==script and
+                b'/dang-nhap' in get('/quan-tri/doanh-thu') and
                 b'/dang-nhap' in get('/dang-nhap')):
-                print('V13.1 OK | mens-store | Đăng nhập Admin rồi mở /quan-tri/doanh-thu')
+                print('V13.2 OK | Giao diện cửa hàng ban đầu | Admin mới /quan-tri/doanh-thu')
                 return
         except OSError: pass
         time.sleep(2)
@@ -358,10 +393,12 @@ def deploy(root,prev,wanted):
 
 def install(root,changes,live=False):
     prev,wanted=preflight(root) if live else (None,None)
-    backup=Path(tempfile.mkdtemp(prefix='mens-store-v13-',dir=Path.home()))
+    backup=Path(tempfile.mkdtemp(prefix='mens-store-admin-132-',dir=Path.home()))
     before={}
     for key in changes:
         p=root/key
+        if p.resolve()!=p or root not in p.resolve().parents:
+            raise ValueError('Đường dẫn không an toàn '+key)
         before[key]=p.read_bytes() if p.is_file() else None
         if before[key] is not None:
             dst=backup/key
@@ -375,13 +412,16 @@ def install(root,changes,live=False):
             p=root/key
             if (p.read_bytes() if p.is_file() else None)!=before[key]:
                 raise ValueError('Tệp vừa được chỉnh sửa trong lúc cài '+key)
-            atomic(p,data)
+            if data is None: p.unlink()
+            else: atomic(p,data)
             written.append(key)
+        if plan(root):
+            raise ValueError('Kiểm tra lại mã sau cập nhật chưa đạt.')
         if live: deploy(root,prev,wanted)
     except BaseException:
         for key in reversed(written):
             p=root/key
-            if not p.is_file() or p.read_bytes()!=changes[key]:
+            if p.is_symlink() or (p.read_bytes() if p.is_file() else None)!=changes[key]:
                 print('Giữ nguyên tệp đã chỉnh riêng',key)
                 continue
             if before[key] is None: p.unlink()
@@ -405,7 +445,7 @@ if __name__=='__main__':
     args=parser.parse_args()
     root=args.app.resolve()
     changes=plan(root)
-    print('mens-store V13.1 |',len(changes),'tệp cần cập nhật |',root,flush=True)
+    print('mens-store V13.2 | Chỉ nâng cấp Admin |',len(changes),'tệp cần cập nhật |',root,flush=True)
     if not args.check:
         install(root,changes,args.deploy)
         if args.apply: print('Đã cập nhật mã nguồn. Chưa khởi động lại web.')

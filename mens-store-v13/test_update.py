@@ -23,23 +23,66 @@ class UpdateTests(unittest.TestCase):
         (self.app/'compose.yaml').write_text('services: {}\n')
         self.before=fingerprint(self.app)
 
+    def shop(self):
+        paths=fingerprint(self.app)
+        return {k:v for k,v in paths.items() if
+                (k.startswith(install.T) and not k.startswith(install.T+'admin/'))
+                or (k.startswith(install.RES+'static/') and not k.startswith(install.A))
+                or k.endswith(('/ShopController.java','/OrderService.java','/BankTransferService.java',
+                               '/MensTransferMemo.java','/VietQrLocalRenderer.java'))}
+
     def test_install_twice(self):
+        original=self.shop()
         with patch.object(Path,'home',return_value=self.home):
             install.install(self.app,install.plan(self.app))
         self.assertEqual(install.plan(self.app),{})
+        self.assertEqual(original,self.shop())
         after=fingerprint(self.app)
         for path,digest in self.before.items():
             if path in ('.env','compose.yaml') or path.endswith(('VietQrLocalRenderer.java','BankTransferService.java','MensTransferMemo.java','OrderService.java')):
                 self.assertEqual(after[path],digest)
         tmpl=self.app/install.T
         for page in (tmpl/'admin').glob('*.html'):
-            if page.name in ('nav.html','studio-nav.html'): continue
+            if page.name in ('nav.html','studio-nav.html','studio-layout.html'): continue
             if '<body' in page.read_text():
                 self.assertEqual(page.read_text().count('admin/studio-nav :: shell'),1,page.name)
         sec=(self.app/install.JAVA/'config/SecurityConfig.java').read_text()
         self.assertIn('"/api/v1/**").hasRole("ADMIN")',sec)
         self.assertIn('"/quan-tri/**"',sec)
         self.assertTrue((self.app/install.A/'chart.js').stat().st_size>100000)
+
+    def test_restore_and_rollback(self):
+        original=self.shop()
+        # Emulate a V13 source backup and the previous generation of customer pages.
+        old=install._generate(self.app,admin_only=False)
+        if install.T+'home.mens.html' not in old:
+            self.skipTest('Cần nguồn trước V13 để mô phỏng cài đặt ban đầu.')
+        backup=self.home/'mens-store-v13-example'
+        backup.mkdir()
+        added=[]
+        for k,v in old.items():
+            p=self.app/k
+            if p.is_file():
+                (backup/k).parent.mkdir(parents=True,exist_ok=True)
+                shutil.copy2(p,backup/k)
+            else:
+                added.append(k)
+            install.atomic(p,v)
+        (backup/'new-files.json').write_text(install.json.dumps(added))
+        written=fingerprint(self.app)
+        with patch.object(Path,'home',return_value=self.home):
+            file=self.app/install.T/'products.html'
+            old_data=file.read_bytes()
+            file.write_bytes(old_data+b'<!-- local changes -->')
+            with self.assertRaises(ValueError):install.plan(self.app)
+            file.write_bytes(old_data)
+            with patch.object(install,'preflight',return_value=(None,[])), \
+                 patch.object(install,'deploy',side_effect=RuntimeError('test')):
+                with self.assertRaises(RuntimeError):install.install(self.app,install.plan(self.app),True)
+            self.assertEqual(fingerprint(self.app),written)
+            install.install(self.app,install.plan(self.app))
+        self.assertEqual(original,self.shop())
+        self.assertEqual(install.plan(self.app),{})
 
     def test_failed_build_restores_source(self):
         with patch.object(Path,'home',return_value=self.home), \
