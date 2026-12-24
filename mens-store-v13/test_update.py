@@ -42,7 +42,10 @@ class UpdateTests(unittest.TestCase):
             if path in ('.env','compose.yaml') or path.endswith(('VietQrLocalRenderer.java','BankTransferService.java','MensTransferMemo.java','OrderService.java')):
                 self.assertEqual(after[path],digest)
         tmpl=self.app/install.T
-        self.assertIn('MENS_HOME_133',(tmpl/'home.mens.html').read_text())
+        self.assertIn('collection-133.css(v=134)',(tmpl/'home.mens.html').read_text())
+        if (tmpl/'admin/mens-customer-care.html').is_file():
+            self.assertEqual(1,(tmpl/'admin/mens-customer-care.html').read_text().count('admin/refund-form :: settle'))
+        self.assertIn('MENS_HOME_133' ,(tmpl/'home.mens.html').read_text())
         self.assertIn('access-133.css',(tmpl/'login.html').read_text())
         self.assertIn('admin/receipts :: ledger',(tmpl/'admin/revenue.html').read_text())
         for page in (tmpl/'admin').glob('*.html'):

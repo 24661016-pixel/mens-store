@@ -20,7 +20,7 @@
       <td th:text="${o.code()}"></td><td th:text="${#temporals.format(o.createdAt(),'dd/MM/yyyy HH:mm')}"></td>
       <td th:text="${#numbers.formatInteger(o.total(),1,'POINT')+' ₫'}"></td>
       <td th:text="${orderStatusLabels[o.status()]}"></td>
-      <td><a class="link" th:href="@{/quan-tri/don-hang/{id}(id=${o.id()})}">Xem đơn →</a></td>
+      <td><a class="btn btn-dark btn-small process-order" th:href="@{/quan-tri/don-hang/{id}(id=${o.id()})}">Xem / xử lý</a></td>
     </tr><tr th:if="${report.orders().isEmpty()}"><td colspan="5">Chưa có đơn trong kỳ.</td></tr></tbody>
   </table></section>
   <div class="ops-tabs"><a th:href="@{/quan-tri/san-pham}">Còn hàng <b th:text="${report.stock().selling()}"></b></a>

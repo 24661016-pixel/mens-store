@@ -120,7 +120,9 @@ def _generate(root, *, admin_only):
             continue
         if p.name=='chart.js.gz': stage(A+'chart.js',gzip.decompress(p.read_bytes()))
         elif p.is_file(): stage(A+p.name,p.read_bytes())
+    care=all((root/key).is_file() for key in [JAVA+'controller/MensAdminCareController.java',JAVA+'config/MensCareSchema.java',T+'admin/mens-customer-care.html'])
     for p in (HERE/'java').rglob('*.java'):
+        if p.name=='RefundController.java' and not care: continue
         text=p.read_text()
         if p.name in ("RevenueRepository.java","ReceiptRepository.java"):
             sized=(root/JAVA/'config/SizeSchema.java').is_file() or 'kich_co' in read(JAVA+'repository/OrderRepository.java')
@@ -281,6 +283,24 @@ def _generate(root, *, admin_only):
             source=changes[path].decode() if path in changes else read(path)
             text=re.sub(r'~\{fragments\s*::\s*head\(', '~{'+layout+' :: head(',source)
             text=re.sub(r'~\{studio\s*::\s*(filters|pages)\(',r'~{'+layout+r' :: \1(',text)
+            if care and path==T+'admin/mens-customer-care.html' and 'admin/refund-form :: settle' not in text:
+                text=text.replace('th:text="${r.reason()}"', 'th:text="${r.kind()==\'RETURN\' ? (returnReasons[r.reason()] ?: r.reason()) : r.reason()}"')
+                anchor='<span th:text="${r.status()}"></span>' 
+                text=once(text,anchor,'''<span th:switch="${r.status()}">
+              <span th:case="'MOI'">Mới</span>
+              <span th:case="'DANG_XU_LY'">Đang kiểm tra</span>
+              <span th:case="'CHAP_NHAN'">Đã chấp nhận</span>
+              <span th:case="'TU_CHOI'">Đã từ chối</span>
+              <span th:case="'HOAN_THANH'">Đã xử lý</span>
+              <span th:case="*" th:text="${r.status()}"></span>
+            </span>
+            <th:block th:if="${r.kind()=='RETURN' and r.status()=='HOAN_THANH'}">
+              <div th:replace="~{admin/refund-form :: settle}"></div>
+            </th:block>''')
+                text=text.replace('Hoàn tất xử lý thủ công','Xác nhận đã nhận hàng trả')
+                text=re.sub(r'<p class="mens-small">Chấp nhận trả hàng.*?</p>', '<p class="mens-small">Sau khi nhận lại hàng và trả tiền cho khách, chọn Ghi nhận hoàn tiền. Cửa hàng thực hiện chuyển tiền và nhập kho riêng.</p>',text,count=1)
+            if path==T+'admin/order-queue.html':
+                text=text.replace('/assets/studio/studio.css}', '/assets/studio/studio.css(v=134)}')
             changes.pop(path,None)
             stage(path,text)
     else:
@@ -357,7 +377,7 @@ def verify_archive(root,archive):
         prefix='BOOT-INF/classes/'
         for path in ['templates/admin/revenue.html','templates/admin/studio-nav.html',
                      'templates/admin/studio-layout.html','static/assets/studio/revenue.js',
-                     'templates/admin/receipts.html','templates/login.html','static/assets/studio/access-133.css',
+                     'templates/admin/receipts.html','templates/admin/refund-form.html','templates/login.html','static/assets/studio/access-133.css',
                      'static/assets/studio/collection-133.css','static/assets/studio/receipts.css',
                      'templates/home.mens.html','templates/products.html','templates/fragments.html',
                      'templates/cart.html','templates/checkout.html','templates/detail.html']:
@@ -366,7 +386,8 @@ def verify_archive(root,archive):
             if path not in ('templates/home.mens.html','templates/login.html') and path.startswith('templates/') and not path.startswith('templates/admin/') and b'/assets/studio/' in jar.read(prefix+path):
                 raise ValueError('Cửa hàng vẫn đang tải giao diện quản trị '+path)
         app=prefix+'com/example/mens_store/'
-        if (app+'repository/ReceiptRepository.class' not in jar.namelist() or
+        if (app+'service/RefundService.class' not in jar.namelist() or
+            app+'repository/ReceiptRepository.class' not in jar.namelist() or
             b'hasStaffGrant' not in jar.read(app+'config/SecurityConfig.class') or
             b'/doanh-thu' not in jar.read(app+'controller/RevenueController.class')):
             raise ValueError('Gói web thiếu bản sửa đăng nhập hoặc chức năng doanh thu.')
@@ -396,7 +417,7 @@ def deploy(root,prev,wanted):
                 b'/dang-nhap' in get('/quan-tri/doanh-thu') and
                 b'collection-133.css' in get('/') and b'access-133.css' in get('/dang-nhap') and
                 get('/assets/studio/receipts.css')==(root/A/'receipts.css').read_bytes()):
-                print('V13.3 OK | Trang chủ và đăng nhập | Chi tiết thu tiền /quan-tri/doanh-thu')
+                print('V13.4 OK | Trang chủ, xử lý đơn và doanh thu sau trả hàng /quan-tri/doanh-thu')
                 return
         except OSError: pass
         time.sleep(2)
@@ -404,7 +425,7 @@ def deploy(root,prev,wanted):
 
 def install(root,changes,live=False):
     prev,wanted=preflight(root) if live else (None,None)
-    backup=Path(tempfile.mkdtemp(prefix='mens-store-133-',dir=Path.home()))
+    backup=Path(tempfile.mkdtemp(prefix='mens-store-134-',dir=Path.home()))
     before={}
     for key in changes:
         p=root/key
@@ -456,7 +477,7 @@ if __name__=='__main__':
     args=parser.parse_args()
     root=args.app.resolve()
     changes=plan(root)
-    print('mens-store V13.3 | Trang chủ, đăng nhập và báo cáo thu tiền |',len(changes),'tệp cần cập nhật |',root,flush=True)
+    print('mens-store V13.4 | Trang chủ, xử lý đơn và tiền trả hàng |',len(changes),'tệp cần cập nhật |',root,flush=True)
     if not args.check:
         install(root,changes,args.deploy)
         if args.apply: print('Đã cập nhật mã nguồn. Chưa khởi động lại web.')

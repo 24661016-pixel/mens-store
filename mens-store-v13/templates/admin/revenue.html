@@ -54,24 +54,29 @@
     <div th:if="${filterError}" class="alert bad" role="alert" th:text="${filterError}"></div>
   </form>
   <th:block th:if="${sales!=null}">
-    <div class="ms-row rev-period"><h2 th:text="${window.label()}"></h2><span>Đơn hoàn tất · Theo ngày đặt</span></div>
+    <div class="ms-row rev-period"><h2 th:text="${window.label()}"></h2><span>Đơn hoàn tất theo ngày đặt · Trả hàng theo ngày hoàn</span></div>
     <div class="rev-kpis">
-      <article class="ops-lead"><div><span>Doanh thu</span><strong id="sales-money" th:text="${#numbers.formatInteger(sales.money(),1,'POINT')+' ₫'}"></strong></div><i class="bi bi-wallet2"></i></article>
+      <article class="ops-lead"><div><span>Doanh thu thuần</span><strong id="sales-money" th:text="${#numbers.formatInteger(sales.net(),1,'POINT')+' ₫'}"></strong></div><i class="bi bi-wallet2"></i></article>
       <article><div><span>Số lượng sản phẩm bán ra</span><strong id="sales-units" th:text="${#numbers.formatInteger(sales.units(),1,'POINT')}"></strong></div><i class="bi bi-bag-check"></i></article>
     </div>
-    <p class="rc-scope" th:if="${sales.focus()!=null or receipts.product()!=null or receipts.basis()!='placed'}">
-      <span th:text="${receipts.basis()=='paid'?'Ngày thu tiền':(receipts.basis()=='delivered'?'Ngày giao xong':'Ngày đặt')}"></span>
-      <span th:text="${' · '+receipts.period()}"></span>
-      <span th:if="${receipts.product()!=null}" th:text="${' · Toàn đơn có '+receipts.name()}"></span>
-    </p>
-    <nav class="rc-shortcuts" aria-label="Xem thu tiền">
-      <a th:each="t : ${receipts.tabs()}" th:href="@{${receipts.tab(t.code())}}">
-        <i class="bi" th:classappend="${t.code()=='COD'?'bi-cash-stack':'bi-bank'}"></i>
-        <strong th:text="${t.title()}"></strong>
-        <span th:text="${'Đã thu ' + #numbers.formatInteger(t.money(),1,'POINT')+' ₫'}"></span>
+    <nav class="rc-shortcuts" aria-label="Các khoản thu và hoàn tiền trong kỳ">
+      <a th:href="@{${sales.channel('COD')}}">
+        <i class="bi bi-cash-stack"></i>
+        <div><span>Tiền mặt</span><strong id="cash-total" th:text="${#numbers.formatInteger(sales.cash(),1,'POINT')+' ₫'}"></strong></div>
+        <i class="bi bi-arrow-down-right"></i>
+      </a>
+      <a th:href="@{${sales.channel('CHUYEN_KHOAN')}}">
+        <i class="bi bi-bank"></i>
+        <div><span>Chuyển khoản</span><strong id="wire-total" th:text="${#numbers.formatInteger(sales.wire(),1,'POINT')+' ₫'}"></strong></div>
+        <i class="bi bi-arrow-down-right"></i>
+      </a>
+      <a class="refund-shortcut" th:href="@{${sales.channel('RETURN')}}">
+        <i class="bi bi-arrow-counterclockwise"></i>
+        <div><span>Trả hàng</span><strong id="refund-total" th:text="${(sales.returned()>0?'− ':'')+#numbers.formatInteger(sales.returned(),1,'POINT')+' ₫'}"></strong></div>
         <i class="bi bi-arrow-down-right"></i>
       </a>
     </nav>
+    <p class="rc-scope" th:if="${sales.pending()>0}" th:text="${'Đang chờ xác nhận thu · '+#numbers.formatInteger(sales.pending(),1,'POINT')+' ₫'}"></p>
     <div class="rev-main">
       <section class="panel rev-plot">
         <div class="ms-row">
@@ -84,33 +89,40 @@
       <section class="panel rev-periods">
         <h2 th:text="${'Chi tiết theo '+window.unit()}"></h2>
         <div class="rev-scroll"><table id="time-rows">
-          <thead><tr><th>Thời gian</th><th>Doanh thu (₫)</th><th>SL bán</th></tr></thead>
+          <thead><tr><th>Thời gian</th><th>Thuần (₫)</th><th>SL bán</th></tr></thead>
           <tbody>
             <tr th:each="b : ${sales.rows()}" th:classappend="${sales.focus() !=null and b.index()==sales.focus().index() ? 'rev-selected' : ''}"
-                th:attr="data-money=${b.money()},data-units=${b.units()},data-label=${b.shortLabel()}">
+                th:attr="data-money=${b.net()},data-cash=${b.cash()},data-wire=${b.wire()},data-returned=${b.returned()},data-units=${b.units()},data-label=${b.shortLabel()}">
               <td><a th:href="@{${window.link(false,b.index())} + '#products'}" th:text="${b.label()}"></a></td>
-              <td th:text="${#numbers.formatInteger(b.money(),1,'POINT')}"></td>
+              <td th:text="${#numbers.formatInteger(b.net(),1,'POINT')}"></td>
               <td th:text="${#numbers.formatInteger(b.units(),1,'POINT')}"></td>
             </tr>
           </tbody>
-          <tfoot><tr><th>Tổng</th><th th:text="${#numbers.formatInteger(sales.money(),1,'POINT')}"></th><th th:text="${#numbers.formatInteger(sales.units(),1,'POINT')}"></th></tr></tfoot>
+          <tfoot><tr><th>Tổng</th><th th:text="${#numbers.formatInteger(sales.net(),1,'POINT')}"></th><th th:text="${#numbers.formatInteger(sales.units(),1,'POINT')}"></th></tr></tfoot>
         </table></div>
       </section>
     </div>
     <section class="panel rev-products" id="products">
+      <div class="focus-net" th:if="${sales.focus()!=null}" th:with="b=${sales.focus()}">
+        <strong th:text="${b.label()}"></strong>
+        <a th:href="@{${receipts.url('COD','placed',null,1)}}" th:text="${'Tiền mặt · '+#numbers.formatInteger(b.cash(),1,'POINT')+' ₫'}"></a>
+        <a th:href="@{${receipts.url('CHUYEN_KHOAN','placed',null,1)}}" th:text="${'Chuyển khoản · '+#numbers.formatInteger(b.wire(),1,'POINT')+' ₫'}"></a>
+        <a th:href="@{${receipts.url('RETURN','placed',null,1)}}" th:text="${'Trả hàng · '+#numbers.formatInteger(b.returned(),1,'POINT')+' ₫'}"></a>
+      </div>
       <div class="ms-row">
         <div><h2>Sản phẩm đã bán</h2><span class="muted" th:text="${sales.focus()==null ? window.label() : sales.focus().label()}"></span></div>
         <div class="rev-tools">
           <a class="link" th:if="${sales.focus()!=null}" th:href="@{${window.link(false,null)} + '#products'}">Xem cả kỳ</a>
           <a class="btn btn-small" th:if="${sales.focus()!=null}" th:href="@{${window.link(true,sales.focus().index())}}">CSV chi tiết</a>
           <select class="input" id="sales-sort" aria-label="Sắp xếp sản phẩm">
-            <option value="money">Doanh thu cao nhất</option><option value="units">Bán nhiều nhất</option><option value="name">Tên A–Z</option>
+            <option value="money">Giá trị cao nhất</option><option value="units">Bán nhiều nhất</option><option value="name">Tên A–Z</option>
           </select>
         </div>
       </div>
       <div class="rev-scroll">
+        <p class="rc-scope">Giá trị đơn đã giao trước khi trừ tiền trả hàng, gồm cả đơn chưa xác nhận thu.</p>
         <table id="sales-products">
-          <thead><tr><th>Sản phẩm / Size</th><th>Số lượng bán</th><th>Doanh thu (₫)</th></tr></thead>
+          <thead><tr><th>Sản phẩm / Size</th><th>Số lượng bán</th><th>Giá trị đơn (₫)</th></tr></thead>
           <tbody>
             <tr th:each="p : ${sales.products()}" th:attr="data-money=${p.money()},data-units=${p.units()},data-name=${p.name()}">
               <td><details>
@@ -128,15 +140,15 @@
           <tfoot><tr><th>Tổng</th><th th:text="${#numbers.formatInteger(sales.detailUnits(),1,'POINT')}"></th><th th:text="${#numbers.formatInteger(sales.detailMoney(),1,'POINT')}"></th></tr></tfoot>
         </table>
       </div>
-      <p th:if="${sales.incomplete()}" class="alert bad">Trong cả kỳ có đơn thiếu chi tiết. Doanh thu vẫn bao gồm tiền đơn đó. Số lượng chưa xác định được ghi là 0.</p>
+      <p th:if="${sales.incomplete()}" class="alert bad">Trong cả kỳ có đơn thiếu chi tiết. Giá trị đơn vẫn bao gồm tiền đơn đó. Số lượng chưa xác định được ghi là 0.</p>
       <details class="rev-about"><summary>Cách tính doanh thu và số lượng</summary>
         <p>Tính cả ngày đầu và ngày cuối theo giờ Việt Nam. Chỉ tính đơn đã hoàn tất, gồm cả khách vãng lai. Số lượng là tổng số món bán ra, kể cả các size khác nhau của cùng một mẫu.</p>
-        <p>Doanh thu lấy từ tổng tiền cuối cùng của đơn, gồm phí giao hàng nếu có và đã trừ điểm sử dụng. Mỗi dòng nhận phần tương ứng với giá trị hàng trong đơn. Chênh lệch làm tròn được cân chỉnh đến từng đồng. Hoàn tiền xử lý bên ngoài hệ thống cần đối chiếu riêng.</p>
+        <p>Doanh thu thuần bằng tiền mặt và chuyển khoản đã xác nhận của đơn hoàn tất trong kỳ, trừ khoản hoàn thực tế theo ngày hoàn. Số lượng bán giữ nguyên vì yêu cầu trả hàng chỉ lưu ở cấp đơn. Mỗi dòng nhận phần tương ứng với giá trị hàng trong đơn. Chênh lệch làm tròn được cân chỉnh đến từng đồng. Một kỳ chỉ có tiền trả hàng có thể có doanh thu thuần âm.</p>
       </details>
     </section>
     <section th:replace="~{admin/receipts :: ledger}"></section>
   </th:block>
 </main>
 <script defer th:src="@{/assets/studio/chart.js}"></script>
-<script defer th:src="@{/assets/studio/revenue.js}"></script>
+<script defer th:src="@{/assets/studio/revenue.js(v=134)}"></script>
 </body></html>

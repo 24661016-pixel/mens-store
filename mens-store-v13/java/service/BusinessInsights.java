@@ -18,19 +18,24 @@ public class BusinessInsights {
     public record Month(String label,long income,long orders){}
     public record Report(long items,long users,long orders,long income,long unread,
                          List<Month> months,Long forecast,String nextMonth){}
+    @org.springframework.transaction.annotation.Transactional(readOnly=true)
     public Report summary(){
         var now=YearMonth.now(ZoneId.of("Asia/Ho_Chi_Minh"));
         var first=now.minusMonths(6);
         var rows=sales.monthly(first.atDay(1).atStartOfDay(),now.atDay(1).atStartOfDay());
+        var returns=sales.monthlyRefunds(first.atDay(1).atStartOfDay(),now.atDay(1).atStartOfDay());
         var totals=sales.totals();
         var timeline=new ArrayList<Month>();
         var fmt=DateTimeFormatter.ofPattern("MM/yyyy");
         for(int i=0;i<6;i++){
             var when=first.plusMonths(i);
             var row=rows.stream().filter(r->r.getYr()==when.getYear() && r.getMo()==when.getMonthValue()).findFirst();
-            timeline.add(new Month(when.format(fmt),row.map(r->r.getIncome()).orElse(0L),row.map(r->r.getOrders()).orElse(0L)));
+            long amount=returns.stream().filter(r->r.getYr()==when.getYear() && r.getMo()==when.getMonthValue())
+                .mapToLong(r->r.getRefunded()).sum();
+            timeline.add(new Month(when.format(fmt),row.map(r->r.getIncome()).orElse(0L)-amount,
+                row.map(r->r.getOrders()).orElse(0L)));
         }
-        return new Report(items.activeCount(),users.count(),totals.getOrders(),totals.getIncome(),inbox.countByState("NEW"),
+        return new Report(items.activeCount(),users.count(),totals.getOrders(),totals.getIncome()-sales.totalRefunds(),inbox.countByState("NEW"),
             timeline,predict(timeline),now.format(fmt));
     }
     // Fit ordinary least squares on closed months only. Include zero sales between observed months.

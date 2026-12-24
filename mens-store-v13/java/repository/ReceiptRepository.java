@@ -20,7 +20,10 @@ public class ReceiptRepository {
     public record Receipt(long id,String code,Long account,String customer,String receiver,String phone,String state,
                           LocalDateTime placed,LocalDateTime dispatched,LocalDateTime delivered,
                           String carrier,String waybill,String reference,String payment,LocalDateTime confirmed,
-                          long amount,String bankRef,List<Product> items){
+                          long amount,String bankRef,List<Product> items,
+                          Long refunded,String refundMethod,LocalDateTime refundedAt,String saleMethod){
+        public String refundLabel(){return "CASH".equals(refundMethod)?"Tiền mặt":"Chuyển khoản";}
+        public String saleLabel(){return "COD".equals(saleMethod)?"Tiền mặt (COD)":"Chuyển khoản";}
         public String at(LocalDateTime value){return value==null?"Chưa ghi nhận":DATE.format(value);}
         public String status(){
             return switch(state){
@@ -48,7 +51,7 @@ public class ReceiptRepository {
         }
         public String productLink(int id){return url("auto","placed",id,1);}
         public String tab(String code){return url(code,basis,product,1);}
-        public String by(String time){return url(channel,time,product,1);}
+        public String by(String time){return url("RETURN".equals(channel)?"auto":channel,time,product,1);}
         public String clear(){return url("auto",basis,null,1);}
         public String go(int index){return url(channel,basis,product,index);}
     }
@@ -93,11 +96,13 @@ public class ReceiptRepository {
             ? "d.trang_thai<>'DA_HUY' AND d.trang_thai_thanh_toan='DA_THANH_TOAN'"
             : "d.trang_thai='HOAN_TAT'";
         String where=" WHERE "+condition+" AND "+stamp+">=:start AND "+stamp+"<:stop ";
+        String returns=" WHERE f.refunded_at>=:start AND f.refunded_at<:stop ";
         int id=number(query.get("item"));
         String name=null;
         if(id>0){
             params.put("item",id);
-            where+=" AND EXISTS (SELECT 1 FROM chi_tiet_don_hang fl WHERE fl.don_hang_id=d.don_hang_id AND fl.san_pham_id=:item) ";
+            String itemFilter=" AND EXISTS (SELECT 1 FROM chi_tiet_don_hang fl WHERE fl.don_hang_id=d.don_hang_id AND fl.san_pham_id=:item) ";
+            where+=itemFilter; returns+=itemFilter;
             name=db.queryForList("SELECT ten_san_pham FROM san_pham WHERE san_pham_id=:item",params,String.class)
                    .stream().findFirst().orElse("Mẫu #"+id);
         }
@@ -114,30 +119,40 @@ public class ReceiptRepository {
                 r.getLong(2),r.getLong(3),r.getLong(4),r.getLong(5))))byMethod.put(row.code(),row);
         var cash=byMethod.getOrDefault("COD",new Total("COD","Tiền mặt",0,0,0,0));
         var wire=byMethod.getOrDefault("CHUYEN_KHOAN",new Total("CHUYEN_KHOAN","Chuyển khoản",0,0,0,0));
+        Total returned=db.queryForObject("""
+            SELECT COUNT(*),COALESCE(SUM(f.amount),0) FROM ms_order_refunds f
+            JOIN don_hang d ON d.don_hang_id=f.order_id
+            """+returns,params,(r,n)->new Total("RETURN","Trả hàng",r.getLong(1),r.getLong(1),r.getLong(2),0));
         var active=switch(query.getOrDefault("via","auto")){
+            case "RETURN" -> returned;
             case "COD" -> cash;
             case "CHUYEN_KHOAN" -> wire;
-            default -> cash.count()==0&&wire.count()>0?wire:cash;
+            default -> cash.count()>0?cash:wire.count()>0?wire:returned.count()>0?returned:cash;
         };
         int pages=(int)Math.max(1,(active.count()+LIMIT-1)/LIMIT);
         int page=Math.max(1,Math.min(pages,number(query.get("sheet"))));
         params.put("via",active.code());
         params.put("offset",(page-1)*LIMIT);
+        boolean showReturns="RETURN".equals(active.code());
+        String filter=showReturns?returns:where+" AND d.phuong_thuc_thanh_toan=:via ";
         String sql="""
             SELECT d.don_hang_id,d.ma_don_hang,d.tai_khoan_id,COALESCE(a.ho_ten,d.ten_nguoi_nhan),
                 d.ten_nguoi_nhan,d.sdt_nguoi_nhan,d.trang_thai,d.thoi_gian_dat,
             """+event("DANG_GIAO")+","+event("HOAN_TAT")+","+
             (EVENTS?"sh.carrier,sh.carrier_tracking,":"NULL,NULL,")+(TRACKING?"tr.internal_code,":"NULL,")+"""
-                d.trang_thai_thanh_toan,d.thoi_gian_thanh_toan,d.tong_tien,d.ma_giao_dich_ngan_hang
+                d.trang_thai_thanh_toan,d.thoi_gian_thanh_toan,d.tong_tien,d.ma_giao_dich_ngan_hang,
+                f.amount,f.method,f.refunded_at,d.phuong_thuc_thanh_toan
             FROM don_hang d LEFT JOIN tai_khoan a ON a.tai_khoan_id=d.tai_khoan_id
+            LEFT JOIN ms_order_refunds f ON f.order_id=d.don_hang_id
             """+(EVENTS?" LEFT JOIN mens_order_shipping sh ON sh.order_id=d.don_hang_id ":"")+
-              (TRACKING?" LEFT JOIN mens_internal_tracking tr ON tr.order_id=d.don_hang_id ":"")+where+
-            " AND d.phuong_thuc_thanh_toan=:via ORDER BY "+stamp+" DESC,d.don_hang_id DESC LIMIT "+LIMIT+" OFFSET :offset";
+              (TRACKING?" LEFT JOIN mens_internal_tracking tr ON tr.order_id=d.don_hang_id ":"")+filter+
+            " ORDER BY "+(showReturns?"f.refunded_at":stamp)+" DESC,d.don_hang_id DESC LIMIT "+LIMIT+" OFFSET :offset";
         var orders=db.query(sql,params,(r,n)->new Receipt(r.getLong(1),r.getString(2),r.getObject(3,Long.class),
             r.getString(4),r.getString(5),masked(r.getString(6)),r.getString(7),r.getObject(8,LocalDateTime.class),
             EVENTS?r.getObject(9,LocalDateTime.class):null,EVENTS?r.getObject(10,LocalDateTime.class):null,
             ref(r.getString(11)),ref(r.getString(12)),ref(r.getString(13)),r.getString(14),
-            r.getObject(15,LocalDateTime.class),r.getLong(16),ref(r.getString(17)),new ArrayList<>()));
+            r.getObject(15,LocalDateTime.class),r.getLong(16),ref(r.getString(17)),new ArrayList<>(),
+            r.getObject(18,Long.class),r.getString(19),r.getObject(20,LocalDateTime.class),r.getString(21)));
         if(!orders.isEmpty()){
             var lines=new HashMap<Long,List<Product>>();
             orders.forEach(o->lines.put(o.id(),o.items()));
@@ -155,6 +170,6 @@ public class ReceiptRepository {
         }
         String base=report.window().link(false,report.focus()==null?null:report.focus().index());
         String period=range.start().format(DATE)+" – "+range.stop().minusSeconds(1).format(DATE);
-        return new Ledger(base,period,basis,active.code(),id>0?id:null,name,List.of(cash,wire),active,page,pages,orders);
+        return new Ledger(base,period,basis,active.code(),id>0?id:null,name,List.of(cash,wire,returned),active,page,pages,orders);
     }
 }

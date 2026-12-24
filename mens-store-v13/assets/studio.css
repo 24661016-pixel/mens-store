@@ -290,7 +290,7 @@ body .ops~main .admin-orders-tabs a.is-active,
 body .ops~main .admin-orders-tabs a:hover{border-color:#27614e;color:#1d493b;background:#edf7f2}
 body .ops~main .admin-orders-tabs a strong{background:#edf2ef;color:#285243}
 body .ops~main .admin-orders-tabs a.is-active strong{background:#295645;color:white}
-body .ops~main .admin-orders-table td a,body .ops~main .mens-breadcrumb a{color:#285243}
+body .ops~main .admin-orders-table td a:not(.btn),body .ops~main .mens-breadcrumb a{color:#285243}
 body .ops~main .admin-orders-heading .btn[href$="/quan-tri"]{display:none}
 body .cart-row .product-name{min-height:0;font-weight:700;font-size:16px;line-height:1.5}
 body .cart-row .price{color:var(--ms-accent);font-weight:700}
@@ -434,3 +434,19 @@ body .ops-tiles a.ops-lead,.ops-lead{background:#1c493b;color:white}
  #products{scroll-margin-top:75px}
 }
 
+
+body .ops~main .admin-orders-table td a.btn-dark,
+body .ops~main .admin-orders-table td a.btn-dark:visited,
+body .ops~main .btn.btn-dark.process-order,
+body .ops~main .btn.btn-dark[href*="/xu-ly"]{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  min-height:38px;padding:9px 16px;border-radius:9px;white-space:nowrap;
+  background:#13624b;border:1px solid #13624b;color:#fff;font-weight:750;
+  text-decoration:none;box-shadow:0 2px 4px #0f38231a
+}
+body .ops~main .admin-orders-table td a.btn-dark:is(:hover,:focus-visible,:active),
+body .ops~main .btn.btn-dark.process-order:is(:hover,:focus-visible,:active),
+body .ops~main .btn.btn-dark[href*="/xu-ly"]:is(:hover,:focus-visible,:active){
+  background:#093f31;color:white;border-color:#093f31
+}
+body .ops~main .admin-orders-table td a.btn-dark:focus-visible{outline:3px solid #75c3a2;outline-offset:2px}

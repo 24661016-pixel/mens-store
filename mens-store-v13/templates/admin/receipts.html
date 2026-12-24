@@ -1,10 +1,11 @@
 <section xmlns:th="http://www.thymeleaf.org" id="receipts" class="panel receipts" th:fragment="ledger" th:with="r=${receipts}">
   <div class="rc-heading">
     <div>
-      <h2>Chi tiết thu tiền</h2>
+      <h2>Chi tiết thu và hoàn tiền</h2>
       <p class="rc-time" th:text="${r.period()}"></p>
     </div>
-    <nav class="rc-basis" aria-label="Lọc khoản thu theo ngày">
+    <span class="return-time" th:if="${r.channel()=='RETURN'}">Theo ngày hoàn tiền</span>
+    <nav th:unless="${r.channel()=='RETURN'}" class="rc-basis" aria-label="Lọc khoản thu theo ngày">
       <a th:href="@{${r.by('placed')}}" th:attr="aria-current=${r.basis()=='placed'}">Ngày đặt</a>
       <a th:href="@{${r.by('delivered')}}" th:attr="aria-current=${r.basis()=='delivered'}">Ngày giao xong</a>
       <a th:href="@{${r.by('paid')}}" th:attr="aria-current=${r.basis()=='paid'}">Ngày thu tiền</a>
@@ -12,21 +13,23 @@
   </div>
   <div th:if="${r.product()!=null}" class="rc-filter">
     <strong th:text="${r.name()}"></strong>
-    <span>Số tiền tính cho toàn bộ đơn có sản phẩm này.</span>
+    <span>Số tiền tính cho toàn đơn có mẫu này. Phiếu trả hàng chưa tách riêng từng sản phẩm.</span>
     <a th:href="@{${r.clear()}}">Bỏ lọc <i class="bi bi-x-lg"></i></a>
   </div>
-  <p class="rc-note" th:switch="${r.basis()}">
+  <p class="rc-note" th:if="${r.channel()=='RETURN'}">Chỉ tính khoản đã trả cho khách trong kỳ. Ngày đặt và ngày thu của đơn có thể thuộc kỳ khác.</p>
+  <p class="rc-note" th:unless="${r.channel()=='RETURN'}" th:switch="${r.basis()}">
     <span th:case="'paid'">Các đơn đã xác nhận thu tiền trong kỳ, kể cả đơn chưa giao xong. Đã loại đơn hủy.</span>
     <span th:case="'delivered'">Chỉ tính đơn đã hoàn tất và có ghi nhận thời gian giao xong trong kỳ.</span>
     <span th:case="*">Đơn đặt trong kỳ đã giao xong. Số đã thu chỉ gồm đơn đã xác nhận thanh toán.</span>
   </p>
   <nav class="rc-tabs" aria-label="Hình thức thanh toán">
-    <a th:each="t : ${r.tabs()}" th:href="@{${r.tab(t.code())}}" th:attr="aria-current=${r.channel()==t.code()}">
-      <span class="rc-method"><i class="bi" th:classappend="${t.code()=='COD'?'bi-cash-stack':'bi-bank'}"></i>
+    <a th:each="t : ${r.tabs()}" th:classappend="${t.code()=='RETURN'?'return-tab':''}" th:href="@{${r.tab(t.code())}}" th:attr="aria-current=${r.channel()==t.code()}">
+      <span class="rc-method"><i class="bi" th:classappend="${t.code()=='COD'?'bi-cash-stack':(t.code()=='RETURN'?'bi-arrow-counterclockwise':'bi-bank')}"></i>
         <strong th:text="${t.title()}"></strong><small th:text="${t.count()+' đơn'}"></small>
       </span>
-      <b th:text="${#numbers.formatInteger(t.money(),1,'POINT')+' ₫'}"></b>
-      <span th:text="${'Đã thu '+t.confirmed()+' đơn'}"></span>
+      <b th:text="${(t.code()=='RETURN' and t.money()>0?'− ':'')+#numbers.formatInteger(t.money(),1,'POINT')+' ₫'}"></b>
+      <span th:if="${t.code()!='RETURN'}" th:text="${'Đã thu '+t.confirmed()+' đơn'}"></span>
+      <span th:if="${t.code()=='RETURN'}">Theo ngày hoàn tiền</span>
       <span class="rc-due" th:if="${t.outstanding()>0}" th:text="${'Chưa xác nhận · '+t.outstanding()+' đơn · '+#numbers.formatInteger(t.pending(),1,'POINT')+' ₫'}"></span>
     </a>
   </nav>
@@ -36,7 +39,12 @@
       <a th:href="@{/quan-tri/don-hang/{id}(id=${o.id()})}" title="Xem chi tiết đơn hàng"><span th:text="${o.code()}"></span> <i class="bi bi-arrow-up-right"></i></a>
       <span class="rc-state" th:text="${o.status()}"></span>
       <span class="rc-paid" th:classappend="${!o.paid()?'rc-wait':''}" th:text="${o.collection()}"></span>
-      <strong th:text="${#numbers.formatInteger(o.amount(),1,'POINT')+' ₫'}"></strong>
+      <strong th:text="${(r.channel()=='RETURN'?'Tiền đơn · ':'')+#numbers.formatInteger(o.amount(),1,'POINT')+' ₫'}"></strong>
+    </div>
+    <div class="rc-refunded" th:if="${o.refunded()!=null}">
+      <strong th:text="${o.refunded()==o.amount()?'Hoàn toàn bộ':'Hoàn một phần'}"></strong>
+      <span th:text="${o.refundLabel()+' · '+o.at(o.refundedAt())}"></span>
+      <strong th:text="${'− '+#numbers.formatInteger(o.refunded(),1,'POINT')+' ₫'}"></strong>
     </div>
     <div class="rc-info">
       <div><small>Khách hàng</small><strong th:text="${o.customer()}"></strong>
@@ -51,10 +59,10 @@
         <span th:if="${!o.waybill().isEmpty()}" th:text="${'Vận đơn · '+o.waybill()}"></span>
         <span th:if="${!o.reference().isEmpty()}" th:text="${'Mã giao · '+o.reference()}"></span>
       </div>
-      <div><small th:text="${r.channel()=='COD'?'Tiền mặt (COD)':'Chuyển khoản'}"></small>
+      <div><small th:text="${o.saleLabel()}"></small>
         <strong th:text="${o.paid()?o.at(o.confirmed()):o.collection()}"></strong>
         <span th:if="${o.paid()}">Xác nhận thu tiền</span>
-        <span th:if="${r.channel()=='CHUYEN_KHOAN' and !o.bankRef().isEmpty()}" th:text="${'Mã giao dịch · '+o.bankRef()}"></span>
+        <span th:if="${o.saleMethod()=='CHUYEN_KHOAN' and !o.bankRef().isEmpty()}" th:text="${'Mã giao dịch · '+o.bankRef()}"></span>
       </div>
     </div>
     <div class="rc-lines">

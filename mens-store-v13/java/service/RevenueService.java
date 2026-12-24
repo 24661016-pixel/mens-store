@@ -15,13 +15,22 @@ import java.util.*;
 public class RevenueService {
     private final RevenueRepository sales;
     public RevenueService(RevenueRepository sales){this.sales=sales;}
-    public record Bucket(int index,String label,String shortLabel,long money,long units){}
+    public record Bucket(int index,String label,String shortLabel,long money,long units,long cash,long wire,long returned){
+        public long net(){return Math.subtractExact(Math.addExact(cash,wire),returned);}
+    }
     public record Variant(String size,long money,long units){}
     public record Item(int id,String sku,String name,long money,long units,List<Variant> variants){}
     public record Report(SalesWindow window,List<Bucket> rows,List<Item> products,long money,long units,
-                         Bucket focus,long detailMoney,long detailUnits,boolean incomplete){}
+                         Bucket focus,long detailMoney,long detailUnits,boolean incomplete){
+        public long cash(){return rows.stream().mapToLong(Bucket::cash).reduce(0,Math::addExact);}
+        public long wire(){return rows.stream().mapToLong(Bucket::wire).reduce(0,Math::addExact);}
+        public long returned(){return rows.stream().mapToLong(Bucket::returned).reduce(0,Math::addExact);}
+        public long net(){return Math.subtractExact(Math.addExact(cash(),wire()),returned());}
+        public long pending(){return money-cash()-wire();}
+        public String channel(String code){return window.link(false,null)+"&via="+code+"#receipts";}
+    }
     private static class Totals {
-        long money,units;
+        long money,units,cash,wire,returned;
         void add(long amount,long qty){
             money=Math.addExact(money,amount);
             units=Math.addExact(units,qty);
@@ -85,7 +94,12 @@ public class RevenueService {
                     qty=Math.addExact(qty,line.units());
                 }
                 var stamp=floor(first.placed(),group);
-                slots.get(stamp).add(first.paid(),qty);
+                Totals slot=slots.get(stamp);
+                slot.add(first.paid(),qty);
+                if(first.confirmed()){
+                    if("COD".equals(first.method()))slot.cash=Math.addExact(slot.cash,first.paid());
+                    if("CHUYEN_KHOAN".equals(first.method()))slot.wire=Math.addExact(slot.wire,first.paid());
+                }
                 total.add(first.paid(),qty);
                 if(first.productId()==0) incomplete=true;
                 if(selected==null || stamp.equals(selected)){
@@ -110,9 +124,14 @@ public class RevenueService {
         Ledger ledger=new Ledger();
         sales.read(start,stop,ledger::append);
         ledger.flush();
+        // Return amounts are booked on the actual refund date, independently of sale date.
+        sales.refunds(start,stop,refund->{
+            Totals slot=slots.get(floor(refund.refundedAt(),group));
+            slot.returned=Math.addExact(slot.returned,refund.amount());
+        });
         var rows=new ArrayList<Bucket>();
         slots.forEach((when,v)->rows.add(new Bucket(rows.size(),format(when,group,false),
-            format(when,group,true),v.money,v.units)));
+            format(when,group,true),v.money,v.units,v.cash,v.wire,v.returned)));
         var products=articles.entrySet().stream().map(e->e.getValue().view(e.getKey()))
             .sorted(Comparator.comparingLong(Item::money).reversed().thenComparing(Item::sku)).toList();
         var focus=focusIndex==null?null:rows.get(focusIndex);
@@ -127,11 +146,13 @@ public class RevenueService {
     public byte[] export(Report r){
         var text=new StringBuilder("\ufeff");
         text.append("Khoảng báo cáo,").append(cell(r.window().label())).append("\r\n");
-        text.append("Kỳ,Doanh thu (VND),Số lượng bán\r\n");
-        for(var b:r.rows()) text.append(cell(b.label())).append(',').append(b.money()).append(',').append(b.units()).append("\r\n");
-        text.append("Tổng kỳ,").append(r.money()).append(',').append(r.units()).append("\r\n\r\n");
+        text.append("Kỳ,Doanh thu thuần (VND),Số lượng bán,Tiền mặt,Chuyển khoản,Đã hoàn trả,Giá trị đơn hoàn tất\r\n");
+        for(var b:r.rows()) text.append(cell(b.label())).append(',').append(b.net()).append(',').append(b.units())
+            .append(',').append(b.cash()).append(',').append(b.wire()).append(',').append(b.returned()).append(',').append(b.money()).append("\r\n");
+        text.append("Tổng kỳ,").append(r.net()).append(',').append(r.units())
+            .append(',').append(r.cash()).append(',').append(r.wire()).append(',').append(r.returned()).append(',').append(r.money()).append("\r\n\r\n");
         text.append("Chi tiết,").append(cell(r.focus()==null?r.window().label():r.focus().label())).append("\r\n");
-        text.append("Mã sản phẩm,Tên sản phẩm,Size,Doanh thu (VND),Số lượng bán\r\n");
+        text.append("Mã sản phẩm,Tên sản phẩm,Size,Giá trị đơn trước hoàn (VND),Số lượng bán\r\n");
         for(var p:r.products()) for(var v:p.variants()) text.append(cell(p.sku())).append(',').append(cell(p.name()))
             .append(',').append(cell(v.size())).append(',').append(v.money()).append(',').append(v.units()).append("\r\n");
         text.append("Tổng chi tiết,,,").append(r.detailMoney()).append(',').append(r.detailUnits()).append("\r\n");

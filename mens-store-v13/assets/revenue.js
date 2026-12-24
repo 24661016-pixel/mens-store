@@ -35,7 +35,7 @@
   });
   const canvas=document.getElementById('revenue-chart');
   const buttons=document.querySelectorAll('.rev-switch button');
-  if (!window.Chart || !periods.some(row=>Number(row.dataset.money)||Number(row.dataset.units))){
+  if (!window.Chart || !periods.some(row=>Number(row.dataset.money)||Number(row.dataset.units)||Number(row.dataset.returned))){
     const info=document.createElement('div');
     info.className='ops-empty';
     info.textContent=window.Chart?'Chưa có sản phẩm bán ra trong kỳ.':'Xem số liệu trong bảng chi tiết.';
@@ -52,8 +52,8 @@
       type:'bar',
       data:{
         labels:periods.map(row=>row.dataset.label),
-        datasets:[{label:money?'Doanh thu':'Số lượng bán',data:periods.map(row=>Number(row.dataset[metric])),
-          backgroundColor:periods.map((row,i)=>i===selected?'#b06130':money?'#36775f':'#426c91'),
+        datasets:[{label:money?'Doanh thu thuần':'Số lượng bán',data:periods.map(row=>Number(row.dataset[metric])),
+          backgroundColor:periods.map((row,i)=>money&&Number(row.dataset.money)<0?'#ab4837':i===selected?'#143d33':money?'#36775f':'#426c91'),
           hoverBackgroundColor:'#163d33',borderRadius:5,maxBarThickness:44}]
       },
       options:{
@@ -64,7 +64,8 @@
           title:items=>periods[items[0].dataIndex].cells[0].textContent,
           label:context=>{
             const d=periods[context.dataIndex].dataset;
-            return [format(d.money,'money'),format(d.units,'units')];
+            return ['Thuần · '+format(d.money,'money'),'Tiền mặt · '+format(d.cash,'money'),
+              'Chuyển khoản · '+format(d.wire,'money'),'Trả hàng · '+format(d.returned,'money'),format(d.units,'units')];
           }
         }}},
         scales:{x:{grid:{display:false},ticks:{maxRotation:0,autoSkip:true,maxTicksLimit:8}},

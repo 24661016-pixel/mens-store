@@ -4,7 +4,8 @@ import re
 TAG='MENS_HOME_133'
 
 def home(source):
-    if TAG in source: return source
+    if TAG in source:
+        return source.replace('collection-133.css}', 'collection-133.css(v=134)}')
     if 'id="categories"' not in source or 'id="product-list"' not in source or 'danhMucs' not in source:
         raise ValueError('Trang chủ không khớp phiên bản có lưới danh mục. Giữ nguyên nguồn.')
     def replace_block(text,start,stop,new):
@@ -14,7 +15,7 @@ def home(source):
     if '<div class="topline">' in source:
         source=replace_block(source,'<div class="topline">','<nav class="navbar','')
     source=source.replace('</head>','''    <!-- MENS_HOME_133 -->
-    <link rel="stylesheet" th:href="@{/assets/studio/collection-133.css}">
+    <link rel="stylesheet" th:href="@{/assets/studio/collection-133.css(v=134)}">
     <script defer th:src="@{/assets/studio/collection-133.js}"></script>
 </head>''',1)
     # Leave the original navbar, account modal, live basket and product actions intact.

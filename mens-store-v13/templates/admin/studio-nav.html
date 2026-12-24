@@ -17,14 +17,14 @@
 </div>
 <section th:fragment="summary" th:if="${insights != null}" class="ops-summary">
   <div class="ops-tiles">
-    <a class="ops-lead" th:href="@{/quan-tri/doanh-thu}"><span>Doanh thu hoàn tất</span><b th:text="${#numbers.formatInteger(insights.income(),1,'POINT')+' ₫'}"></b><i class="bi bi-wallet2"></i></a>
+    <a class="ops-lead" th:href="@{/quan-tri/doanh-thu}"><span>Doanh thu thuần · Tất cả</span><b th:text="${#numbers.formatInteger(insights.income(),1,'POINT')+' ₫'}"></b><i class="bi bi-wallet2"></i></a>
     <a th:href="@{<!--ORDERLINK-->}"><span>Tổng đơn hàng</span><b th:text="${insights.orders()}"></b><i class="bi bi-bag-check"></i></a>
     <a th:href="@{/quan-tri/san-pham}"><span>Sản phẩm đang bật</span><b th:text="${insights.items()}"></b><i class="bi bi-box-seam"></i></a>
     <a th:href="@{/quan-tri/tai-khoan}"><span>Quản lý khách hàng</span><b th:text="${insights.users()}"></b><i class="bi bi-people"></i></a>
   </div>
   <div class="ops-split">
     <div class="panel">
-      <h2>Doanh thu theo tháng</h2><p class="muted">6 tháng gần nhất đã kết thúc · <a class="link" th:href="@{/quan-tri/doanh-thu}">Xem chi tiết</a></p>
+      <h2>Doanh thu thuần theo tháng</h2><p class="muted">6 tháng gần nhất đã kết thúc · <a class="link" th:href="@{/quan-tri/doanh-thu}">Xem chi tiết</a></p>
       <div class="ops-chart"><canvas id="ms-chart" role="img" aria-label="Doanh thu 6 tháng"></canvas></div>
       <details id="ms-data"><summary>Bảng số liệu theo tháng</summary>
         <table><thead><tr><th>Tháng</th><th>Đơn</th><th>Doanh thu</th></tr></thead>

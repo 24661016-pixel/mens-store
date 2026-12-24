@@ -29,6 +29,7 @@ public class RevenueController {
         }
         return revenue.load(window,focus);
     }
+    @org.springframework.transaction.annotation.Transactional(readOnly=true)
     @GetMapping("/doanh-thu")
     public String show(@RequestParam Map<String,String> q,Model model){
         LocalDate today=LocalDate.now(SalesWindow.ZONE);
