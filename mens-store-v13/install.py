@@ -112,6 +112,7 @@ def _generate(root, *, admin_only):
             raise ValueError('Cấu hình tạo lại CSDL không an toàn.')
         prop+='\n# '+V+'\nspring.jpa.hibernate.ddl-auto=none\nspring.jpa.open-in-view=false\n'
     stage(RES+'application.properties',prop)
+    stage(RES+'reports/store.xlsx',(HERE/'report.xlsx').read_bytes())
     for p in (HERE/'assets').iterdir():
         if admin_only and p.suffix=='.webp': continue
         if admin_only and p.name=='studio.js':
@@ -124,7 +125,9 @@ def _generate(root, *, admin_only):
     for p in (HERE/'java').rglob('*.java'):
         if p.name=='RefundController.java' and not care: continue
         text=p.read_text()
-        if p.name in ("RevenueRepository.java","ReceiptRepository.java"):
+        if p.name=='PurchaseStock.java':
+            text=text.replace('/*SIZES*/false',str((root/JAVA/'service/MensSizeInventory.java').is_file()).lower())
+        if p.name in ("RevenueRepository.java" ,"ReceiptRepository.java"):
             sized=(root/JAVA/'config/SizeSchema.java').is_file() or 'kich_co' in read(JAVA+'repository/OrderRepository.java')
             text=text.replace('/*SIZE_COLUMN*/','l.kich_co' if sized else "''")
             text=text.replace('/*RECEIPT_SIZE*/','l.kich_co' if sized else "''")
@@ -157,6 +160,7 @@ def _generate(root, *, admin_only):
         if name.endswith('Controller.java'):
             code=code.replace('model.addAttribute("report",analytics.report(f));','model.addAttribute("report",analytics.operations(f));')
         stage(JAVA+name,code)
+    stage('src/test/java/com/example/mens_store/service/PurchaseServiceTest.java',(HERE/'tests/PurchaseServiceTest.java').read_bytes())
     stage('src/test/java/com/example/mens_store/service/RevenueServiceTest.java',(HERE/'tests/RevenueServiceTest.java').read_bytes())
     for path in ['config/CustomerPrincipal.java','config/SecurityConfig.java','controller/ShopController.java','controller/AdminController.java']:
         if admin_only and path=='controller/ShopController.java': continue
@@ -187,7 +191,7 @@ def _generate(root, *, admin_only):
     queue='"/quan-tri/don-hang"' in routes or (root/T/'admin/order-queue.html').is_file()
     orderlink='/quan-tri/don-hang' if queue else '/quan-tri#ms-orders'
     nav=[('/quan-tri','Tổng quan','grid'),('/quan-tri/doanh-thu','Doanh thu','bar-chart-line'),(orderlink,'Đơn hàng','bag-check'),
-        ('/quan-tri/san-pham','Sản phẩm','box-seam'),('/quan-tri/danh-muc','Danh mục','collection')]
+        ('/quan-tri/san-pham','Sản phẩm','box-seam'),('/quan-tri/nhap-hang','Nhập hàng','box-arrow-in-down'),('/quan-tri/danh-muc','Danh mục','collection')]
     for route,title,icon in [('/quan-tri/kho-hang','Kho hàng','boxes'),('/quan-tri/ton-kho-size','Tồn theo size','rulers'),
             ('/quan-tri/nhap-kho','Nhập kho','box-arrow-in-down'),('/quan-tri/ho-tro-khach-hang','Đổi trả & đánh giá','arrow-repeat')]:
         if '"'+route+'"' in routes: nav.append((route,title,icon))
@@ -375,7 +379,7 @@ def preflight(root):
 def verify_archive(root,archive):
     with zipfile.ZipFile(archive) as jar:
         prefix='BOOT-INF/classes/'
-        for path in ['templates/admin/revenue.html','templates/admin/studio-nav.html',
+        for path in ['reports/store.xlsx','templates/admin/purchases.html','static/assets/studio/purchases.js','static/assets/studio/purchases.css','templates/admin/revenue.html','templates/admin/studio-nav.html',
                      'templates/admin/studio-layout.html','static/assets/studio/revenue.js',
                      'templates/admin/receipts.html','templates/admin/refund-form.html','templates/login.html','static/assets/studio/access-133.css',
                      'static/assets/studio/collection-133.css','static/assets/studio/receipts.css',
@@ -386,7 +390,9 @@ def verify_archive(root,archive):
             if path not in ('templates/home.mens.html','templates/login.html') and path.startswith('templates/') and not path.startswith('templates/admin/') and b'/assets/studio/' in jar.read(prefix+path):
                 raise ValueError('Cửa hàng vẫn đang tải giao diện quản trị '+path)
         app=prefix+'com/example/mens_store/'
-        if (app+'service/RefundService.class' not in jar.namelist() or
+        if (app+'controller/ExcelController.class' not in jar.namelist() or
+            app+'controller/PurchaseController.class' not in jar.namelist() or
+            app+'service/RefundService.class' not in jar.namelist() or
             app+'repository/ReceiptRepository.class' not in jar.namelist() or
             b'hasStaffGrant' not in jar.read(app+'config/SecurityConfig.class') or
             b'/doanh-thu' not in jar.read(app+'controller/RevenueController.class')):
@@ -401,7 +407,7 @@ def deploy(root,prev,wanted):
         archive=Path(temp)/'web.jar'
         subprocess.run(['docker','cp',current['Id']+':/app/app.jar',str(archive)],check=True,cwd=root)
         verify_archive(root,archive)
-    print('Đã kiểm tra gói ứng dụng trong container web, có bản sửa đăng nhập và trang Doanh thu.',flush=True)
+    print('Đã kiểm tra chức năng đăng nhập, nhập hàng và báo cáo Excel trong gói web.',flush=True)
     opener=urllib.request.build_opener(urllib.request.ProxyHandler({}))
     expected=(root/A/'studio.css').read_bytes()
     script=(root/A/'revenue.js').read_bytes()
@@ -415,9 +421,12 @@ def deploy(root,prev,wanted):
                     b'ms-hero' not in page and b'ms-filter' not in page for page in shop) and
                 get('/assets/studio/studio.css')==expected and get('/assets/studio/revenue.js')==script and
                 b'/dang-nhap' in get('/quan-tri/doanh-thu') and
+                b'/dang-nhap' in get('/quan-tri/nhap-hang') and
+                get('/assets/studio/purchases.js')==(root/A/'purchases.js').read_bytes() and
+                get('/assets/studio/purchases.css')==(root/A/'purchases.css').read_bytes() and
                 b'collection-133.css' in get('/') and b'access-133.css' in get('/dang-nhap') and
                 get('/assets/studio/receipts.css')==(root/A/'receipts.css').read_bytes()):
-                print('V13.4 OK | Trang chủ, xử lý đơn và doanh thu sau trả hàng /quan-tri/doanh-thu')
+                print('V13.5 OK | Nhập hàng và báo cáo Excel /quan-tri/doanh-thu')
                 return
         except OSError: pass
         time.sleep(2)
@@ -425,7 +434,7 @@ def deploy(root,prev,wanted):
 
 def install(root,changes,live=False):
     prev,wanted=preflight(root) if live else (None,None)
-    backup=Path(tempfile.mkdtemp(prefix='mens-store-134-',dir=Path.home()))
+    backup=Path(tempfile.mkdtemp(prefix='mens-store-135-',dir=Path.home()))
     before={}
     for key in changes:
         p=root/key
@@ -477,7 +486,7 @@ if __name__=='__main__':
     args=parser.parse_args()
     root=args.app.resolve()
     changes=plan(root)
-    print('mens-store V13.4 | Trang chủ, xử lý đơn và tiền trả hàng |',len(changes),'tệp cần cập nhật |',root,flush=True)
+    print('mens-store V13.5 | Nhập hàng và báo cáo Excel |',len(changes),'tệp cần cập nhật |',root,flush=True)
     if not args.check:
         install(root,changes,args.deploy)
         if args.apply: print('Đã cập nhật mã nguồn. Chưa khởi động lại web.')

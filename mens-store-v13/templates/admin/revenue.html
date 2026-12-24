@@ -6,7 +6,11 @@
 <main class="container section revenue">
   <div class="ms-row rev-title">
     <h1>Doanh thu</h1>
-    <a class="btn btn-dark" th:if="${sales != null}" th:href="@{${window.link(true,null)}}"><i class="bi bi-download"></i> Xuất CSV</a>
+    <div class="rev-tools" th:if="${sales!=null}">
+      <a class="btn" th:href="@{${window.purchases()}}"><i class="bi bi-box-seam"></i> Nhập hàng</a>
+      <a class="btn" th:href="@{${window.link(true,null)}}">CSV</a>
+      <a class="btn btn-dark" style="background:#155e46;color:white" th:href="@{${window.excel()}}"><i class="bi bi-file-earmark-excel"></i> Xuất Excel</a>
+    </div>
   </div>
   <form class="panel rev-filter" th:action="@{/quan-tri/doanh-thu}" method="get" th:with="kind=${values['type'] ?: 'month'}">
     <div class="rev-kinds" role="group" aria-label="Kỳ báo cáo">

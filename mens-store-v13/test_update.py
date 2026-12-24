@@ -48,6 +48,13 @@ class UpdateTests(unittest.TestCase):
         self.assertIn('MENS_HOME_133' ,(tmpl/'home.mens.html').read_text())
         self.assertIn('access-133.css',(tmpl/'login.html').read_text())
         self.assertIn('admin/receipts :: ledger',(tmpl/'admin/revenue.html').read_text())
+        self.assertIn('window.excel()', (tmpl/'admin/revenue.html').read_text())
+        self.assertIn('window.excel()', (tmpl/'admin/purchases.html').read_text())
+        self.assertIn('/quan-tri/nhap-hang', (tmpl/'admin/studio-nav.html').read_text())
+        self.assertIn('purchases.css', (tmpl/'admin/studio-layout.html').read_text())
+        self.assertIn('purchases.js', (tmpl/'admin/purchases.html').read_text())
+        self.assertEqual((self.app/install.RES/'reports/store.xlsx').read_bytes(),(install.HERE/'report.xlsx').read_bytes())
+        self.assertFalse((self.app/install.RES/'static/reports/store.xlsx').exists())
         for page in (tmpl/'admin').glob('*.html'):
             if page.name in ('nav.html','studio-nav.html','studio-layout.html'): continue
             if '<body' in page.read_text():

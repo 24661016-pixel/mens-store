@@ -49,6 +49,8 @@ public record SalesWindow(String type, LocalDate from, LocalDate to, String grou
     public String unit(){
         return switch(group){case "hour" -> "giờ"; case "day" -> "ngày"; case "month" -> "tháng"; default -> "năm";};
     }
+    public String excel(){return link(false,null).replace("/quan-tri/doanh-thu?","/quan-tri/bao-cao.xlsx?");}
+    public String purchases(){return link(false,null).replace("/quan-tri/doanh-thu?","/quan-tri/nhap-hang?");}
     public String link(boolean csv,Integer focus){
         var uri=UriComponentsBuilder.fromPath("/quan-tri/doanh-thu"+(csv?".csv":""))
             .queryParam("type",type).queryParam("group",group);

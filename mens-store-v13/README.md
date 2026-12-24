@@ -1,6 +1,32 @@
-# mens-store V13.4 · Trang chủ, xử lý đơn và doanh thu thuần
+# mens-store V13.5 · Nhập hàng và báo cáo Excel
 
-Trang chủ thu gọn ảnh bìa, đặt số ở góc trái trên mỗi danh mục và bỏ gạch ngang. Nút Xem / xử lý có nền xanh chữ trắng trên cả hai trang quản lý đơn. Trang chủ giữ ảnh và tính năng của shop, rút gọn phần giới thiệu và đánh số các danh mục theo thứ tự hiện tại. Đăng nhập, chọn sản phẩm, giỏ hàng và nội dung VietQR dùng cơ chế sẵn có.
+Admin có thêm phiếu nhập hàng, lịch sử theo kỳ, tiền thuế và lợi nhuận dự kiến theo từng sản phẩm. Có thể tải cùng một báo cáo Excel từ **Nhập hàng** hoặc **Doanh thu**. Giữ giao diện cửa hàng V13.4, cách đặt hàng và VietQR hiện tại.
+
+## Lập phiếu nhập
+
+1. Mở **Nhập hàng → Tạo phiếu nhập**. Điền ngày thực nhập, nhà cung cấp, số hóa đơn và ghi chú nếu có. Ngày nhập không được sau hôm nay theo giờ Việt Nam.
+2. Chọn sản phẩm đang bán. Nếu có quản lý size, nhập riêng mỗi size một dòng. Nếu hiện **Tổng kho**, phiếu chỉ cộng tổng tồn. Có thể mở **Tồn theo size** để phân bổ tồn cũ trước, sau đó tải lại trang nhập hàng.
+3. Nhập số lượng, giá gốc chưa gồm thuế, thuế suất theo hóa đơn (0 nếu không có) và giá bán dự kiến. Nhấn **Thêm dòng** để nhập nhiều mẫu hoặc size, tối đa 100 dòng. Gộp số lượng nếu trùng mẫu và size.
+4. Kiểm tra tiền thuế, vốn và lãi trước khi bấm **Lưu phiếu và cộng tồn**. Chỉ tích **Cập nhật giá bán trên website theo phiếu** nếu muốn đổi giá công khai. Khi đó mọi size của cùng mẫu phải có cùng giá bán.
+5. Hệ thống lưu cả phiếu và cập nhật tồn trong cùng giao dịch. Số hóa đơn nếu có phải duy nhất trong từng nhà cung cấp. Gửi lại cùng mã xác nhận không cộng kho lần nữa. Mở mã phiếu trong lịch sử để xem nhà cung cấp, số hóa đơn và ghi chú.
+
+Thuế của một sản phẩm được tính bằng giá gốc nhân thuế suất, làm tròn đến đồng. Giá vốn gồm giá gốc và khoản thuế này. Lãi dự kiến mỗi sản phẩm bằng giá bán trừ giá vốn. Biên lãi chia lãi dự kiến cho giá bán. Ví dụ minh họa với giá gốc 120.000 ₫, thuế 8% và giá bán 219.000 ₫ cho giá vốn 129.600 ₫ và lãi dự kiến 89.400 ₫ mỗi chiếc.
+
+Giá bán cả lô và lãi dự kiến giả định bán hết theo giá ghi trên phiếu, chưa tính giảm giá hay chi phí vận hành. Báo cáo giữ nguyên giá trên phiếu khi thay giá bán về sau. Không tự gán giá vốn cho đơn cũ hoặc dùng tiền nhập hàng trong kỳ để tính lãi thực tế của đơn bán.
+
+## Xuất báo cáo Excel
+
+Chọn **Ngày**, **Tháng**, **Năm** hoặc **Khoảng ngày**. Bấm **Xem kỳ** ở Nhập hàng hoặc **Xem báo cáo** ở Doanh thu, rồi bấm **Xuất Excel**. Tệp .xlsx gồm toàn bộ kỳ đang xem, kể cả khi tìm kiếm trong bảng hoặc đang mở một mốc chi tiết.
+
+| Trang tính | Nội dung |
+| --- | --- |
+| Tổng quan | Doanh thu thuần, số đã bán, tổng vốn và lãi dự kiến |
+| Nhập hàng | Từng phiếu, mã hàng, size, đơn giá, thuế, số lượng, lãi và tổng tiền |
+| Doanh thu | Tiền mặt, chuyển khoản, tiền đã hoàn, thuần, số lượng và khoản chờ xác nhận theo thời gian |
+| Sản phẩm bán | Sản phẩm, size, số lượng giao, giá trị phân bổ trước hoàn và bình quân |
+| Giao dịch | Mã đơn, thời điểm, hình thức thu hoặc hoàn, trạng thái và tiền tính vào doanh thu |
+
+Báo cáo bán hàng dùng ngày đặt của đơn hoàn tất và ngày hoàn thực tế của giao dịch đã ghi nhận. Doanh thu thuần bằng tiền mặt và chuyển khoản đã xác nhận trừ tiền hoàn. Bộ lọc theo ngày mặc định chia theo giờ, theo tháng chia theo ngày, theo năm chia theo tháng. File Excel là bản chụp tại lúc tải, chỉnh file không thay đổi dữ liệu cửa hàng.
 
 ## Cài trên Codespaces
 
@@ -14,15 +40,15 @@ git fetch origin main &&
 git show FETCH_HEAD:mens-store-v13/run.sh | bash
 ```
 
-Chờ **V13.4 OK**, mở cổng **8080** rồi tải lại bằng **Ctrl + F5**. Vào `/dang-nhap` bằng tài khoản quản trị. Mở **Doanh thu** hoặc truy cập `/quan-tri/doanh-thu`. Nếu bộ cài dừng trước khi thay đổi, xem thông báo về phiên bản hoặc tệp cấu hình. Không xóa volume MySQL.
+Chờ **V13.5 OK**, mở cổng **8080** rồi tải lại bằng **Ctrl + F5**. Vào `/dang-nhap` bằng tài khoản quản trị. Mở **Doanh thu** hoặc truy cập `/quan-tri/doanh-thu`. Nếu bộ cài dừng trước khi thay đổi, xem thông báo về phiên bản hoặc tệp cấu hình. Không xóa volume MySQL.
 
-- Có thể cài sau V13.2, V13.3 hoặc sau lần build V13 lỗi đã tự khôi phục nguồn.
+- Có thể cài sau V13.2, V13.3, V13.4 hoặc sau lần build V13 lỗi đã tự khôi phục nguồn.
 - Nếu đã cài V13 hoặc V13.1, bộ cài tìm bản sao lưu trong `$HOME/mens-store-v13-*` và so sánh nội dung từng tệp. Nó khôi phục các trang và tài nguyên gốc, bao gồm ShopController. Tệp do V13 tạo riêng cho cửa hàng chỉ được gỡ khi nội dung còn nguyên và có trong danh sách đã tạo. Thiếu bản sao lưu hoặc phát hiện xung đột thì dừng trước khi ghi. Không dùng bản ZIP mặc định để thay cửa hàng đã được tùy chỉnh.
 - Những mẫu giao diện và ảnh V13 trước đây còn trong thư mục Git để đối chiếu khi khôi phục. Không sao chép nguyên thư mục này vào ứng dụng. V13.4 thêm CSS và JavaScript riêng cho trang chủ và đăng nhập. Các trang mua sắm khác giữ giao diện gốc.
-- Bộ cài lấy đúng thư mục V13 từ Git, kiểm tra cấu hình Vietcombank hiện tại và sao lưu các tệp nguồn sắp sửa trong thư mục `$HOME/mens-store-134-*`. Nó giữ nguyên tệp `.env`, cấu hình Compose, tài khoản nhận tiền và cách tạo VietQR đang dùng.
+- Bộ cài lấy đúng thư mục V13 từ Git, kiểm tra cấu hình Vietcombank hiện tại và sao lưu các tệp nguồn sắp sửa trong thư mục `$HOME/mens-store-135-*`. Nó giữ nguyên tệp `.env`, cấu hình Compose, tài khoản nhận tiền và cách tạo VietQR đang dùng.
 - Nếu cần, bộ cài khởi động dịch vụ cơ sở dữ liệu. Nó build và tạo lại dịch vụ web. Web có thể gián đoạn ngắn và người dùng có thể cần đăng nhập lại. Nếu build hay kiểm tra web lỗi, bộ cài khôi phục mã nguồn và thử phục hồi image web trước đó.
-- Khi khởi động, ứng dụng tạo thêm các bảng `ms_contact`, `ms_admin_grant` và `ms_order_refunds` nếu chưa có. Bản sao nguồn không chứa bản sao MySQL. Các bảng trên có thể còn lại sau khi khôi phục nguồn. Bản này không tự thêm sản phẩm hoặc thay đổi số lượng tồn.
-- Thông báo **V13.4 OK** xác nhận cấu hình nhận tiền, kiểm tra lớp đăng nhập, bộ điều khiển và giao diện Doanh thu trong tệp JAR của container, kiểm tra tài nguyên mới qua HTTP và yêu cầu đăng nhập khi mở báo cáo bằng phiên khách. Đăng nhập Admin để kiểm tra số liệu thật. Nếu web không khởi động, từ thư mục ứng dụng chạy `docker compose logs --tail=80 web`. Che thông tin cá nhân và thông tin đăng nhập trước khi chia sẻ log.
+- Khi khởi động, ứng dụng tạo thêm các bảng `ms_contact`, `ms_admin_grant`, `ms_order_refunds`, `ms_purchases` và `ms_purchase_items` nếu chưa có. Bản sao nguồn không chứa bản sao MySQL. Các bảng trên có thể còn lại sau khi khôi phục nguồn. Cài đặt không tự tạo phiếu hay thay đổi số lượng tồn.
+- Thông báo **V13.5 OK** xác nhận cấu hình nhận tiền, kiểm tra lớp đăng nhập, bộ điều khiển và giao diện Doanh thu trong tệp JAR của container, kiểm tra tài nguyên mới qua HTTP và yêu cầu đăng nhập khi mở báo cáo bằng phiên khách. Đăng nhập Admin để kiểm tra số liệu thật. Nếu web không khởi động, từ thư mục ứng dụng chạy `docker compose logs --tail=80 web`. Che thông tin cá nhân và thông tin đăng nhập trước khi chia sẻ log.
 
 ## Đọc báo cáo
 
@@ -107,7 +133,7 @@ Các bổ sung phía khách của V13 như phân trang mới, sản phẩm liên
 
 Khi có thư mục gói cập nhật tại máy, dùng `python3 install.py /duong/dan/ung-dung --check` để xem số tệp cần đổi và `python3 test_update.py /duong/dan/ung-dung` để thử cài hai lần, kiểm tra khôi phục trên bản sao. Tùy chọn `--apply` chỉ sửa nguồn. Tùy chọn `--deploy` kiểm tra cấu hình và chạy Compose. Sau khi áp dụng, chạy `./mvnw test` từ thư mục ứng dụng.
 
-Bản V13.4 đã vượt qua 19 kiểm thử Java trên bản thử đăng nhập bằng email. Đã kiểm tra hoàn toàn bộ, hoàn một phần, ngăn trùng lặp và trường hợp ngày chỉ có hoàn tiền. Đã đối chiếu tiền mặt và chuyển khoản theo cả ba mốc ngày, kiểm tra phân trang, đơn nhiều size, đơn thiếu thời điểm giao và khoản chưa xác nhận. Đã so sánh nội dung các tệp khách hàng sau khi cài trực tiếp và sau khi khôi phục từ V13.1. Đã kiểm tra đặt hàng vãng lai, QR thử, trang quản trị, quyền xem báo cáo, CSV và giao diện trên Chromium. Môi trường thử dùng MariaDB, mô phỏng thao tác Docker khi kiểm tra bộ cài. Chưa triển khai trực tiếp lên Codespaces hoặc chuyển tiền thật.
+Bản V13.5 đã vượt qua 22 kiểm thử Java trên bản thử đăng nhập bằng email. Đã thử các phiếu nhiều size, trùng hóa đơn, giao dịch bị hủy khi sai size, tải Excel theo ngày, tháng, năm, khoảng ngày và kỳ trống. Đã kiểm tra hoàn toàn bộ, hoàn một phần, ngăn trùng lặp và trường hợp ngày chỉ có hoàn tiền. Đã đối chiếu tiền mặt và chuyển khoản theo cả ba mốc ngày, kiểm tra phân trang, đơn nhiều size, đơn thiếu thời điểm giao và khoản chưa xác nhận. Đã so sánh nội dung các tệp khách hàng sau khi cài trực tiếp và sau khi khôi phục từ V13.1. Đã kiểm tra đặt hàng vãng lai, QR thử, trang quản trị, quyền xem báo cáo, CSV và giao diện trên Chromium. Môi trường thử dùng MariaDB, mô phỏng thao tác Docker khi kiểm tra bộ cài. Chưa triển khai trực tiếp lên Codespaces hoặc chuyển tiền thật.
 
 ### Gợi ý demo 6 phút
 
