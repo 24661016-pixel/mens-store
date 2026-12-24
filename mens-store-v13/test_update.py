@@ -4,6 +4,7 @@ from pathlib import Path
 import shutil, sys, tempfile, unittest
 from unittest.mock import patch
 import install
+import re
 
 APP=Path(sys.argv.pop(1)).resolve()
 def fingerprint(app):
@@ -54,5 +55,20 @@ class UpdateTests(unittest.TestCase):
         before=fingerprint(self.app)
         with self.assertRaises(ValueError): install.plan(self.app)
         self.assertEqual(fingerprint(self.app),before)
+
+    def test_login_signature_and_staff_injection(self):
+        path=install.JAVA+"config/SecurityConfig.java"
+        test='src/test/java/com/example/mens_store/config/EmailLoginTest.java'
+        planned=install.plan(self.app)
+        self.assertNotIn(test,planned)
+        current=(self.app/path).read_text()
+        updated=planned[path].decode() if path in planned else current
+        method=re.search(r'UserDetailsService\s+userDetailsService\s*\((.*?)\)\s*\{',updated,re.S)
+        self.assertIsNotNone(method)
+        self.assertEqual(method.group(1).count(','),3)
+        self.assertNotIn('StaffRepository',method.group(1))
+        self.assertIn('SecurityConfig(com.example.mens_store.repository.StaffRepository staff)',updated)
+        self.assertIn('hasStaffGrant.test(member.id())',updated)
+        self.assertEqual(install.patch_java(path,updated),updated)
 
 if __name__=='__main__': unittest.main()

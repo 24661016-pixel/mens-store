@@ -1,6 +1,10 @@
-# mens-store V13 · Doanh thu, khách hàng và cửa hàng
+# mens-store V13.1 · Doanh thu, khách hàng và cửa hàng
 
 V13 bổ sung trang **Doanh thu** riêng trong Admin. Trang này chỉ có hai chỉ số, tiền bán hàng và số sản phẩm bán ra. Thống kê người mua nằm trong **Khách hàng**. Các số liệu trên trang lấy từ cơ sở dữ liệu của cửa hàng.
+
+## Bản sửa đăng nhập email
+
+Nếu lần cài V13 trước dừng ở `EmailLoginTest.java` với lỗi `userDetailsService` cần 5 tham số nhưng chỉ nhận 4, chạy lại khối lệnh dưới đây. V13.1 giữ hàm đăng nhập 4 tham số và chuyển việc cấp `StaffRepository` sang hàm khởi tạo của `SecurityConfig`. Bản sửa không ghi đè `EmailLoginTest.java`, không tắt biên dịch kiểm thử và giữ nguyên trạng thái tài khoản. Khi chạy trên nguồn đã cài đủ V13, phần sửa Java chỉ cập nhật cấu hình đăng nhập.
 
 ## Cài trên Codespaces
 
@@ -14,12 +18,12 @@ git fetch origin main &&
 git show FETCH_HEAD:mens-store-v13/run.sh | bash
 ```
 
-Chờ **V13 OK**, mở cổng **8080** rồi tải lại bằng **Ctrl + F5**. Vào `/dang-nhap` bằng tài khoản quản trị. Mở **Doanh thu** hoặc truy cập `/quan-tri/doanh-thu`. Nếu bộ cài dừng trước khi thay đổi, xem thông báo về phiên bản hoặc tệp cấu hình. Không xóa volume MySQL.
+Chờ **V13.1 OK**, mở cổng **8080** rồi tải lại bằng **Ctrl + F5**. Vào `/dang-nhap` bằng tài khoản quản trị. Mở **Doanh thu** hoặc truy cập `/quan-tri/doanh-thu`. Nếu bộ cài dừng trước khi thay đổi, xem thông báo về phiên bản hoặc tệp cấu hình. Không xóa volume MySQL.
 
 - Bộ cài lấy đúng thư mục V13 từ Git, kiểm tra cấu hình Vietcombank hiện tại và sao lưu các tệp nguồn sắp sửa trong thư mục riêng dưới `$HOME`. Nó giữ nguyên tệp `.env`, cấu hình Compose, tài khoản nhận tiền và cách tạo VietQR đang dùng.
 - Nếu cần, bộ cài khởi động dịch vụ cơ sở dữ liệu. Nó build và tạo lại dịch vụ web. Web có thể gián đoạn ngắn và người dùng có thể cần đăng nhập lại. Nếu build hay kiểm tra web lỗi, bộ cài khôi phục mã nguồn và thử phục hồi image web trước đó.
 - Khi khởi động, ứng dụng tạo thêm bảng `ms_contact` và `ms_admin_grant` nếu chưa có. Bản sao nguồn không chứa bản sao MySQL. Hai bảng trên có thể còn lại sau khi khôi phục nguồn. Chỉ thêm 20 sản phẩm mẫu khi cả bảng danh mục lẫn bảng sản phẩm đều rỗng. Sản phẩm khởi tạo có tồn kho bằng 0, cần nhập tồn thật theo size trước khi bán.
-- Thông báo **V13 OK** xác nhận cấu hình ngân hàng của container khớp và các trang công khai trả về giao diện mới. Đăng nhập Admin để kiểm tra số liệu thật. Nếu web không khởi động, từ thư mục ứng dụng chạy `docker compose logs --tail=80 web`. Che thông tin cá nhân và thông tin đăng nhập trước khi chia sẻ log.
+- Thông báo **V13.1 OK** xác nhận cấu hình nhận tiền, kiểm tra lớp đăng nhập, bộ điều khiển và giao diện Doanh thu trong tệp JAR của container, kiểm tra tài nguyên mới qua HTTP và yêu cầu đăng nhập khi mở báo cáo bằng phiên khách. Đăng nhập Admin để kiểm tra số liệu thật. Nếu web không khởi động, từ thư mục ứng dụng chạy `docker compose logs --tail=80 web`. Che thông tin cá nhân và thông tin đăng nhập trước khi chia sẻ log.
 
 ## Đọc báo cáo
 
@@ -83,7 +87,7 @@ Các mục dưới đây đối chiếu với phần II, III và IV của `YeuCa
 
 **Bộ cài**. Khi có thư mục gói cập nhật tại máy, dùng `python3 install.py /duong/dan/ung-dung --check` để xem số tệp cần đổi và `python3 test_update.py /duong/dan/ung-dung` để thử cài hai lần, kiểm tra khôi phục trên bản sao. Tùy chọn `--apply` chỉ sửa nguồn. Tùy chọn `--deploy` kiểm tra cấu hình và chạy Compose. Sau khi áp dụng, chạy `./mvnw test` từ thư mục ứng dụng.
 
-**Kết quả trên môi trường thử**. 14 kiểm thử Java, trong đó có 6 kiểm thử báo cáo và 8 kiểm thử đặt hàng. Bộ Postman chạy bằng Newman gồm 10 yêu cầu và 19 kiểm tra. Đã đối chiếu số liệu SQL, màn hình, CSV, mốc 00 giờ và 23 giờ 59 phút 59 giây, năm nhuận, khoảng qua năm, ngày trống, nhiều size, quyền truy cập và giao diện Chromium trên máy tính và điện thoại. Kiểm tra tích hợp dùng MariaDB tách biệt với dữ liệu giả lập. Chưa chạy trên MySQL của Codespaces, gọi AI trực tuyến hoặc chuyển tiền thật.
+**Kết quả trên môi trường thử**. V13.1 chạy đạt 15 kiểm thử Java trên bản thử có đăng nhập email, gồm 6 kiểm thử báo cáo, 8 kiểm thử đặt hàng và 1 kiểm thử tái hiện cách gọi 4 tham số của bản cũ. Đã kiểm tra quyền truy cập báo cáo trước, trong và sau khi cấp quyền quản trị trên máy thử. Bộ Postman chạy bằng Newman gồm 10 yêu cầu và 19 kiểm tra. Đã đối chiếu số liệu SQL, màn hình, CSV, mốc 00 giờ và 23 giờ 59 phút 59 giây, năm nhuận, khoảng qua năm, ngày trống, nhiều size, quyền truy cập và giao diện Chromium trên máy tính và điện thoại. Kiểm tra tích hợp dùng MariaDB tách biệt với dữ liệu giả lập. Chưa chạy trên MySQL của Codespaces, gọi AI trực tuyến hoặc chuyển tiền thật.
 
 ### Gợi ý demo 6 phút
 

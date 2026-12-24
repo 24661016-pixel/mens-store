@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Upgrade an extracted mens-store workspace. No env, customer data or payments in this package."""
 from pathlib import Path
-import argparse, gzip, html, json, os, re, shutil, subprocess, tempfile, time, urllib.request
+import argparse, gzip, html, json, os, re, shutil, subprocess, tempfile, time, urllib.request, zipfile
 
 HERE=Path(__file__).resolve().parent
 JAVA="src/main/java/com/example/mens_store/"
@@ -15,6 +15,26 @@ def once(s,a,b):
     return s.replace(a,b,1)
 
 def patch_java(path,s):
+    security=path.endswith("/SecurityConfig.java")
+    # V13.1 keeps the original four-parameter login API, including in email-based installations.
+    if security and 'MS_LOGIN_V13_1' not in s:
+        if V in s:
+            s=once(s,'UserDetailsService userDetailsService(\n            com.example.mens_store.repository.StaffRepository staff,',
+                   'UserDetailsService userDetailsService(')
+            s=once(s,'new CustomerPrincipal(member, staff.existsById(member.id()))',
+                   'new CustomerPrincipal(member, hasStaffGrant.test(member.id()))')
+        s=once(s,'public class SecurityConfig {','''public class SecurityConfig {
+    // MS_LOGIN_V13_1
+    private final java.util.function.LongPredicate hasStaffGrant;
+
+    // Direct construction keeps ordinary customer sessions unprivileged.
+    public SecurityConfig() { this.hasStaffGrant = id -> false; }
+
+    @org.springframework.beans.factory.annotation.Autowired
+    public SecurityConfig(com.example.mens_store.repository.StaffRepository staff) {
+        this.hasStaffGrant = staff::existsById;
+    }
+''')
     if V in s:
         return s
     if path.endswith("/CustomerPrincipal.java"):
@@ -24,9 +44,8 @@ def patch_java(path,s):
         s=once(s,'AuthorityUtils.createAuthorityList("ROLE_CUSTOMER")','''AuthorityUtils.createAuthorityList(staff
                 ? new String[]{"ROLE_CUSTOMER","ROLE_USER","ROLE_ADMIN"}
                 : new String[]{"ROLE_CUSTOMER","ROLE_USER"})''')
-    if path.endswith("/SecurityConfig.java"):
-        s=once(s,'UserDetailsService userDetailsService(','UserDetailsService userDetailsService(\n            com.example.mens_store.repository.StaffRepository staff,')
-        s=once(s,'.map(CustomerPrincipal::new)', '.map(member -> new CustomerPrincipal(member, staff.existsById(member.id())))')
+    if security:
+        s=once(s,'.map(CustomerPrincipal::new)', '.map(member -> new CustomerPrincipal(member, hasStaffGrant.test(member.id())))')
         s=once(s,'authorizeHttpRequests(auth -> auth','''authorizeHttpRequests(auth -> auth
                     .requestMatchers("/admin","/admin/**","/api/v1/**").hasRole("ADMIN")''')
         s=s.replace('path.startsWith("/quan-tri") ?', '(path.startsWith("/quan-tri") || path.startsWith("/admin")) ?')
@@ -297,22 +316,41 @@ def preflight(root):
     else: raise ValueError('Dịch vụ db chưa sẵn sàng.')
     return prev,wanted
 
+def verify_archive(root,archive):
+    with zipfile.ZipFile(archive) as jar:
+        prefix='BOOT-INF/classes/'
+        for path in ['templates/admin/revenue.html','templates/admin/studio-nav.html',
+                     'static/assets/studio/revenue.js']:
+            if jar.read(prefix+path)!=(root/RES/path).read_bytes():
+                raise ValueError('Gói web chưa cập nhật '+path)
+        app=prefix+'com/example/mens_store/'
+        if (b'hasStaffGrant' not in jar.read(app+'config/SecurityConfig.class') or
+            b'/doanh-thu' not in jar.read(app+'controller/RevenueController.class')):
+            raise ValueError('Gói web thiếu bản sửa đăng nhập hoặc chức năng doanh thu.')
+
 def deploy(root,prev,wanted):
     compose(root,'build','web')
     compose(root,'up','-d','--no-deps','--no-build','--force-recreate','web')
     current=running(root,'web')
     if not current or bank(current)!=wanted: raise ValueError('Không xác minh được web và tài khoản nhận tiền.')
+    with tempfile.TemporaryDirectory() as temp:
+        archive=Path(temp)/'web.jar'
+        subprocess.run(['docker','cp',current['Id']+':/app/app.jar',str(archive)],check=True,cwd=root)
+        verify_archive(root,archive)
+    print('Đã kiểm tra gói ứng dụng trong container web, có bản sửa đăng nhập và trang Doanh thu.',flush=True)
     opener=urllib.request.build_opener(urllib.request.ProxyHandler({}))
     expected=(root/A/'studio.css').read_bytes()
+    script=(root/A/'revenue.js').read_bytes()
     def get(path):
         with opener.open('http://127.0.0.1:8080'+path,timeout=4) as r:
             return r.read(2000000)
     for i in range(65):
         try:
-            if (get('/assets/studio/studio.css')==expected and b'ms-hero' in get('/') and
+            if (get('/assets/studio/studio.css')==expected and get('/assets/studio/revenue.js')==script and
+                b'/dang-nhap' in get('/quan-tri/doanh-thu') and b'ms-hero' in get('/') and
                 b'ms-filter' in get('/san-pham') and b'ms-form' in get('/lien-he') and
                 b'/dang-nhap' in get('/dang-nhap')):
-                print('V13 OK | mens-store | trang chủ, sản phẩm, liên hệ, đăng nhập và cấu hình ngân hàng đạt kiểm tra.')
+                print('V13.1 OK | mens-store | Đăng nhập Admin rồi mở /quan-tri/doanh-thu')
                 return
         except OSError: pass
         time.sleep(2)
@@ -367,7 +405,7 @@ if __name__=='__main__':
     args=parser.parse_args()
     root=args.app.resolve()
     changes=plan(root)
-    print('mens-store V13 |',len(changes),'tệp cần cập nhật |',root,flush=True)
+    print('mens-store V13.1 |',len(changes),'tệp cần cập nhật |',root,flush=True)
     if not args.check:
         install(root,changes,args.deploy)
         if args.apply: print('Đã cập nhật mã nguồn. Chưa khởi động lại web.')
