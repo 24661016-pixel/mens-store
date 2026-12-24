@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Liên hệ')}"></head>
+<body><header th:replace="~{fragments :: header}"></header>
+<div th:replace="~{fragments :: alerts}"></div>
+<main class="ms-wrap ms-split">
+  <section><p class="ms-kicker">mens-store</p><h1>Liên hệ</h1>
+  <p>Bạn muốn hỏi về kích cỡ, sản phẩm hay đơn hàng?</p>
+  <p class="muted">Nếu cần hỗ trợ đơn hàng, hãy kèm mã đơn. Đừng gửi mật khẩu hoặc mã OTP.</p></section>
+  <form class="panel ms-form" method="post" th:action="@{/lien-he}" th:object="${contact}">
+    <label>Họ và tên<input class="input" th:field="*{name}" maxlength="100" autocomplete="name" required>
+      <small th:errors="*{name}"></small></label>
+    <label>Email<input class="input" type="email" th:field="*{email}" maxlength="190" autocomplete="email" required>
+      <small th:errors="*{email}"></small></label>
+    <label>Nội dung<textarea class="input" th:field="*{message}" rows="5" maxlength="1500" required></textarea>
+      <small th:errors="*{message}"></small></label>
+    <button class="btn btn-dark">Gửi liên hệ <i class="bi bi-arrow-right"></i></button>
+  </form>
+</main><footer th:replace="~{fragments :: footer}"></footer></body></html>

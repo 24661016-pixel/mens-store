@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Thời trang nam')}"></head>
+<body class="ms-home">
+<header th:replace="~{fragments :: header}"></header>
+<div th:replace="~{fragments :: alerts}"></div>
+<main>
+  <div th:if="${param.error}" role="alert" class="ms-wrap alert bad">Kiểm tra lại tài khoản và mật khẩu. <a th:href="@{/tai-khoan/dang-nhap}">Đăng nhập lại</a></div>
+  <div th:if="${param.registered}" class="ms-wrap alert good">Đã tạo tài khoản. <a th:href="@{/tai-khoan/dang-nhap}">Đăng nhập ngay</a></div>
+  <section class="ms-hero">
+    <img fetchpriority="high" th:src="@{/assets/studio/look.webp}" alt="Áo khoác sơ mi xanh đậm phối cùng áo thun trắng và quần chino">
+    <div class="ms-wrap">
+      <p class="ms-kicker"><span></span> Bộ sưu tập thường ngày</p>
+      <h1>Đơn giản.<br>Đúng chất.</h1>
+      <a th:href="@{/san-pham}">Khám phá bộ sưu tập <i class="bi bi-arrow-right"></i></a>
+    </div>
+  </section>
+  <nav class="ms-cats ms-wrap" aria-label="Danh mục">
+    <a th:href="@{/san-pham}"><i class="bi bi-grid"></i> Tất cả</a>
+    <a th:each="c : ${categories}" th:href="@{/san-pham(danh_muc=${c.id()})}" th:text="${c.name()}"></a>
+  </nav>
+  <section class="ms-wrap ms-range">
+    <div class="ms-row"><h2>Lựa chọn nổi bật</h2><a class="ms-more" th:href="@{/san-pham(sap_xep='noi-bat')}">Xem tất cả <i class="bi bi-arrow-up-right"></i></a></div>
+    <div class="ms-grid"><th:block th:each="item : ${highlights}"><article th:replace="~{studio :: card(${item})}"></article></th:block></div>
+    <p th:if="${#lists.isEmpty(highlights)}">Cửa hàng đang cập nhật bộ sưu tập.</p>
+  </section>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+</body></html>

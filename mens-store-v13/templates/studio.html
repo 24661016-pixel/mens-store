@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<body>
+<header th:fragment="header" class="ms-header">
+  <div class="ms-bar ms-wrap">
+    <a class="ms-logo" th:href="@{/}">mens-store<span>.</span></a>
+    <nav aria-label="Mua sắm" class="ms-links">
+      <a th:href="@{/san-pham}">Bộ sưu tập</a>
+      <a th:href="@{/san-pham(sap_xep='moi')}">Hàng mới</a>
+      <!--TRACK-->
+      <a th:href="@{/lien-he}">Liên hệ</a>
+    </nav>
+    <div class="ms-tools">
+      <button class="ms-icon" type="button" data-open="ms-search" aria-label="Tìm sản phẩm"><i class="bi bi-search"></i></button>
+      <a th:if="${adminLoggedIn}" th:href="@{/quan-tri}" aria-label="Quản trị"><i class="bi bi-grid"></i></a>
+      <a th:if="${customerLoggedIn}" th:href="@{/tai-khoan}" aria-label="Hồ sơ"><!--AVATAR--></a>
+      <a th:unless="${customerLoggedIn or adminLoggedIn}" th:href="@{/tai-khoan/dang-nhap}" aria-label="Đăng nhập" data-open="ms-signin"><i class="bi bi-person"></i></a>
+      <a th:href="@{/gio-hang}" aria-label="Giỏ hàng" class="ms-bag"><i class="bi bi-bag"></i><b th:text="${cartCount}">0</b></a>
+    </div>
+  </div>
+  <dialog id="ms-search" class="ms-dialog" aria-label="Tìm kiếm">
+    <button class="ms-close" type="button" data-close aria-label="Đóng"><i class="bi bi-x-lg"></i></button>
+    <h2>Tìm sản phẩm</h2>
+    <form th:action="@{/san-pham}" method="get">
+      <input class="input" name="q" type="search" maxlength="100" placeholder="Tên hoặc mã sản phẩm" aria-label="Từ khóa" autofocus>
+      <button class="btn btn-dark block">Tìm kiếm</button>
+    </form>
+  </dialog>
+  <dialog th:unless="${adminLoggedIn or customerLoggedIn}" class="ms-dialog" id="ms-signin" aria-label="Đăng nhập">
+    <button class="ms-close" data-close type="button" aria-label="Đóng"><i class="bi bi-x-lg"></i></button>
+    <h2>Đăng nhập</h2>
+    <form method="post" th:action="@{/dang-nhap}">
+      <input type="hidden" name="loginType" value="customer">
+      <label>Email hoặc số điện thoại<input class="input" name="soDienThoai" autocomplete="username" maxlength="190" required></label>
+      <label>Mật khẩu<input type="password" class="input" name="matKhau" autocomplete="current-password" required></label>
+      <button class="btn btn-dark block">Đăng nhập</button>
+    </form>
+    <a th:href="@{/tai-khoan/quen-mat-khau}">Quên mật khẩu?</a>
+    <a class="ms-more" th:href="@{/tai-khoan/dang-ky}">Tạo tài khoản <i class="bi bi-arrow-up-right"></i></a>
+  </dialog>
+</header>
+<article th:fragment="card(p)" class="ms-card">
+  <a th:href="@{/san-pham/{id}(id=${p.id()})}">
+    <div class="ms-photo">
+      <img th:src="${#strings.startsWith(p.image(), '/') ? p.image() : '/' + p.image()}" th:alt="${p.name()}" loading="lazy">
+      <span th:if="${p.stock() le 0}">Hết hàng</span>
+      <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
+    </div>
+    <div class="ms-caption"><small th:text="${p.categoryName()}"></small>
+      <strong th:text="${p.name()}"></strong>
+      <span th:text="${#numbers.formatInteger(p.price(),1,'POINT') + ' ₫'}"></span>
+    </div>
+  </a>
+</article>
+<section th:fragment="related" class="ms-wrap ms-range" th:unless="${#lists.isEmpty(relatedItems)}">
+  <h2>Có thể bạn cũng thích</h2>
+  <div class="ms-grid"><th:block th:each="p : ${relatedItems}"><article th:replace="~{studio :: card(${p})}"></article></th:block></div>
+</section>
+<footer th:fragment="footer" class="ms-footer">
+  <div class="ms-wrap">
+    <a class="ms-logo" th:href="@{/}">mens-store<span>.</span></a>
+    <nav><a th:href="@{/san-pham}">Sản phẩm</a><!--TRACK--><a th:href="@{/tai-khoan/don-hang}">Đơn của tôi</a>
+    <!--REWARDS--><a th:href="@{/tro-ly}">Trợ lý phối đồ</a><a th:href="@{/lien-he}">Liên hệ</a></nav>
+    <form th:if="${adminLoggedIn or customerLoggedIn}" th:action="@{/dang-xuat}" method="post"><button>Đăng xuất</button></form>
+    <a th:unless="${adminLoggedIn or customerLoggedIn}" th:href="@{/dang-nhap}">Quản trị</a>
+  </div>
+</footer>
+<section th:fragment="filters(url)" class="ms-filter">
+  <form th:action="@{${url}}" method="get">
+    <input class="input" type="search" name="q" maxlength="100" th:value="${query}" placeholder="Tên hoặc mã sản phẩm" aria-label="Tìm kiếm">
+    <select class="input" name="danh_muc" aria-label="Danh mục">
+      <option value="">Mọi danh mục</option><option th:each="c : ${categories}" th:value="${c.id()}" th:text="${c.name()}" th:selected="${selectedCategory == c.id()}"></option>
+    </select>
+    <input class="input" name="min" type="number" min="0" max="999999999999" placeholder="Giá từ (₫)" th:value="${minPrice}" aria-label="Giá từ">
+    <input class="input" name="max" type="number" min="0" max="999999999999" placeholder="Đến (₫)" th:value="${maxPrice}" aria-label="Giá đến">
+    <select class="input" name="sap_xep" aria-label="Sắp xếp">
+      <option value="moi">Mới nhất</option>
+      <option value="noi-bat" th:selected="${sort == 'noi-bat'}">Nổi bật</option>
+      <option value="gia-tang" th:selected="${sort == 'gia-tang'}">Giá tăng dần</option>
+      <option value="gia-giam" th:selected="${sort == 'gia-giam'}">Giá giảm dần</option>
+      <option value="ten" th:selected="${sort == 'ten'}">Tên A–Z</option>
+    </select>
+    <button class="btn btn-dark" type="submit"><i class="bi bi-sliders"></i> Lọc</button>
+  </form>
+  <div class="ms-count"><span th:text="${result.totalElements + ' sản phẩm'}"></span><span th:if="${minPrice != null and maxPrice != null and minPrice gt maxPrice}">Giá từ phải nhỏ hơn hoặc bằng giá đến.</span><a th:href="@{${url}}">Xóa bộ lọc</a></div>
+</section>
+<nav th:fragment="pages(url)" th:if="${result.totalPages gt 1 or result.number gt 0}" class="ms-pages" aria-label="Phân trang">
+  <a th:if="${result.hasPrevious()}" th:href="@{${url}(page=${result.number - 1},q=${query},danh_muc=${selectedCategory},sap_xep=${sort},min=${minPrice},max=${maxPrice})}">← Trước</a>
+  <span th:text="${'Trang ' + (result.number + 1) + ' / ' + result.totalPages}"></span>
+  <a th:if="${result.hasNext()}" th:href="@{${url}(page=${result.number + 1},q=${query},danh_muc=${selectedCategory},sap_xep=${sort},min=${minPrice},max=${maxPrice})}">Tiếp →</a>
+</nav>
+</body></html>

@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Bộ sưu tập')}"></head>
+<body>
+<header th:replace="~{fragments :: header}"></header>
+<div th:replace="~{fragments :: alerts}"></div>
+<main class="ms-wrap ms-range">
+  <h1>Bộ sưu tập</h1>
+  <section th:replace="~{studio :: filters('/san-pham')}"></section>
+  <div class="ms-grid"><th:block th:each="item : ${products}"><article th:replace="~{studio :: card(${item})}"></article></th:block></div>
+  <div class="empty" th:if="${products.isEmpty()}"><h2>Chưa có sản phẩm phù hợp</h2>
+    <a class="ms-more" th:href="@{/san-pham}">Xem tất cả sản phẩm →</a>
+  </div>
+  <nav th:replace="~{studio :: pages('/san-pham')}"></nav>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+</body></html>

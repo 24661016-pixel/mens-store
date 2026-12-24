@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Tổng quan')}"></head>
+<body><div th:replace="~{admin/studio-nav :: shell}"></div>
+<main class="container section">
+  <div class="ms-row"><h1>Tổng quan</h1><a class="btn btn-dark" th:href="@{/quan-tri/doanh-thu}">Doanh thu <i class="bi bi-arrow-up-right"></i></a></div>
+  <div th:replace="~{fragments :: alerts}"></div>
+  <section th:replace="~{admin/studio-nav :: summary}"></section>
+  <div class="ms-row"><h2>Đơn hàng</h2><span class="muted" th:text="${#temporals.format(filter.from(),'dd/MM/yyyy')+' – '+#temporals.format(filter.to(),'dd/MM/yyyy')}"></span></div>
+  <div class="ops-tabs">
+    <a th:href="@{<!--CHO_XAC_NHAN-->}">Chờ xác nhận <b th:text="${report.overview().pending()}"></b></a>
+    <a th:href="@{<!--DA_XAC_NHAN-->}">Đã xác nhận <b th:text="${report.overview().confirmed()}"></b></a>
+    <a th:href="@{<!--DANG_GIAO-->}">Đang giao <b th:text="${report.overview().shipping()}"></b></a>
+    <a th:href="@{<!--HOAN_TAT-->}">Hoàn tất <b th:text="${report.overview().completed()}"></b></a>
+    <a th:href="@{<!--DA_HUY-->}">Đã hủy <b th:text="${report.overview().cancelled()}"></b></a>
+  </div>
+  <section class="panel tablewrap" id="ms-orders"><table>
+    <thead><tr><th>Mã đơn</th><th>Ngày đặt</th><th>Tổng tiền</th><th>Trạng thái</th><th>Xử lý</th></tr></thead>
+    <tbody><tr th:each="o : ${report.orders()}">
+      <td th:text="${o.code()}"></td><td th:text="${#temporals.format(o.createdAt(),'dd/MM/yyyy HH:mm')}"></td>
+      <td th:text="${#numbers.formatInteger(o.total(),1,'POINT')+' ₫'}"></td>
+      <td th:text="${orderStatusLabels[o.status()]}"></td>
+      <td><a class="link" th:href="@{/quan-tri/don-hang/{id}(id=${o.id()})}">Xem đơn →</a></td>
+    </tr><tr th:if="${report.orders().isEmpty()}"><td colspan="5">Chưa có đơn trong kỳ.</td></tr></tbody>
+  </table></section>
+  <div class="ops-tabs"><a th:href="@{/quan-tri/san-pham}">Còn hàng <b th:text="${report.stock().selling()}"></b></a>
+  <a th:href="@{/quan-tri/san-pham}">Sắp hết <b th:text="${report.stock().low()}"></b></a>
+  <a th:href="@{/quan-tri/san-pham}">Hết hàng <b th:text="${report.stock().out()}"></b></a></div>
+</main></body></html>

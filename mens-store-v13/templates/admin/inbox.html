@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Hộp thư')}"></head>
+<body><div th:replace="~{admin/studio-nav :: shell}"></div>
+<main class="container section"><h1>Liên hệ</h1>
+<div th:replace="~{fragments :: alerts}"></div>
+<div class="panel" th:if="${inquiries.isEmpty()}">Chưa có liên hệ nào để hiển thị.</div>
+<article class="panel ops-mail" th:each="r : ${inquiries}">
+  <div class="ms-row"><h2 th:text="${r.sender}"></h2><span th:text="${r.state=='NEW'?'Chưa xử lý':'Đã xử lý'}"></span></div>
+  <p class="muted" th:text="${r.email+' · '+#temporals.format(r.sentAt,'dd/MM/yyyy HH:mm')}"></p>
+  <p class="ops-body" th:text="${r.body}"></p>
+  <form method="post" th:action="@{/quan-tri/lien-he/{id}(id=${r.id})}">
+    <button th:if="${r.state=='NEW'}" name="hide" value="false" class="btn btn-dark">Đã xử lý</button>
+    <button name="hide" value="true" class="btn btn-outline" data-confirm="Ẩn liên hệ này khỏi hộp thư?">Ẩn</button>
+  </form>
+</article>
+<nav class="ms-pages"><a th:if="${inquiries.hasPrevious()}" th:href="@{/quan-tri/lien-he(page=${inquiries.number - 1})}">← Trước</a>
+<a th:if="${inquiries.hasNext()}" th:href="@{/quan-tri/lien-he(page=${inquiries.number + 1})}">Tiếp →</a></nav>
+</main></body></html>

@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"><body>
+<div th:fragment="shell" class="ops">
+  <aside class="ops-side" id="ops-menu">
+    <a class="ms-logo" th:href="@{/quan-tri}">mens-store<span>.</span></a>
+    <small>Quản trị cửa hàng</small>
+    <nav aria-label="Điều hướng quản trị">
+      <!--LINKS-->
+    </nav>
+    <form th:action="@{/dang-xuat}" method="post"><button><i class="bi bi-box-arrow-left"></i>Đăng xuất</button></form>
+  </aside>
+  <div class="ops-top">
+    <button type="button" aria-expanded="false" aria-controls="ops-menu" id="ops-toggle" aria-label="Mở menu"><i class="bi bi-list"></i></button>
+    <strong id="ops-title">Quản trị</strong>
+    <a th:href="@{/}"><i class="bi bi-shop"></i> Xem cửa hàng</a>
+  </div>
+</div>
+<section th:fragment="summary" th:if="${insights != null}" class="ops-summary">
+  <div class="ops-tiles">
+    <a class="ops-lead" th:href="@{/quan-tri/doanh-thu}"><span>Doanh thu hoàn tất</span><b th:text="${#numbers.formatInteger(insights.income(),1,'POINT')+' ₫'}"></b><i class="bi bi-wallet2"></i></a>
+    <a th:href="@{<!--ORDERLINK-->}"><span>Tổng đơn hàng</span><b th:text="${insights.orders()}"></b><i class="bi bi-bag-check"></i></a>
+    <a th:href="@{/quan-tri/san-pham}"><span>Sản phẩm đang bật</span><b th:text="${insights.items()}"></b><i class="bi bi-box-seam"></i></a>
+    <a th:href="@{/quan-tri/tai-khoan}"><span>Quản lý khách hàng</span><b th:text="${insights.users()}"></b><i class="bi bi-people"></i></a>
+  </div>
+  <div class="ops-split">
+    <div class="panel">
+      <h2>Doanh thu theo tháng</h2><p class="muted">6 tháng gần nhất đã kết thúc · <a class="link" th:href="@{/quan-tri/doanh-thu}">Xem chi tiết</a></p>
+      <div class="ops-chart"><canvas id="ms-chart" role="img" aria-label="Doanh thu 6 tháng"></canvas></div>
+      <details id="ms-data"><summary>Bảng số liệu theo tháng</summary>
+        <table><thead><tr><th>Tháng</th><th>Đơn</th><th>Doanh thu</th></tr></thead>
+        <tbody><tr th:each="m : ${insights.months()}" th:attr="data-revenue=${m.income()}"><td th:text="${m.label()}"></td><td th:text="${m.orders()}"></td><td th:text="${#numbers.formatInteger(m.income(),1,'POINT')+' ₫'}"></td></tr></tbody></table>
+      </details>
+    </div>
+    <aside class="panel ops-forecast">
+      <i class="bi bi-stars"></i><h2 th:text="${'Dự báo tháng ' + insights.nextMonth()}"></h2>
+      <strong th:if="${insights.forecast()!=null}" th:text="${#numbers.formatInteger(insights.forecast(),1,'POINT')+' ₫'}"></strong>
+      <p th:if="${insights.forecast()==null}">Cần ít nhất 3 tháng có đơn hoàn tất trong 6 tháng vừa qua để ước tính doanh thu.</p>
+      <p class="muted">Hồi quy tuyến tính từ tháng đầu có doanh thu trong kỳ. Dự báo chưa tính mùa vụ hoặc khuyến mãi.</p>
+      <a class="ms-more" th:href="@{/quan-tri/ai}">Báo cáo AI <i class="bi bi-arrow-up-right"></i></a>
+      <a class="ops-inbox" th:href="@{/quan-tri/lien-he}"><i class="bi bi-inbox"></i> <span th:text="${insights.unread()+' liên hệ mới'}"></span></a>
+    </aside>
+  </div>
+  <script defer th:src="@{/assets/studio/chart.js}"></script>
+</section>
+<form th:fragment="role(a)" method="post" class="ops-role" th:action="@{/quan-tri/tai-khoan/{id}/phan-quyen(id=${a.id()})}" data-confirm="Thay đổi quyền quản trị của tài khoản này?">
+  <span th:text="${staffIds.contains(a.id()) ? 'Quản trị viên' : 'Khách hàng'}"></span>
+  <input type="hidden" name="grant" th:value="${!staffIds.contains(a.id())}">
+  <button th:if="${owner and (a.active() or staffIds.contains(a.id()))}" class="btn btn-small" th:text="${staffIds.contains(a.id()) ? 'Thu hồi quyền' : 'Cấp quyền quản trị'}"></button>
+</form>
+</body></html>

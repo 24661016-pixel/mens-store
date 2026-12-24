@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Cài đặt tài khoản')}"></head>
+<body><header th:replace="~{fragments :: header}"></header>
+<div th:replace="~{fragments :: alerts}"></div>
+<main class="ms-wrap ms-range">
+  <a th:href="@{/tai-khoan}">← Hồ sơ của tôi</a>
+  <div class="ms-split">
+    <form class="panel ms-form" th:object="${profile}" method="post" th:action="@{/tai-khoan/cai-dat}">
+      <h2>Thông tin giao hàng</h2>
+      <label>Họ tên<input class="input" th:field="*{fullName}" maxlength="120" required><small th:errors="*{fullName}"></small></label>
+      <label>Địa chỉ<textarea class="input" th:field="*{address}" rows="3" maxlength="255"></textarea><small th:errors="*{address}"></small></label>
+      <button class="btn btn-dark">Lưu thay đổi</button>
+    </form>
+    <form class="panel ms-form" method="post" th:action="@{/tai-khoan/cai-dat/mat-khau}">
+      <h2>Đổi mật khẩu</h2>
+      <label>Mật khẩu hiện tại<input type="password" class="input" name="current" autocomplete="current-password" required></label>
+      <label>Mật khẩu mới<input type="password" class="input" name="next" autocomplete="new-password" minlength="8" required></label>
+      <p class="muted">Từ 8 ký tự, có chữ hoa, chữ thường, số và ký tự đặc biệt.</p>
+      <label>Nhập lại mật khẩu mới<input type="password" class="input" name="confirm" autocomplete="new-password" required></label>
+      <button class="btn btn-dark">Đổi mật khẩu và đăng xuất</button>
+    </form>
+  </div>
+</main><footer th:replace="~{fragments :: footer}"></footer></body></html>
