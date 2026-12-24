@@ -113,6 +113,8 @@ def _generate(root, *, admin_only):
         prop+='\n# '+V+'\nspring.jpa.hibernate.ddl-auto=none\nspring.jpa.open-in-view=false\n'
     stage(RES+'application.properties',prop)
     stage(RES+'reports/store.xlsx',(HERE/'report.xlsx').read_bytes())
+    for name in ('profit.xlsx','profit-sample.tsv'):
+        stage(RES+'reports/'+name,(HERE/name).read_bytes())
     for p in (HERE/'assets').iterdir():
         if admin_only and p.suffix=='.webp': continue
         if admin_only and p.name=='studio.js':
@@ -161,6 +163,7 @@ def _generate(root, *, admin_only):
             code=code.replace('model.addAttribute("report",analytics.report(f));','model.addAttribute("report",analytics.operations(f));')
         stage(JAVA+name,code)
     stage('src/test/java/com/example/mens_store/service/PurchaseServiceTest.java',(HERE/'tests/PurchaseServiceTest.java').read_bytes())
+    stage('src/test/java/com/example/mens_store/service/ProfitServiceTest.java',(HERE/'tests/ProfitServiceTest.java').read_bytes())
     stage('src/test/java/com/example/mens_store/service/RevenueServiceTest.java',(HERE/'tests/RevenueServiceTest.java').read_bytes())
     for path in ['config/CustomerPrincipal.java','config/SecurityConfig.java','controller/ShopController.java','controller/AdminController.java']:
         if admin_only and path=='controller/ShopController.java': continue
@@ -190,7 +193,7 @@ def _generate(root, *, admin_only):
     avatar='<img class="ms-avatar" alt="Tài khoản" th:src="@{/tai-khoan/anh-dai-dien.png}">' if '/tai-khoan/anh-dai-dien.png' in routes else '<i class="bi bi-person-circle"></i>'
     queue='"/quan-tri/don-hang"' in routes or (root/T/'admin/order-queue.html').is_file()
     orderlink='/quan-tri/don-hang' if queue else '/quan-tri#ms-orders'
-    nav=[('/quan-tri','Tổng quan','grid'),('/quan-tri/doanh-thu','Doanh thu','bar-chart-line'),(orderlink,'Đơn hàng','bag-check'),
+    nav=[('/quan-tri','Tổng quan','grid'),('/quan-tri/doanh-thu','Doanh thu','bar-chart-line'),('/quan-tri/bao-cao','Báo cáo','file-earmark-bar-graph'),(orderlink,'Đơn hàng','bag-check'),
         ('/quan-tri/san-pham','Sản phẩm','box-seam'),('/quan-tri/nhap-hang','Nhập hàng','box-arrow-in-down'),('/quan-tri/danh-muc','Danh mục','collection')]
     for route,title,icon in [('/quan-tri/kho-hang','Kho hàng','boxes'),('/quan-tri/ton-kho-size','Tồn theo size','rulers'),
             ('/quan-tri/nhap-kho','Nhập kho','box-arrow-in-down'),('/quan-tri/ho-tro-khach-hang','Đổi trả & đánh giá','arrow-repeat')]:
@@ -379,7 +382,8 @@ def preflight(root):
 def verify_archive(root,archive):
     with zipfile.ZipFile(archive) as jar:
         prefix='BOOT-INF/classes/'
-        for path in ['reports/store.xlsx','templates/admin/purchases.html','static/assets/studio/purchases.js','static/assets/studio/purchases.css','templates/admin/revenue.html','templates/admin/studio-nav.html',
+        for path in ['reports/profit.xlsx','reports/profit-sample.tsv','templates/admin/profit.html','static/assets/studio/profit.js','static/assets/studio/profit.css',
+                     'reports/store.xlsx','templates/admin/purchases.html','static/assets/studio/purchases.js','static/assets/studio/purchases.css','templates/admin/revenue.html','templates/admin/studio-nav.html',
                      'templates/admin/studio-layout.html','static/assets/studio/revenue.js',
                      'templates/admin/receipts.html','templates/admin/refund-form.html','templates/login.html','static/assets/studio/access-133.css',
                      'static/assets/studio/collection-133.css','static/assets/studio/receipts.css',
@@ -390,7 +394,8 @@ def verify_archive(root,archive):
             if path not in ('templates/home.mens.html','templates/login.html') and path.startswith('templates/') and not path.startswith('templates/admin/') and b'/assets/studio/' in jar.read(prefix+path):
                 raise ValueError('Cửa hàng vẫn đang tải giao diện quản trị '+path)
         app=prefix+'com/example/mens_store/'
-        if (app+'controller/ExcelController.class' not in jar.namelist() or
+        if (app+'controller/ProfitController.class' not in jar.namelist() or
+            app+'controller/ExcelController.class' not in jar.namelist() or
             app+'controller/PurchaseController.class' not in jar.namelist() or
             app+'service/RefundService.class' not in jar.namelist() or
             app+'repository/ReceiptRepository.class' not in jar.namelist() or
@@ -422,11 +427,13 @@ def deploy(root,prev,wanted):
                 get('/assets/studio/studio.css')==expected and get('/assets/studio/revenue.js')==script and
                 b'/dang-nhap' in get('/quan-tri/doanh-thu') and
                 b'/dang-nhap' in get('/quan-tri/nhap-hang') and
+                b'/dang-nhap' in get('/quan-tri/bao-cao') and
+                get('/assets/studio/profit.js')==(root/A/'profit.js').read_bytes() and
                 get('/assets/studio/purchases.js')==(root/A/'purchases.js').read_bytes() and
                 get('/assets/studio/purchases.css')==(root/A/'purchases.css').read_bytes() and
                 b'collection-133.css' in get('/') and b'access-133.css' in get('/dang-nhap') and
                 get('/assets/studio/receipts.css')==(root/A/'receipts.css').read_bytes()):
-                print('V13.5 OK | Nhập hàng và báo cáo Excel /quan-tri/doanh-thu')
+                print('V13.6 OK | Báo cáo lãi theo sản phẩm /quan-tri/bao-cao')
                 return
         except OSError: pass
         time.sleep(2)
@@ -434,7 +441,7 @@ def deploy(root,prev,wanted):
 
 def install(root,changes,live=False):
     prev,wanted=preflight(root) if live else (None,None)
-    backup=Path(tempfile.mkdtemp(prefix='mens-store-135-',dir=Path.home()))
+    backup=Path(tempfile.mkdtemp(prefix='mens-store-136-',dir=Path.home()))
     before={}
     for key in changes:
         p=root/key
@@ -486,7 +493,7 @@ if __name__=='__main__':
     args=parser.parse_args()
     root=args.app.resolve()
     changes=plan(root)
-    print('mens-store V13.5 | Nhập hàng và báo cáo Excel |',len(changes),'tệp cần cập nhật |',root,flush=True)
+    print('mens-store V13.6 | Báo cáo lãi theo sản phẩm |',len(changes),'tệp cần cập nhật |',root,flush=True)
     if not args.check:
         install(root,changes,args.deploy)
         if args.apply: print('Đã cập nhật mã nguồn. Chưa khởi động lại web.')

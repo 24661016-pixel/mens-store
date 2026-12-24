@@ -1,0 +1,42 @@
+.profit-page .profit-source,.profit-page .profit-toolbar nav{display:flex;align-items:stretch;padding:4px;border-radius:11px;background:#e6eee9;gap:3px}
+.profit-page .profit-source a,.profit-page .profit-toolbar button{background:transparent;padding:9px 15px;min-height:34px;font:690 13px/1.4 var(--ms-type);border:0;color:#415950;border-radius:8px;text-align:center;cursor:pointer}
+.profit-page .profit-source a.selected,.profit-page .profit-toolbar button[aria-pressed=true]{box-shadow:0 1px 5px #144d3b18;color:#134d38;background:#fff}
+.profit-page .profit-source a:hover,.profit-page .profit-toolbar button:hover{color:#0c3627}
+.profit-page .profit-hint{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:0 0 14px;margin:0;font-size:13px;line-height:1.7;color:#4a6458}
+.profit-page .profit-hint a{color:#12533a;text-decoration:underline;font-weight:700}
+.profit-page .profit-hint.demo{color:#2c5b48}
+.profit-page .profit-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.profit-page .profit-toolbar nav{background:#eef4f0}
+.ops~main.profit-page #profit-filter{max-width:250px;margin:0}
+.ops~main.profit-page .profits{font-variant-numeric:tabular-nums;width:100%;min-width:960px;border-collapse:separate;border-spacing:0}
+.ops~main.profit-page #product .profits{min-width:640px}
+.ops~main.profit-page .profits :is(td,th){white-space:nowrap;text-align:right;padding:13px 11px;font-size:12.5px;vertical-align:middle;line-height:1.55}
+.ops~main.profit-page .profits th{color:#294638;background:#edf4ef;position:sticky;top:0;z-index:1}
+.ops~main.profit-page .profits :is(th,td):nth-child(-n+2){text-align:left}
+.ops~main.profit-page .profits td:nth-child(2){white-space:normal;min-width:146px;max-width:250px;overflow-wrap:anywhere}
+.profit-page .profits small{display:block;margin-top:3px;font-size:11.5px;color:#65776e}
+.profit-page .profits .off,.profit-page .profits .positive{color:#126448;font-weight:750}
+.profit-page .profit-tag{display:inline-block;padding:5px 11px;border-radius:7px;background:#def3e6;color:#13583b;font-size:12px;font-weight:730}
+.profit-page .profit-tag.warn{color:#ac2829;background:#fff0eb}
+.profit-page .profit-tag.neutral{color:#6e5b2a;background:#fff5dd}
+.profit-page .profit-empty{font-size:14px;color:#3e5d50;text-align:center;background:#f1f6f3;margin:0;padding:26px 14px;border-radius:12px}
+.profit-page .buy-overflow{max-height:64vh}
+.profit-page .profits tbody tr:hover td{background:#f4faf6}
+@media(max-width:800px){
+ .profit-page .profit-source,.profit-page .profit-toolbar nav{flex:1}
+ .profit-page .profit-source a,.profit-page .profit-toolbar button{flex:1;padding:8px 6px;font-size:12px}
+ .profit-page .profit-toolbar nav,.ops~main.profit-page #profit-filter{min-width:100%;max-width:100%}
+ .profit-page .profit-source a{white-space:nowrap}
+ .profit-page .profit-hint{font-size:12px;display:block}
+ .profit-page .buy-head nav{flex-wrap:wrap}
+ .profit-page .buy-overflow{scrollbar-width:thin}
+ .ops~main.profit-page .profits :is(td,th){padding:10px 8px}
+}
+@media(max-width:740px){
+ .profit-page .buy-period .buy-range{flex:1 0 100%;text-align:center;font-size:12px;margin-top:4px}
+ .profit-page .buy-period label[data-kind]{flex:1 0 146px}
+ .profit-page .buy-period button[type=submit]{flex:1 0 128px}
+ .profit-page .buy-period label[data-kind=custom]{flex:1 0 130px}
+ .ops~main.profit-page .buy-period label[data-kind] .input{min-width:100%;padding:7px 6px}
+}
+@media(max-width:389px){.profit-page .buy-period label[data-kind]{flex-basis:100%}}

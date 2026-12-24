@@ -69,6 +69,10 @@ public class RevenueService {
     }
     @Transactional(readOnly=true)
     public Report load(SalesWindow window,Integer focusIndex){
+        return loadWithLines(window,focusIndex,null);
+    }
+    @Transactional(readOnly=true)
+    public Report loadWithLines(SalesWindow window,Integer focusIndex,java.util.function.BiConsumer<Line,Long> allocatedLine){
         String group=window.group();
         LocalDateTime start=window.from().atStartOfDay(), stop=window.to().plusDays(1).atStartOfDay();
         var slots=new LinkedHashMap<LocalDateTime,Totals>();
@@ -112,6 +116,7 @@ public class RevenueService {
                             .multiply(BigDecimal.valueOf(cumulative)).divide(BigDecimal.valueOf(gross),0,RoundingMode.HALF_UP).longValueExact();
                         long share=through-allocated;
                         allocated=through;
+                        if(allocatedLine!=null)allocatedLine.accept(line,share);
                         var article=articles.computeIfAbsent(line.productId(),id->new Article(line));
                         article.add(share,line.units());
                         String size=line.size()==null||line.size().isBlank()||"DEFAULT".equals(line.size())?"Theo mẫu":line.size();

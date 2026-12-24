@@ -39,10 +39,11 @@ public class StoreExcel {
     private static String cell(String address,String style,String formula,Object raw){
         String tag="<x:c r=\""+address+"\" s=\""+style+"\"";
         String f=formula==null?"":"<x:f>"+formula+"</x:f>";
-        if(raw==null)return tag+" t=\"str\">"+f+"</x:c>";
+        if(raw==null)return formula==null?tag+"/>":tag+" t=\"str\">"+f+"</x:c>";
         if(raw instanceof LocalDate date)raw=ChronoUnit.DAYS.between(ZERO,date);
         if(raw instanceof LocalDateTime time)raw=ChronoUnit.DAYS.between(ZERO,time.toLocalDate())+time.toLocalTime().toSecondOfDay()/86400.0;
         if(raw instanceof Number)return tag+" t=\"n\">"+f+"<x:v>"+raw+"</x:v></x:c>";
+        if(formula!=null)return tag+" t=\"str\">"+f+"<x:v>"+xml(raw.toString())+"</x:v></x:c>";
         return tag+" t=\"inlineStr\"><x:is><x:t xml:space=\"preserve\">"+xml(raw.toString())+"</x:t></x:is></x:c>";
     }
     private static String top(String source,String subtitle,Map<String,Object> totals,int end){
@@ -66,7 +67,7 @@ public class StoreExcel {
     private static void put(ZipOutputStream out,String text)throws IOException{
         out.write(text.getBytes(StandardCharsets.UTF_8));
     }
-    private static void fill(ZipOutputStream out,String source,String subtitle,Map<String,Object> totals,List<Object[]> rows)throws IOException{
+    static void fill(ZipOutputStream out,String source,String subtitle,Map<String,Object> totals,List<Object[]> rows)throws IOException{
         if(rows.size()>1_048_570)throw new IllegalArgumentException("Quá nhiều dòng cho Excel. Hãy chọn kỳ ngắn hơn.");
         int a=source.indexOf("<x:row r=\"7\""),b=source.indexOf("<x:row r=\"8\""),c=source.indexOf("</x:sheetData>");
         var odd=columns(source.substring(a,b)); var even=columns(source.substring(b,c));
@@ -89,7 +90,7 @@ public class StoreExcel {
         }
         put(out,"</x:sheetData><x:autoFilter ref=\"B6:"+odd.get(odd.size()-1).name()+end+"\"/></x:worksheet>");
     }
-    private static Map<String,Object> figures(String cols,long... totals){
+    static Map<String,Object> figures(String cols,long... totals){
         var result=new HashMap<String,Object>();
         for(int i=0;i<cols.length();i++)result.put(cols.charAt(i)+"5",totals[i]);
         return result;
