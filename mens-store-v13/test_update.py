@@ -26,7 +26,7 @@ class UpdateTests(unittest.TestCase):
     def shop(self):
         paths=fingerprint(self.app)
         return {k:v for k,v in paths.items() if
-                (k.startswith(install.T) and not k.startswith(install.T+'admin/'))
+                (k.startswith(install.T) and not k.startswith(install.T+'admin/') and k not in (install.T+'login.html',install.T+'home.mens.html'))
                 or (k.startswith(install.RES+'static/') and not k.startswith(install.A))
                 or k.endswith(('/ShopController.java','/OrderService.java','/BankTransferService.java',
                                '/MensTransferMemo.java','/VietQrLocalRenderer.java'))}
@@ -42,6 +42,9 @@ class UpdateTests(unittest.TestCase):
             if path in ('.env','compose.yaml') or path.endswith(('VietQrLocalRenderer.java','BankTransferService.java','MensTransferMemo.java','OrderService.java')):
                 self.assertEqual(after[path],digest)
         tmpl=self.app/install.T
+        self.assertIn('MENS_HOME_133',(tmpl/'home.mens.html').read_text())
+        self.assertIn('access-133.css',(tmpl/'login.html').read_text())
+        self.assertIn('admin/receipts :: ledger',(tmpl/'admin/revenue.html').read_text())
         for page in (tmpl/'admin').glob('*.html'):
             if page.name in ('nav.html','studio-nav.html','studio-layout.html'): continue
             if '<body' in page.read_text():

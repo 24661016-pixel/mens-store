@@ -2,6 +2,7 @@ package com.example.mens_store.controller;
 
 import com.example.mens_store.dto.SalesWindow;
 import com.example.mens_store.service.RevenueService;
+import com.example.mens_store.repository.ReceiptRepository;
 import org.springframework.http.*;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -13,7 +14,11 @@ import java.util.*;
 @RequestMapping("/quan-tri")
 public class RevenueController {
     private final RevenueService revenue;
-    public RevenueController(RevenueService revenue){this.revenue=revenue;}
+    private final ReceiptRepository receipts;
+    public RevenueController(RevenueService revenue,ReceiptRepository receipts){
+        this.revenue=revenue;
+        this.receipts=receipts;
+    }
 
     private RevenueService.Report report(Map<String,String> q, LocalDate today){
         var window=SalesWindow.parse(q,today);
@@ -32,6 +37,7 @@ public class RevenueController {
             var report=report(q,today);
             model.addAttribute("sales",report);
             model.addAttribute("window",report.window());
+            model.addAttribute("receipts",receipts.find(report,q));
         }catch(IllegalArgumentException error){
             model.addAttribute("filterError",error.getMessage());
         }

@@ -2,6 +2,7 @@ package com.example.mens_store.service;
 
 import com.example.mens_store.dto.SalesWindow;
 import com.example.mens_store.repository.RevenueRepository;
+import com.example.mens_store.repository.ReceiptRepository;
 import org.junit.jupiter.api.Test;
 import java.time.*;
 import java.util.*;
@@ -26,6 +27,25 @@ class RevenueServiceTest {
             }
         }
     });
+    @Test void receiptRangeMatchesSelectedBucket(){
+        var hour=ReceiptRepository.interval(service.load(filter("type","day"),23));
+        assertEquals(day.atTime(23,0),hour.start());
+        assertEquals(day.plusDays(1).atStartOfDay(),hour.stop());
+        var first=ReceiptRepository.interval(service.load(filter("type","custom","from","2023-12-31","to","2024-02-29","group","year"),0));
+        assertEquals(LocalDate.of(2023,12,31).atStartOfDay(),first.start());
+        assertEquals(LocalDate.of(2024,1,1).atStartOfDay(),first.stop());
+        var last=ReceiptRepository.interval(service.load(filter("type","custom","from","2024-01-15","to","2024-02-08","group","month"),1));
+        assertEquals(LocalDate.of(2024,2,1).atStartOfDay(),last.start());
+        assertEquals(LocalDate.of(2024,2,9).atStartOfDay(),last.stop());
+    }
+    @Test void receiptsKeepPaymentAndProductWhilePaging(){
+        var t=new ReceiptRepository.Total("COD","Tiền mặt",12,10,1000,200);
+        assertEquals(2,t.outstanding());
+        var r=new ReceiptRepository.Ledger("/report?type=month","", "delivered","COD",5,"Tee",List.of(t),t,1,2,List.of());
+        assertEquals("/report?type=month&via=COD&basis=delivered&item=5&sheet=2#receipts",r.go(2));
+        assertEquals("/report?type=month&via=CHUYEN_KHOAN&basis=delivered&item=5&sheet=1#receipts",r.tab("CHUYEN_KHOAN"));
+        assertFalse(r.clear().contains("item="));
+    }
     @Test void dayAndHour(){
         var r=service.load(filter("type","day"),23);
         assertEquals(24,r.rows().size()); assertEquals(170,r.detailMoney());assertEquals(5,r.detailUnits());

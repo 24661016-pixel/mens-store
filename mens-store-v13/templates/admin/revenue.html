@@ -59,6 +59,19 @@
       <article class="ops-lead"><div><span>Doanh thu</span><strong id="sales-money" th:text="${#numbers.formatInteger(sales.money(),1,'POINT')+' ₫'}"></strong></div><i class="bi bi-wallet2"></i></article>
       <article><div><span>Số lượng sản phẩm bán ra</span><strong id="sales-units" th:text="${#numbers.formatInteger(sales.units(),1,'POINT')}"></strong></div><i class="bi bi-bag-check"></i></article>
     </div>
+    <p class="rc-scope" th:if="${sales.focus()!=null or receipts.product()!=null or receipts.basis()!='placed'}">
+      <span th:text="${receipts.basis()=='paid'?'Ngày thu tiền':(receipts.basis()=='delivered'?'Ngày giao xong':'Ngày đặt')}"></span>
+      <span th:text="${' · '+receipts.period()}"></span>
+      <span th:if="${receipts.product()!=null}" th:text="${' · Toàn đơn có '+receipts.name()}"></span>
+    </p>
+    <nav class="rc-shortcuts" aria-label="Xem thu tiền">
+      <a th:each="t : ${receipts.tabs()}" th:href="@{${receipts.tab(t.code())}}">
+        <i class="bi" th:classappend="${t.code()=='COD'?'bi-cash-stack':'bi-bank'}"></i>
+        <strong th:text="${t.title()}"></strong>
+        <span th:text="${'Đã thu ' + #numbers.formatInteger(t.money(),1,'POINT')+' ₫'}"></span>
+        <i class="bi bi-arrow-down-right"></i>
+      </a>
+    </nav>
     <div class="rev-main">
       <section class="panel rev-plot">
         <div class="ms-row">
@@ -106,7 +119,8 @@
                   <span th:text="${v.size()}"></span><b th:text="${v.units()+' SP'}"></b>
                   <span th:text="${#numbers.formatInteger(v.money(),1,'POINT')+' ₫'}"></span>
                 </div>
-              </details></td>
+              </details>
+              <a th:if="${p.id()>0}" class="sale-link" th:href="@{${receipts.productLink(p.id())}}">Xem đơn bán <i class="bi bi-arrow-down-right"></i></a></td>
               <td th:text="${#numbers.formatInteger(p.units(),1,'POINT')}"></td><td th:text="${#numbers.formatInteger(p.money(),1,'POINT')}"></td>
             </tr>
             <tr th:if="${sales.products().isEmpty()}"><td colspan="3">Không có sản phẩm bán ra trong thời gian này.</td></tr>
@@ -114,12 +128,13 @@
           <tfoot><tr><th>Tổng</th><th th:text="${#numbers.formatInteger(sales.detailUnits(),1,'POINT')}"></th><th th:text="${#numbers.formatInteger(sales.detailMoney(),1,'POINT')}"></th></tr></tfoot>
         </table>
       </div>
-      <p th:if="${sales.incomplete()}" class="alert bad">Trong cả kỳ có đơn thiếu chi tiết. Tổng thu vẫn bao gồm tiền đơn đó. Số lượng chưa xác định được ghi là 0.</p>
+      <p th:if="${sales.incomplete()}" class="alert bad">Trong cả kỳ có đơn thiếu chi tiết. Doanh thu vẫn bao gồm tiền đơn đó. Số lượng chưa xác định được ghi là 0.</p>
       <details class="rev-about"><summary>Cách tính doanh thu và số lượng</summary>
         <p>Tính cả ngày đầu và ngày cuối theo giờ Việt Nam. Chỉ tính đơn đã hoàn tất, gồm cả khách vãng lai. Số lượng là tổng số món bán ra, kể cả các size khác nhau của cùng một mẫu.</p>
         <p>Doanh thu lấy từ tổng tiền cuối cùng của đơn, gồm phí giao hàng nếu có và đã trừ điểm sử dụng. Mỗi dòng nhận phần tương ứng với giá trị hàng trong đơn. Chênh lệch làm tròn được cân chỉnh đến từng đồng. Hoàn tiền xử lý bên ngoài hệ thống cần đối chiếu riêng.</p>
       </details>
     </section>
+    <section th:replace="~{admin/receipts :: ledger}"></section>
   </th:block>
 </main>
 <script defer th:src="@{/assets/studio/chart.js}"></script>

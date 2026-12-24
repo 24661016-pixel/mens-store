@@ -122,9 +122,13 @@ def _generate(root, *, admin_only):
         elif p.is_file(): stage(A+p.name,p.read_bytes())
     for p in (HERE/'java').rglob('*.java'):
         text=p.read_text()
-        if p.name=="RevenueRepository.java":
+        if p.name in ("RevenueRepository.java","ReceiptRepository.java"):
             sized=(root/JAVA/'config/SizeSchema.java').is_file() or 'kich_co' in read(JAVA+'repository/OrderRepository.java')
             text=text.replace('/*SIZE_COLUMN*/','l.kich_co' if sized else "''")
+            text=text.replace('/*RECEIPT_SIZE*/','l.kich_co' if sized else "''")
+            for token,schema in [('EVENTS','MensCommerceSchema'),('TRACKING','MensInternalTrackingSchema')]:
+                enabled=(root/JAVA/('config/'+schema+'.java')).is_file()
+                text=text.replace('/*'+token+'*/false',str(enabled).lower())
         stage(JAVA+p.relative_to(HERE/'java').as_posix(),text)
     test='src/test/java/com/example/mens_store/service/DirectOrderTest.java'
     if (root/test).is_file() and 'orders.totalDue(' in read(JAVA+'service/OrderService.java'):
@@ -290,7 +294,10 @@ def plan(root):
     client=restore(root, HERE, JAVA, RES, V, _generate)
     if changes.keys() & client.keys():
         raise ValueError('Tệp giao diện cửa hàng bị đưa vào phần quản trị.')
-    return {**changes,**client}
+    changes.update(client)
+    from refresh import prepare
+    prepare(root,changes,HERE,JAVA,T)
+    return changes
 
 
 def atomic(path,data):
@@ -350,14 +357,17 @@ def verify_archive(root,archive):
         prefix='BOOT-INF/classes/'
         for path in ['templates/admin/revenue.html','templates/admin/studio-nav.html',
                      'templates/admin/studio-layout.html','static/assets/studio/revenue.js',
+                     'templates/admin/receipts.html','templates/login.html','static/assets/studio/access-133.css',
+                     'static/assets/studio/collection-133.css','static/assets/studio/receipts.css',
                      'templates/home.mens.html','templates/products.html','templates/fragments.html',
                      'templates/cart.html','templates/checkout.html','templates/detail.html']:
             if jar.read(prefix+path)!=(root/RES/path).read_bytes():
                 raise ValueError('Gói web chưa cập nhật '+path)
-            if path.startswith('templates/') and not path.startswith('templates/admin/') and b'/assets/studio/' in jar.read(prefix+path):
+            if path not in ('templates/home.mens.html','templates/login.html') and path.startswith('templates/') and not path.startswith('templates/admin/') and b'/assets/studio/' in jar.read(prefix+path):
                 raise ValueError('Cửa hàng vẫn đang tải giao diện quản trị '+path)
         app=prefix+'com/example/mens_store/'
-        if (b'hasStaffGrant' not in jar.read(app+'config/SecurityConfig.class') or
+        if (app+'repository/ReceiptRepository.class' not in jar.namelist() or
+            b'hasStaffGrant' not in jar.read(app+'config/SecurityConfig.class') or
             b'/doanh-thu' not in jar.read(app+'controller/RevenueController.class')):
             raise ValueError('Gói web thiếu bản sửa đăng nhập hoặc chức năng doanh thu.')
 
@@ -379,13 +389,14 @@ def deploy(root,prev,wanted):
             return r.read(2000000)
     for i in range(65):
         try:
-            shop=[get('/'),get('/san-pham')]
+            shop=[get('/san-pham')]
             if (all(b'<html' in page.lower() and b'/assets/studio/' not in page and
                     b'ms-hero' not in page and b'ms-filter' not in page for page in shop) and
                 get('/assets/studio/studio.css')==expected and get('/assets/studio/revenue.js')==script and
                 b'/dang-nhap' in get('/quan-tri/doanh-thu') and
-                b'/dang-nhap' in get('/dang-nhap')):
-                print('V13.2 OK | Giao diện cửa hàng ban đầu | Admin mới /quan-tri/doanh-thu')
+                b'collection-133.css' in get('/') and b'access-133.css' in get('/dang-nhap') and
+                get('/assets/studio/receipts.css')==(root/A/'receipts.css').read_bytes()):
+                print('V13.3 OK | Trang chủ và đăng nhập | Chi tiết thu tiền /quan-tri/doanh-thu')
                 return
         except OSError: pass
         time.sleep(2)
@@ -393,7 +404,7 @@ def deploy(root,prev,wanted):
 
 def install(root,changes,live=False):
     prev,wanted=preflight(root) if live else (None,None)
-    backup=Path(tempfile.mkdtemp(prefix='mens-store-admin-132-',dir=Path.home()))
+    backup=Path(tempfile.mkdtemp(prefix='mens-store-133-',dir=Path.home()))
     before={}
     for key in changes:
         p=root/key
@@ -445,7 +456,7 @@ if __name__=='__main__':
     args=parser.parse_args()
     root=args.app.resolve()
     changes=plan(root)
-    print('mens-store V13.2 | Chỉ nâng cấp Admin |',len(changes),'tệp cần cập nhật |',root,flush=True)
+    print('mens-store V13.3 | Trang chủ, đăng nhập và báo cáo thu tiền |',len(changes),'tệp cần cập nhật |',root,flush=True)
     if not args.check:
         install(root,changes,args.deploy)
         if args.apply: print('Đã cập nhật mã nguồn. Chưa khởi động lại web.')
