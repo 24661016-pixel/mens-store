@@ -42,6 +42,14 @@ def server(work, env):
             except OSError:pass
             time.sleep(0.8)
         else:raise RuntimeError("App timeout")
+        # Spring logs Started before CommandLineRunner commits the initial catalog.
+        for attempt in range(40):
+            if proc.poll() is not None: raise RuntimeError("App stopped during initialization")
+            count = int(sql("SELECT COUNT(*) FROM san_pham"))
+            if count: break
+            if not attempt: print("Waiting for initial catalog commit",flush=True)
+            time.sleep(0.4)
+        else: raise RuntimeError("The product catalog was not seeded")
         yield
     except Exception:
         lines=[x[:200] for x in log.read_text().splitlines() if 'Caused by:' in x or 'ERROR ' in x]
