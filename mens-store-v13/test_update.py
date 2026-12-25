@@ -30,6 +30,12 @@ MEMBER_FILES.update(install.T+'admin/'+n+'.html' for n in ('ai','dashboard','pro
 MEMBER_FILES.update(install.RES+'static/assets/'+n for n in ('studio/stock-watch.css','studio/stock-watch.js','js/size-inventory.js'))
 MEMBER_FILES.add('src/test/java/com/example/mens_store/service/StockAdvisorTest.java')
 
+MEMBER_FILES.update(install.JAVA+n for n in ('controller/PasswordResetController.java','model/ResetPasswordForm.java',
+        'service/PasswordResetService.java','service/PasswordResetMailer.java','service/PasswordResetRateLimiter.java'))
+MEMBER_FILES.update(install.T+'customer/'+n+'.html' for n in ('forgot-password','reset-code','reset-password','register'))
+MEMBER_FILES.update((install.RES+'static/assets/css/recovery.css',install.RES+'application.properties',
+                    'src/test/java/com/example/mens_store/service/PasswordResetServiceTest.java','cau-hinh-gmail.py'))
+
 def fingerprint(app):
     return {str(p.relative_to(app)):hashlib.sha256(p.read_bytes()).hexdigest()
         for p in app.rglob('*') if p.is_file()}
@@ -164,6 +170,18 @@ class UpdateTests(unittest.TestCase):
         self.assertIn('stockAdvisor.browse(', (self.app/install.JAVA/'controller/AdminController.java').read_text())
         self.assertIn('s.quantity() lt 10',(views/'size-inventory.html').read_text())
         self.assertIn('iw-low-card',(self.app/install.RES/'static/assets/js/size-inventory.js').read_text())
+
+    def test_recovery(self):
+        with patch.object(Path,'home',return_value=self.home):
+            install.install(self.app,install.plan(self.app))
+        t=self.app/install.T/'customer'
+        self.assertIn('/tai-khoan/quen-mat-khau',(t/'login.html').read_text())
+        self.assertIn('Gửi mã xác nhận',(t/'forgot-password.html').read_text())
+        self.assertIn('one-time-code',(t/'reset-code.html').read_text())
+        self.assertNotIn('token',(t/'reset-password.html').read_text())
+        self.assertIn('step=verify',(self.app/install.JAVA/'controller/PasswordResetController.java').read_text())
+        self.assertIn('getpass.getpass(', (self.app/'cau-hinh-gmail.py').read_text())
+        self.assertEqual((self.app/'.env').read_text(),'TEST_ONLY=unchanged\n')
 
     def test_install_twice(self):
         original=self.shop()

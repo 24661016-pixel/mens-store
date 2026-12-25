@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Nhập mã xác nhận · MENS STORE</title>
+  <th:block th:replace="~{member :: assets}"></th:block>
+  <link rel="stylesheet" th:href="@{/assets/css/recovery.css(v=1311)}">
+</head>
+<body class="mc-page">
+<header><div th:replace="~{member :: bar}"></div></header>
+<main class="mc-profile mc-contact recovery">
+  <a class="mc-back" th:href="@{/tai-khoan/dang-nhap}"><svg th:replace="~{member :: icon('right')}"></svg>Quay lại đăng nhập</a>
+  <section class="mc-login mc-card">
+    <div class="rc-progress"><div class="mc-symbol"><svg th:replace="~{member :: icon('email')}"></svg></div>
+      <div>Bước 2 / 3<div class="rc-bars" aria-hidden="true"><i class="filled"></i><i class="filled"></i><i></i></div></div>
+    </div>
+    <h1>Nhập mã xác nhận</h1>
+    <p class="mc-caption">Nếu <strong th:text="${target}"></strong> đã đăng ký, bạn sẽ nhận được mã qua email. Mã có hiệu lực trong <strong th:text="${minutes+' phút'}"></strong>.</p>
+    <p th:if="${recoveryError}" class="mc-notice mc-error" role="alert" th:text="${recoveryError}"></p>
+    <p th:if="${resent}" class="mc-notice" role="status">Đã nhận yêu cầu gửi lại. Hãy dùng mã mới nhất.</p>
+    <p th:if="${!mailConfigured and recoveryError == null}" class="mc-notice mc-error" role="alert">Dịch vụ gửi mã đang tạm gián đoạn. Vui lòng thử lại sau.</p>
+    <form method="post" th:action="@{/tai-khoan/dat-lai-mat-khau}">
+      <input type="hidden" name="step" value="verify">
+      <label for="mc-code">Mã xác nhận</label>
+      <input class="mc-input" id="mc-code" name="code" type="text" inputmode="numeric" pattern="[0-9]{6}"
+             autocomplete="one-time-code" required minlength="6" maxlength="6" placeholder="••••••" autofocus
+             title="Nhập đủ 6 chữ số" aria-describedby="rc-help">
+      <button class="mc-primary" type="submit">Xác nhận mã</button>
+    </form>
+    <div class="mc-alternatives">
+      <a th:href="@{/tai-khoan/quen-mat-khau}">Đổi email</a>
+      <form method="post" th:action="@{/tai-khoan/dat-lai-mat-khau}">
+        <input type="hidden" name="step" value="resend">
+        <button type="submit" th:attr="data-resend=${waitSeconds}">Gửi lại mã</button>
+      </form>
+    </div>
+    <p class="rc-note" id="rc-help">Chưa nhận được mã? Hãy kiểm tra cả mục thư rác. Nhập mã tại trình duyệt này và giữ kín mã của bạn.</p>
+  </section>
+</main>
+</body>
+</html>

@@ -1,6 +1,21 @@
-# mens-store V13.10 · Trợ lý tồn kho AI và quản lý sản phẩm theo size
+# mens-store V13.11 · Khôi phục mật khẩu bằng mã email
 
 Bộ cài dùng được cho cả mã V13 và bản cuối kỳ V14. Với cửa hàng V14, bản cập nhật giữ phần lọc giá, phân trang, quản trị, AI, liên hệ và các tính năng đã có. Hướng dẫn khôi phục V13 cũ bên dưới chỉ áp dụng cho cửa hàng V13.
+
+## Khôi phục tài khoản khách hàng
+
+Ở trang đăng nhập hoặc cửa sổ đăng nhập trên trang chủ, chọn **Quên mật khẩu?**. Nhập email đã đăng ký, nhập mã 6 số trong cùng trình duyệt rồi chọn mật khẩu mới và đăng nhập lại. Mã có hiệu lực 10 phút. Có thể yêu cầu gửi lại sau 60 giây, tối đa 3 yêu cầu mỗi địa chỉ và 8 yêu cầu mỗi IP trong 15 phút. Sau 5 lần nhập sai, cần yêu cầu mã mới. Đổi mật khẩu thành công sẽ thu hồi mã còn lại và các phiên khách cũ. Nếu đã từng nhận đường dẫn khôi phục, hãy yêu cầu mã mới.
+
+Ứng dụng dùng bảng `password_reset_tokens` hiện có để lưu giá trị băm kết hợp với một chuỗi ngẫu nhiên riêng chỉ nằm trong phiên máy chủ. Mã không nằm trên URL. Việc gửi qua SMTP chạy riêng với hàng đợi giới hạn. Khi chưa bật gửi thư, nút gửi tạm khóa. Tài khoản lạ, đã khóa hoặc địa chỉ nội bộ không nhận thư. Phản hồi không xác nhận một địa chỉ có tài khoản hay không.
+
+### Cấu hình Gmail một lần trong Codespaces
+
+1. Dùng một Gmail do cửa hàng quản lý. Bật [Xác minh 2 bước](https://myaccount.google.com/security), tạo [mật khẩu ứng dụng](https://myaccount.google.com/apppasswords) tên MENS STORE. Tài khoản tổ chức có thể bị giới hạn tính năng này.
+2. Trong Terminal của Codespaces, chạy `python3 /workspaces/mens-store/mens-store/cau-hinh-gmail.py`. Nhập Gmail và mật khẩu ứng dụng gồm 16 ký tự trong lời nhắc ẩn. Không dán mật khẩu vào dòng lệnh, cuộc trò chuyện hay GitHub.
+3. Công cụ kiểm tra Gmail qua STARTTLS trên cổng 587 trước khi cập nhật 7 biến `MAIL_` trong `.env` với quyền 600. Công cụ kiểm tra cấu hình khác vẫn giữ nguyên, chỉ tạo lại dịch vụ web và tự khôi phục khi kiểm tra web thất bại. Nếu cần kiểm tra kết nối mà không đăng nhập hoặc ghi cấu hình, thêm tùy chọn `--kiem-tra`.
+4. Sau khi hiện **GMAIL OK**, kiểm tra với một tài khoản thử có địa chỉ nhận thư do bạn quản lý. Kiểm tra thư rác nếu cần. Không chia sẻ mã. Đổi email đăng nhập trong hồ sơ cũng dùng tài khoản gửi này.
+
+**V13.11 OK** xác nhận đã cài tính năng. Việc vận chuyển thư bên ngoài còn phụ thuộc vào cấu hình Gmail, mạng và hộp thư nhận.
 
 ## Điểm mới trong V13.10 trên bản cuối kỳ V14
 
@@ -87,15 +102,15 @@ git fetch origin main &&
 git show FETCH_HEAD:mens-store-v13/run.sh | bash
 ```
 
-Trên V14, chờ **V13.10 OK**, mở cổng **8080** rồi tải lại bằng **Ctrl + F5**. Đăng nhập bằng tài khoản khách. Kiểm tra trang chủ, menu ảnh đại diện, đơn hàng và giỏ hàng. Nếu bộ cài dừng trước khi thay đổi, xem thông báo về phiên bản hoặc tệp cấu hình. Không xóa volume MySQL.
+Trên V14, chờ **V13.11 OK**, mở cổng **8080** rồi tải lại bằng **Ctrl + F5**. Đăng nhập bằng tài khoản khách. Kiểm tra trang chủ, menu ảnh đại diện, đơn hàng và giỏ hàng. Nếu bộ cài dừng trước khi thay đổi, xem thông báo về phiên bản hoặc tệp cấu hình. Không xóa volume MySQL.
 
 - Có thể cài sau V13.2, V13.3, V13.4, V13.5, V13.6, V13.7, V13.7.1, V13.8 hoặc trên V14. Nếu lần cài V13.7 dừng tại `finder.py`, chạy lại ba lệnh trên. Không cần chuyển nhánh hay đặt lại mã nguồn.
 - Nếu đã cài V13 hoặc V13.1, bộ cài tìm bản sao lưu trong `$HOME/mens-store-v13-*` và so sánh nội dung từng tệp. Nó khôi phục các trang và tài nguyên gốc, bao gồm ShopController. Tệp do V13 tạo riêng cho cửa hàng chỉ được gỡ khi nội dung còn nguyên và có trong danh sách đã tạo. Thiếu bản sao lưu hoặc phát hiện xung đột thì dừng trước khi ghi. Không dùng bản ZIP mặc định để thay cửa hàng đã được tùy chỉnh.
 - Những mẫu giao diện và ảnh V13 trước đây còn trong thư mục Git để đối chiếu khi khôi phục. Không sao chép nguyên thư mục này vào ứng dụng. V13.4 thêm CSS và JavaScript riêng cho trang chủ và đăng nhập. V13.7 thêm tìm kiếm trên trang chủ và trang danh sách sản phẩm. Các trang mua sắm khác giữ giao diện gốc.
-- Bộ cài lấy đúng thư mục V13 từ Git, kiểm tra cấu hình Vietcombank hiện tại và sao lưu các tệp nguồn sắp sửa trong thư mục `$HOME/mens-store-1310-*`. Nó giữ nguyên tệp `.env`, cấu hình Compose, tài khoản nhận tiền và cách tạo VietQR đang dùng.
+- Bộ cài lấy đúng thư mục V13 từ Git, kiểm tra cấu hình Vietcombank hiện tại và sao lưu các tệp nguồn sắp sửa trong thư mục `$HOME/mens-store-1311-*`. Nó giữ nguyên tệp `.env`, cấu hình Compose, tài khoản nhận tiền và cách tạo VietQR đang dùng.
 - Nếu cần, bộ cài khởi động dịch vụ cơ sở dữ liệu. Nó build và tạo lại dịch vụ web. Web có thể gián đoạn ngắn và người dùng có thể cần đăng nhập lại. Nếu build hay kiểm tra web lỗi, bộ cài khôi phục mã nguồn và thử phục hồi image web trước đó.
 - Khi khởi động, ứng dụng tạo thêm các bảng `ms_contact`, `ms_admin_grant`, `ms_order_refunds`, `ms_purchases`, `ms_purchase_items` và `ms_return_items` nếu chưa có. Bản sao nguồn không chứa bản sao MySQL. Các bảng trên có thể còn lại sau khi khôi phục nguồn. Cài đặt không tự tạo phiếu hay thay đổi số lượng tồn.
-- Thông báo **V13.10 OK** trên V14 xác nhận cấu hình nhận tiền, kiểm tra lớp đăng nhập, bộ điều khiển và giao diện Doanh thu trong tệp JAR của container, kiểm tra tài nguyên mới qua HTTP và yêu cầu đăng nhập khi mở báo cáo bằng phiên khách. Đăng nhập Admin để kiểm tra số liệu thật. Nếu web không khởi động, từ thư mục ứng dụng chạy `docker compose logs --tail=80 web`. Che thông tin cá nhân và thông tin đăng nhập trước khi chia sẻ log.
+- Thông báo **V13.11 OK** trên V14 xác nhận cấu hình nhận tiền, kiểm tra lớp đăng nhập, bộ điều khiển và giao diện Doanh thu trong tệp JAR của container, kiểm tra tài nguyên mới qua HTTP và yêu cầu đăng nhập khi mở báo cáo bằng phiên khách. Đăng nhập Admin để kiểm tra số liệu thật. Nếu web không khởi động, từ thư mục ứng dụng chạy `docker compose logs --tail=80 web`. Che thông tin cá nhân và thông tin đăng nhập trước khi chia sẻ log.
 
 ## Đọc báo cáo
 

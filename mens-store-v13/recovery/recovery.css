@@ -1,0 +1,13 @@
+.recovery .rc-progress{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;color:#416458;font-size:12px;font-weight:650;text-align:right}
+.rc-progress .mc-symbol{margin:0;width:48px;height:48px;border-radius:16px}
+.rc-bars{display:flex;gap:4px;margin-top:7px}
+.rc-bars i{background:#dbe8e1;width:26px;height:4px;border-radius:6px}
+.rc-bars .filled{background:#227055}
+.recovery .mc-primary:disabled{background:#e7eeea;color:#566d62;cursor:not-allowed}
+.recovery #mc-code::placeholder{color:#9eafa7}
+.recovery .rc-note,.recovery .rc-hint,.recovery .rc-error{font-size:12.5px;line-height:1.55;color:#566b62;margin:8px 0 0}
+.recovery .rc-note{border-top:1px solid #e1eae5;margin-top:16px;padding-top:16px}
+.recovery .rc-error{color:#a93926;font-weight:650}
+.recovery .mc-alternatives form{margin:0}
+.recovery .mc-alternatives button:not(:disabled):hover,.recovery .mc-alternatives a:hover{text-decoration:underline}
+@media(max-width:420px){.mc-page .recovery h1{font-size:23px}.recovery .mc-login{padding:23px 20px}}
