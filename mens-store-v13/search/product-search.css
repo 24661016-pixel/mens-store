@@ -34,6 +34,18 @@
 .ms-search-summary{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;overflow-wrap:anywhere}
 .ms-search-summary a{font-weight:700;color:#17573e;text-decoration:underline}
 .catalog-layout>div{min-width:0}
+.toolbar.ms-search.ms-search-filter{align-items:end}
+.toolbar.ms-search.ms-search-filter .ms-finder{grid-column:span 2}
+.toolbar.ms-search.ms-search-filter select.input{width:100%}
+.toolbar.ms-search.ms-search-filter label .input{height:44px}
+.toolbar.ms-search.ms-search-filter .ms-reset{align-self:end;line-height:44px}
+@media(min-width:992px) and (max-width:1349.98px){
+ .navbar-custom .nav-tools .account-open{white-space:nowrap;padding-inline:10px}
+ .navbar-custom .navbar-nav:has(>li:nth-child(6)){gap:0;margin-left:0!important}
+ .navbar-custom .navbar-nav:has(>li:nth-child(6)) .nav-link{font-size:12px;white-space:nowrap;padding-inline:6px!important}
+ .navbar-custom:has(.navbar-nav>li:nth-child(6)) .brand{margin-right:6px;font-size:21px}
+ .navbar-custom:has(.navbar-nav>li:nth-child(6)) .ms-quick-search{flex-shrink:1;min-width:165px;margin-inline:6px}
+}
 @media(min-width:992px) and (max-width:1199.98px){
  .navbar-custom .navbar-nav{gap:0;margin-left:4px!important}
  .navbar-custom .navbar-nav .nav-link{font-size:12px;white-space:nowrap;padding-inline:7px!important}

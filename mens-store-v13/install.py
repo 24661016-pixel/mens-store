@@ -317,6 +317,15 @@ def _generate(root, *, admin_only):
     return changes
 
 def plan(root):
+    import finder
+    # V14 already has its own admin, AI, contact and security implementation.
+    # A search upgrade must never re-apply the V13 overlay to that project.
+    if finder.paged_store(root,JAVA):
+        if 'hasStaffGrant' not in (root/JAVA/'config/SecurityConfig.java').read_text():
+            raise ValueError('Chưa nhận diện được cấu hình đăng nhập V14. Đã giữ nguyên nguồn.')
+        changes={}
+        finder.prepare(root,changes,HERE,JAVA,RES)
+        return changes
     from storefront import restore
     changes=_generate(root,admin_only=True)
     client=restore(root, HERE, JAVA, RES, V, _generate)
@@ -325,7 +334,6 @@ def plan(root):
     changes.update(client)
     from refresh import prepare
     prepare(root,changes,HERE,JAVA,T)
-    import finder
     finder.prepare(root,changes,HERE,JAVA,RES)
     return changes
 
@@ -441,7 +449,7 @@ def deploy(root,prev,wanted):
                 get('/assets/css/product-search.css')==(root/RES/'static/assets/css/product-search.css').read_bytes() and
                 b'collection-133.css' in get('/') and b'access-133.css' in get('/dang-nhap') and
                 get('/assets/studio/receipts.css')==(root/A/'receipts.css').read_bytes()):
-                print('V13.7 OK | Tìm kiếm sản phẩm / và /san-pham')
+                print('V13.7.1 OK | Tìm kiếm sản phẩm / và /san-pham')
                 return
         except OSError: pass
         time.sleep(2)
@@ -449,7 +457,7 @@ def deploy(root,prev,wanted):
 
 def install(root,changes,live=False):
     prev,wanted=preflight(root) if live else (None,None)
-    backup=Path(tempfile.mkdtemp(prefix='mens-store-137-',dir=Path.home()))
+    backup=Path(tempfile.mkdtemp(prefix='mens-store-1371-',dir=Path.home()))
     before={}
     for key in changes:
         p=root/key
@@ -501,7 +509,9 @@ if __name__=='__main__':
     args=parser.parse_args()
     root=args.app.resolve()
     changes=plan(root)
-    print('mens-store V13.7 | Tìm kiếm sản phẩm |',len(changes),'tệp cần cập nhật |',root,flush=True)
+    import finder
+    print('mens-store V13.7.1 | Tìm kiếm sản phẩm |', 'V14' if finder.paged_store(root,JAVA) else 'V13',
+          '|',len(changes),'tệp cần cập nhật |',root,flush=True)
     if not args.check:
         install(root,changes,args.deploy)
         if args.apply: print('Đã cập nhật mã nguồn. Chưa khởi động lại web.')

@@ -31,4 +31,20 @@ class ProductSearchTest {
         assertTrue(ProductSearch.filter(list,"%_").isEmpty());
         assertTrue(ProductSearch.filter(list,"không có sản phẩm").isEmpty());
     }
+    @Test void pagedSearchMatchesAllPagesAndClampsOversizedRequests(){
+        var all=java.util.stream.IntStream.rangeClosed(1,17)
+                .mapToObj(i->p(i,"SP"+i,"Áo thun "+i,"Áo thun","")).toList();
+        var last=ProductSearch.page(all,"ao thun",null,null,"moi",Integer.MAX_VALUE);
+        assertEquals(17,last.getTotalElements());
+        assertEquals(2,last.getTotalPages());
+        assertEquals(1,last.getNumber());
+        assertEquals(5,last.getNumberOfElements());
+        assertEquals(5,last.getContent().get(0).id());
+        assertEquals(17,ProductSearch.page(all,"sp-17",null,null,"moi",0).getContent().get(0).id());
+    }
+    @Test void appliesPriceBoundsBeforeMatchingAndCountsFilteredRows(){
+        assertEquals(List.of(tee),ProductSearch.page(list,"ao thun",100L,100L,"ten",-1).getContent());
+        assertTrue(ProductSearch.page(list,"sp",101L,null,"ten",0).isEmpty());
+        assertTrue(ProductSearch.page(list,"sp",null,99L,"ten",0).isEmpty());
+    }
 }

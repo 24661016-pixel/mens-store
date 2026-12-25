@@ -4,6 +4,9 @@ import com.example.mens_store.model.Product;
 import java.text.Normalizer;
 import java.util.*;
 import java.util.regex.Pattern;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
 
 /** Search only the active, category-scoped list already sorted by ShopRepository. */
 public final class ProductSearch {
@@ -14,6 +17,19 @@ public final class ProductSearch {
         String lower=Objects.toString(value,"").toLowerCase(Locale.ROOT).replace('đ','d');
         return SPACE.matcher(MARKS.matcher(Normalizer.normalize(lower,Normalizer.Form.NFD))
                 .replaceAll("")).replaceAll(" ").trim();
+    }
+    /** V14 uses 12 products per page. Match before slicing so the total includes later pages. */
+    public static Page<Product> page(List<Product> choices,String term,Long min,Long max,String order,int page){
+        var candidates=choices.stream()
+                .filter(p -> (min==null || p.price()>=min) && (max==null || p.price()<=max));
+        // ShopRepository already handles name, price and featured order.
+        if("moi".equals(order))candidates=candidates.sorted(Comparator.comparingInt(Product::id).reversed());
+        var found=filter(candidates.toList(),term);
+        int size=12;
+        int index=Math.max(0,Math.min(page,(found.size()-1)/size));
+        int start=index*size;
+        return new PageImpl<>(found.subList(start,Math.min(start+size,found.size())),
+                PageRequest.of(index,size),found.size());
     }
     public static List<Product> filter(List<Product> products,String query){
         String key=fold(query);

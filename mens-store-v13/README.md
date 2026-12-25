@@ -1,4 +1,6 @@
-# mens-store V13.7 · Tìm kiếm sản phẩm
+# mens-store V13.7.1 · Tìm kiếm sản phẩm
+
+Bộ cài hỗ trợ cả mã V13 và mã cuối kỳ V14. Trên V14, bản vá chỉ thay đổi phần tìm kiếm, giữ nguyên menu dùng chung, lọc giá, phân trang, sản phẩm liên quan và các chức năng quản trị. Các hướng dẫn khôi phục V13 cũ bên dưới chỉ áp dụng cho cửa hàng V13.
 
 ## Tìm nhanh trên Trang chủ và Bộ sưu tập
 
@@ -6,7 +8,7 @@ Gõ tên, mã hàng hoặc danh mục, chẳng hạn `áo thun đen`, `ao so mi`
 
 - Trên trang chủ, ô tìm kiếm luôn hiện cả khi thu gọn menu điện thoại. Gõ từ khóa để tìm trên toàn cửa hàng và lọc lưới sản phẩm. Chỉ sản phẩm và danh mục đang hiển thị mới được tìm thấy.
 - Chọn một trong tối đa 5 gợi ý kèm ảnh, tên, mã và giá để vào trang chi tiết. Có thể dùng phím ↑ hoặc ↓ rồi nhấn Enter. Nhấn Esc để đóng gợi ý.
-- Nhấn Enter khi chưa chọn gợi ý hoặc bấm **Xem tất cả kết quả** để đến `/san-pham`. Trong Bộ sưu tập, kết quả và gợi ý theo danh mục đã chọn. Bấm **Tất cả mẫu** để mở rộng phạm vi. Bấm **Xóa từ khóa** để bỏ tìm kiếm và giữ cách sắp xếp.
+- Nhấn Enter khi chưa chọn gợi ý hoặc bấm **Xem tất cả kết quả** để đến `/san-pham`. Trong Bộ sưu tập, kết quả và gợi ý theo danh mục đã chọn. Bấm **Tất cả mẫu** để mở rộng phạm vi. Bấm **Xóa từ khóa** để giữ danh mục, cách sắp xếp và khoảng giá đang chọn. Trên V14, có thể bấm **Xóa bộ lọc** để đặt lại tất cả. Kết quả tính trên toàn bộ sản phẩm phù hợp trước khi chia trang, mỗi trang tối đa 12 sản phẩm.
 - Khi trình duyệt tắt JavaScript, vẫn có thể gửi từ khóa bằng biểu mẫu. Tìm kiếm không ghi dữ liệu vào kho, đơn hàng hoặc báo cáo.
 
 ## Tạo báo cáo sản phẩm
@@ -61,15 +63,15 @@ git fetch origin main &&
 git show FETCH_HEAD:mens-store-v13/run.sh | bash
 ```
 
-Chờ **V13.7 OK**, mở cổng **8080** rồi tải lại bằng **Ctrl + F5**. Tại trang chủ, thử tìm `ao thun`, nhấn Enter và kiểm tra kết quả trong Bộ sưu tập. Nếu bộ cài dừng trước khi thay đổi, xem thông báo về phiên bản hoặc tệp cấu hình. Không xóa volume MySQL.
+Chờ **V13.7.1 OK**, mở cổng **8080** rồi tải lại bằng **Ctrl + F5**. Tại trang chủ, thử tìm `ao thun`, nhấn Enter và kiểm tra kết quả trong Bộ sưu tập. Nếu bộ cài dừng trước khi thay đổi, xem thông báo về phiên bản hoặc tệp cấu hình. Không xóa volume MySQL.
 
-- Có thể cài sau V13.2, V13.3, V13.4, V13.5, V13.6 hoặc sau lần build V13 lỗi đã tự khôi phục nguồn.
+- Có thể cài sau V13.2, V13.3, V13.4, V13.5, V13.6, V13.7 hoặc trên V14. Nếu lần cài V13.7 dừng tại `finder.py`, chạy lại ba lệnh trên. Không cần chuyển nhánh hay đặt lại mã nguồn.
 - Nếu đã cài V13 hoặc V13.1, bộ cài tìm bản sao lưu trong `$HOME/mens-store-v13-*` và so sánh nội dung từng tệp. Nó khôi phục các trang và tài nguyên gốc, bao gồm ShopController. Tệp do V13 tạo riêng cho cửa hàng chỉ được gỡ khi nội dung còn nguyên và có trong danh sách đã tạo. Thiếu bản sao lưu hoặc phát hiện xung đột thì dừng trước khi ghi. Không dùng bản ZIP mặc định để thay cửa hàng đã được tùy chỉnh.
 - Những mẫu giao diện và ảnh V13 trước đây còn trong thư mục Git để đối chiếu khi khôi phục. Không sao chép nguyên thư mục này vào ứng dụng. V13.4 thêm CSS và JavaScript riêng cho trang chủ và đăng nhập. V13.7 thêm tìm kiếm trên trang chủ và trang danh sách sản phẩm. Các trang mua sắm khác giữ giao diện gốc.
-- Bộ cài lấy đúng thư mục V13 từ Git, kiểm tra cấu hình Vietcombank hiện tại và sao lưu các tệp nguồn sắp sửa trong thư mục `$HOME/mens-store-137-*`. Nó giữ nguyên tệp `.env`, cấu hình Compose, tài khoản nhận tiền và cách tạo VietQR đang dùng.
+- Bộ cài lấy đúng thư mục V13 từ Git, kiểm tra cấu hình Vietcombank hiện tại và sao lưu các tệp nguồn sắp sửa trong thư mục `$HOME/mens-store-1371-*`. Nó giữ nguyên tệp `.env`, cấu hình Compose, tài khoản nhận tiền và cách tạo VietQR đang dùng.
 - Nếu cần, bộ cài khởi động dịch vụ cơ sở dữ liệu. Nó build và tạo lại dịch vụ web. Web có thể gián đoạn ngắn và người dùng có thể cần đăng nhập lại. Nếu build hay kiểm tra web lỗi, bộ cài khôi phục mã nguồn và thử phục hồi image web trước đó.
 - Khi khởi động, ứng dụng tạo thêm các bảng `ms_contact`, `ms_admin_grant`, `ms_order_refunds`, `ms_purchases` và `ms_purchase_items` nếu chưa có. Bản sao nguồn không chứa bản sao MySQL. Các bảng trên có thể còn lại sau khi khôi phục nguồn. Cài đặt không tự tạo phiếu hay thay đổi số lượng tồn.
-- Thông báo **V13.7 OK** xác nhận cấu hình nhận tiền, kiểm tra lớp đăng nhập, bộ điều khiển và giao diện Doanh thu trong tệp JAR của container, kiểm tra tài nguyên mới qua HTTP và yêu cầu đăng nhập khi mở báo cáo bằng phiên khách. Đăng nhập Admin để kiểm tra số liệu thật. Nếu web không khởi động, từ thư mục ứng dụng chạy `docker compose logs --tail=80 web`. Che thông tin cá nhân và thông tin đăng nhập trước khi chia sẻ log.
+- Thông báo **V13.7.1 OK** xác nhận cấu hình nhận tiền, kiểm tra lớp đăng nhập, bộ điều khiển và giao diện Doanh thu trong tệp JAR của container, kiểm tra tài nguyên mới qua HTTP và yêu cầu đăng nhập khi mở báo cáo bằng phiên khách. Đăng nhập Admin để kiểm tra số liệu thật. Nếu web không khởi động, từ thư mục ứng dụng chạy `docker compose logs --tail=80 web`. Che thông tin cá nhân và thông tin đăng nhập trước khi chia sẻ log.
 
 ## Đọc báo cáo
 
@@ -153,6 +155,8 @@ Các bổ sung phía khách của V13 như phân trang mới, sản phẩm liên
 ### Kiểm tra bộ cài
 
 Khi có thư mục gói cập nhật tại máy, dùng `python3 install.py /duong/dan/ung-dung --check` để xem số tệp cần đổi và `python3 test_update.py /duong/dan/ung-dung` để thử cài hai lần, kiểm tra khôi phục trên bản sao. Tùy chọn `--apply` chỉ sửa nguồn. Tùy chọn `--deploy` kiểm tra cấu hình và chạy Compose. Sau khi áp dụng, chạy `./mvnw test` từ thư mục ứng dụng.
+
+Đã kiểm thử V13.7.1 trên mã nguồn nhánh `cuoi-ky-v14` tại `87dc3f5`. Maven với Java 21 chạy đạt 37 kiểm thử. Đã chạy ứng dụng với MariaDB thử nghiệm và kiểm tra trên Chromium các trường hợp tìm có dấu, không dấu, theo mã, lọc giá, chuyển trang, xem chi tiết và gửi biểu mẫu khi tắt JavaScript. Bộ cài được kiểm tra trên bản sao, bao gồm cài lại và khôi phục khi giả lập lỗi triển khai. Chưa xác minh trực tiếp Docker trong Codespaces.
 
 Bản V13.6 đã vượt qua 25 kiểm thử Java trên bản thử đăng nhập bằng email. Đã thử các phiếu nhiều size, trùng hóa đơn, giao dịch bị hủy khi sai size, tải Excel theo ngày, tháng, năm, khoảng ngày và kỳ trống. Đã kiểm tra hoàn toàn bộ, hoàn một phần, ngăn trùng lặp và trường hợp ngày chỉ có hoàn tiền. Đã đối chiếu tiền mặt và chuyển khoản theo cả ba mốc ngày, kiểm tra phân trang, đơn nhiều size, đơn thiếu thời điểm giao và khoản chưa xác nhận. Đã so sánh nội dung các tệp khách hàng sau khi cài trực tiếp và sau khi khôi phục từ V13.1. Đã kiểm tra đặt hàng vãng lai, QR thử, trang quản trị, quyền xem báo cáo, CSV và giao diện trên Chromium. Môi trường thử dùng MariaDB, mô phỏng thao tác Docker khi kiểm tra bộ cài. Chưa triển khai trực tiếp lên Codespaces hoặc chuyển tiền thật.
 

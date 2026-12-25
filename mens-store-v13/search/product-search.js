@@ -16,15 +16,23 @@
             description:fold(item.description)};
   });
   const price = new Intl.NumberFormat('vi-VN');
+  const minPrice = input.form.elements.namedItem('min');
+  const maxPrice = input.form.elements.namedItem('max');
+  const sort = input.form.elements.namedItem('sap_xep');
   let previous = null, matches = [], ids = new Set(), active = -1, composing = false;
   // One pass per new keyword, shared with the home grid.
   function find(raw) {
     const query = fold(raw);
-    if (query === previous) return matches;
-    previous = query;
+    const min = minPrice?.value ? Number(minPrice.value) : 0;
+    const max = maxPrice?.value ? Number(maxPrice.value) : Infinity;
+    const key = JSON.stringify([query,min,max,sort?.value]);
+    if (key === previous) return matches;
+    previous = key;
+    const scoped = minPrice ? products.filter(p => min>=0 && Number(p.item.price)>=min && Number(p.item.price)<=max) : products;
     const words = query.split(' '), code = compact(query);
-    matches = products.filter(p => (code && p.sku.includes(code)) || words.every(word => p.fields.includes(word)));
-    if (!matches.length) matches = products.filter(p => p.description.includes(query));
+    matches = scoped.filter(p => (code && p.sku.includes(code)) || words.every(word => p.fields.includes(word)));
+    if (!matches.length) matches = scoped.filter(p => p.description.includes(query));
+    if (sort?.value === 'moi') matches.sort((a,b) => Number(b.item.id)-Number(a.item.id));
     ids = new Set(matches.map(p => p.item.id));
     return matches;
   }

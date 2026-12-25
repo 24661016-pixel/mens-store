@@ -4,6 +4,7 @@ from pathlib import Path
 import shutil, sys, tempfile, unittest
 from unittest.mock import patch
 import install
+import finder as lookup
 import re
 
 APP=Path(sys.argv.pop(1)).resolve()
@@ -22,12 +23,14 @@ class UpdateTests(unittest.TestCase):
         (self.app/'.env').write_text('TEST_ONLY=unchanged\n')
         (self.app/'compose.yaml').write_text('services: {}\n')
         self.before=fingerprint(self.app)
+        self.paged=lookup.paged_store(self.app,install.JAVA)
 
     def shop(self):
         paths=fingerprint(self.app)
         finder={install.T+'products.html',install.T+'product-search.html',
                 install.RES+'static/assets/js/product-search.js',install.RES+'static/assets/css/product-search.css',
                 install.RES+'static/assets/js/home-store.js',install.JAVA+'controller/ShopController.java'}
+        if self.paged:finder.add(install.T+'fragments.html')
         return {k:v for k,v in paths.items() if k not in finder and (
                 (k.startswith(install.T) and not k.startswith(install.T+'admin/') and k not in (install.T+'login.html',install.T+'home.mens.html'))
                 or (k.startswith(install.RES+'static/') and not k.startswith(install.A))
@@ -37,14 +40,25 @@ class UpdateTests(unittest.TestCase):
         with patch.object(Path,'home',return_value=self.home):
             install.install(self.app,install.plan(self.app))
         tmpl=self.app/install.T
-        self.assertEqual(1,(tmpl/'home.mens.html').read_text().count('class="ms-quick-search"'))
+        header=tmpl/('fragments.html' if self.paged else 'home.mens.html')
+        self.assertEqual(1,header.read_text().count('class="ms-quick-search"'))
         catalog=(tmpl/'products.html').read_text()
         self.assertIn('product-search :: field(${searchChoices},${query})',catalog)
         self.assertIn('sap_xep=${sort}',catalog)
         self.assertIn('name="q"',(tmpl/'product-search.html').read_text())
         controller=(self.app/install.JAVA/'controller/ShopController.java').read_text()
-        self.assertEqual(1,controller.count('ProductSearch.filter(choices, q)'))
-        self.assertIn('shop.search(category, null, sort)',controller)
+        if self.paged:
+            self.assertEqual(1,controller.count('ProductSearch.page(choices, term, min, max, order, page)'))
+            self.assertIn('catalog.related(',controller)
+            self.assertIn('catalog.browse(false, term, category, min, max, order, page)',controller)
+            self.assertIn('result.totalElements',catalog)
+            self.assertIn('result.hasNext()',catalog)
+            self.assertIn('sap_xep=${sort},min=${min},max=${max}',catalog)
+            self.assertIn('fragments :: homeHeader',(tmpl/'home.mens.html').read_text())
+            self.assertIn('th:fragment="homeMenu"',header.read_text())
+        else:
+            self.assertEqual(1,controller.count('ProductSearch.filter(choices, q)'))
+            self.assertIn('shop.search(category, null, sort)',controller)
         self.assertIn('shop.allActive()',controller)
         self.assertEqual((self.app/install.JAVA/'service/ProductSearch.java').read_bytes(),
                          (install.HERE/'java/service/ProductSearch.java').read_bytes())
@@ -61,6 +75,12 @@ class UpdateTests(unittest.TestCase):
         self.assertEqual(install.plan(self.app),{})
         self.assertEqual(original,self.shop())
         after=fingerprint(self.app)
+        if self.paged:
+            allowed={install.T+n for n in ('home.mens.html','products.html','fragments.html','product-search.html')}
+            allowed.update(install.RES+'static/assets/'+n for n in ('js/home-store.js','js/product-search.js','css/product-search.css'))
+            allowed.update([install.JAVA+'controller/ShopController.java',install.JAVA+'service/ProductSearch.java',
+                            'src/test/java/com/example/mens_store/service/ProductSearchTest.java'])
+            self.assertFalse({k for k in self.before.keys()|after.keys() if self.before.get(k)!=after.get(k)}-allowed)
         for path,digest in self.before.items():
             if path in ('.env','compose.yaml') or path.endswith(('VietQrLocalRenderer.java','BankTransferService.java','MensTransferMemo.java','OrderService.java')):
                 self.assertEqual(after[path],digest)
@@ -94,6 +114,14 @@ class UpdateTests(unittest.TestCase):
 
     def test_restore_and_rollback(self):
         original=self.shop()
+        if self.paged:
+            # Unknown V14 customizations must not silently drop price/pagination support.
+            file=self.app/install.T/'products.html'
+            file.write_text(file.read_text().replace('name="q"','name="custom"').replace('ms-search-filter','custom-filter'))
+            before=fingerprint(self.app)
+            with self.assertRaises(ValueError):install.plan(self.app)
+            self.assertEqual(before,fingerprint(self.app))
+            return
         # Emulate a V13 source backup and the previous generation of customer pages.
         if 'ProductSearch.filter(' in (self.app/install.JAVA/'controller/ShopController.java').read_text():
             self.skipTest('Cần nguồn trước khi cài chức năng tìm kiếm để mô phỏng V13 ban đầu.')
