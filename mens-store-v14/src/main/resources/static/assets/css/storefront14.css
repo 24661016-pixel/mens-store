@@ -1,0 +1,23 @@
+.ms-form{max-width:620px;margin:0 auto;padding:clamp(20px,5vw,42px);border:1px solid #e4e3df;border-radius:14px;background:white;color:#202326}
+.ms-form h1{font-size:clamp(26px,4vw,36px);line-height:1.2;margin:12px 0 16px;letter-spacing:-.03em}
+.ms-form p{color:#575c60;line-height:1.6;margin-bottom:20px}
+.ms-form label,.toolbar.ms-search label{display:grid;gap:7px;font-weight:600;font-size:14px;min-width:0}
+.ms-form label{margin-top:16px}
+.ms-form .input,.toolbar.ms-search .input{min-width:0;width:100%;font-weight:400;font-size:16px}
+.ms-form textarea.input{height:auto;resize:vertical}
+.ms-form button{margin-top:22px}
+.ms-field-error{display:block;color:#a33115;margin-top:6px;font-size:14px}
+.toolbar.ms-search{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:end;gap:12px;margin-bottom:16px}
+.toolbar.ms-search>input,.toolbar.ms-search>select{grid-column:span 2}
+.ms-reset{align-self:center;text-align:center;text-decoration:underline;text-underline-offset:4px;font-weight:600;font-size:14px}
+.ms-pager{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:16px;margin:32px 0;font-size:14px}
+.ms-pager a{background:#202326;color:white;padding:12px 18px;border-radius:8px;font-weight:600}
+.ms-pager a:hover{background:#8b4823}
+.ms-related{margin-block:40px}
+.ms-related h2{font-size:clamp(23px,3vw,32px);margin:0 0 20px}
+.ms-profile-actions{display:flex;flex-wrap:wrap;gap:12px;margin:14px 0}
+.ms-profile-actions a{flex:1 1 150px}
+.store-header .nav,.store-header .links{flex-wrap:wrap}
+.catalog-layout>div{min-width:0}
+@media(max-width:1040px){.toolbar.ms-search{grid-template-columns:repeat(2,minmax(0,1fr))}.toolbar.ms-search>.input{grid-column:span 2}.ms-pager{gap:10px}.ms-pager a{padding:11px 14px}}
+@media(max-width:480px){.toolbar.ms-search .input{padding-inline:9px;font-size:14px}.toolbar.ms-search label{font-size:13px}.ms-form{padding:18px}}

@@ -1,0 +1,337 @@
+{
+  "info": {
+    "name": "mens-store · API sản phẩm",
+    "description": "Dùng máy thử nghiệm. Điền adminLogin và adminPassword ở môi trường cục bộ. Chạy đủ thứ tự. Chỉ thao tác trên sản phẩm thử được tạo trong lần chạy, sau đó ẩn mẫu.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    }
+  ],
+  "item": [
+    {
+      "name": "01 · Mở trang đăng nhập",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/dang-nhap",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\",function(){pm.response.to.have.status(200);});",
+              "const html=pm.response.text();",
+              "const m=html.match(/name=\"_csrf\"[^>]*value=\"([^\"]+)\"/);",
+              "pm.test(\"Có CSRF\",()=>pm.expect(m).to.be.ok);",
+              "pm.variables.set(\"msLoginToken\",m[1]);",
+              "pm.variables.set(\"demoSku\",\"DEMO\"+Date.now());",
+              "pm.variables.set(\"demoId\",\"uncreated\");"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 · Đăng nhập quản trị",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/dang-nhap",
+        "header": [],
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "_csrf",
+              "value": "{{msLoginToken}}",
+              "type": "text"
+            },
+            {
+              "key": "username",
+              "value": "{{adminLogin}}",
+              "type": "text"
+            },
+            {
+              "key": "soDienThoai",
+              "value": "{{adminLogin}}",
+              "type": "text"
+            },
+            {
+              "key": "matKhau",
+              "value": "{{adminPassword}}",
+              "type": "text"
+            },
+            {
+              "key": "password",
+              "value": "{{adminPassword}}",
+              "type": "text"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 302\",function(){pm.response.to.have.status(302);});",
+              "pm.test(\"Đăng nhập thành công\",()=>pm.expect(pm.response.headers.get(\"Location\")).to.include(\"/quan-tri\"));"
+            ]
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "followRedirects": false
+      }
+    },
+    {
+      "name": "03 · Lấy CSRF sau đăng nhập",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/csrf",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\",function(){pm.response.to.have.status(200);});",
+              "pm.variables.set(\"msToken\",pm.response.json().token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 · Danh sách theo trang",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/products?page=0",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\",function(){pm.response.to.have.status(200);});",
+              "const listing=pm.response.json();pm.test(\"Có sản phẩm tham chiếu danh mục\",()=>pm.expect(listing.items.length).above(0));",
+              "pm.variables.set(\"demoCat\",listing.items[0].categoryId);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 · Tạo sản phẩm ẩn",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/products",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "X-CSRF-TOKEN",
+            "value": "{{msToken}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"sku\": \"{{demoSku}}\",\n  \"name\": \"Áo mẫu thử API\",\n  \"categoryId\": {{demoCat}},\n  \"price\": 229000,\n  \"description\": \"Bản ghi thử nghiệm\",\n  \"featured\": false,\n  \"active\": false\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\",function(){pm.response.to.have.status(201);});",
+              "const created=pm.response.json();",
+              "pm.test(\"Đúng mẫu vừa tạo\",()=>pm.expect(created.sku).to.equal(pm.variables.get(\"demoSku\")));",
+              "if(created.sku===pm.variables.get(\"demoSku\"))pm.variables.set(\"demoId\",created.id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 · Xem chi tiết",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/products/{{demoId}}",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\",function(){pm.response.to.have.status(200);});",
+              "pm.test(\"Giá ban đầu\",()=>pm.expect(pm.response.json().price).to.equal(229000));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "07 · Cập nhật giá",
+      "request": {
+        "method": "PUT",
+        "url": "{{baseUrl}}/api/v1/products/{{demoId}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "X-CSRF-TOKEN",
+            "value": "{{msToken}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"sku\": \"{{demoSku}}\",\n  \"name\": \"Áo mẫu thử API\",\n  \"categoryId\": {{demoCat}},\n  \"price\": 249000,\n  \"description\": \"Bản ghi thử nghiệm\",\n  \"featured\": false,\n  \"active\": false\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\",function(){pm.response.to.have.status(200);});",
+              "pm.test(\"Đã đổi giá\",()=>pm.expect(pm.response.json().price).to.equal(249000));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "08 · Kiểm tra dữ liệu sai",
+      "request": {
+        "method": "PUT",
+        "url": "{{baseUrl}}/api/v1/products/{{demoId}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "X-CSRF-TOKEN",
+            "value": "{{msToken}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"sku\": \"{{demoSku}}\",\n  \"name\": \"Áo mẫu thử API\",\n  \"categoryId\": {{demoCat}},\n  \"price\": -1,\n  \"description\": \"Bản ghi thử nghiệm\",\n  \"featured\": false,\n  \"active\": false\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\",function(){pm.response.to.have.status(400);});",
+              "pm.test(\"Báo lỗi giá\",()=>pm.expect(pm.response.json().fields).to.have.property(\"price\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "09 · Xóa mềm mẫu thử",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/api/v1/products/{{demoId}}",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "X-CSRF-TOKEN",
+            "value": "{{msToken}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\",function(){pm.response.to.have.status(200);});",
+              "pm.test(\"Ngừng hiển thị\",()=>pm.expect(pm.response.json().active).to.be.false);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "10 · Kiểm tra dữ liệu còn lưu",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/products/{{demoId}}",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\",function(){pm.response.to.have.status(200);});",
+              "pm.test(\"Giữ giá mới và trạng thái ẩn\",()=>{const item=pm.response.json(); pm.expect(item.price).to.equal(249000);pm.expect(item.active).to.be.false;});"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
+

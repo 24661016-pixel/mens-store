@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{admin/studio-layout :: head('Trợ lý kinh doanh thời trang nam')}">  <!-- MENS-ADMIN-CLEAN-UI-V1 -->
+  
+  
+</head>
+<body>
+<div th:replace="~{admin/studio-nav :: shell}"></div>
+<main class="container section">
+  <span class="eyebrow">MENS STORE / TRỢ LÝ QUẢN TRỊ</span>
+  <h1>Báo cáo AI</h1>
+  <p>Nhìn lại doanh thu, sức mua và tồn kho của áo, quần, phụ kiện; chuẩn bị ý tưởng danh mục và chương trình bán hàng để người quản trị xem xét.</p>
+  
+  <div class="alert bad" th:if="${error}" th:text="${error}" role="alert"></div>
+  <section th:replace="~{admin/studio-nav :: summary}"></section>
+  <section class="panel" id="bao-cao-noi-bo">
+    <span class="eyebrow">HỌC MÁY TẠI MÁY CHỦ · K-MEANS</span>
+    <h2>Doanh thu thuần và nhóm hàng cần chú ý</h2>
+    <p>So sánh hai kỳ 30 ngày, trừ tiền hoàn và phân nhóm sản phẩm theo lượng bán và tồn kho. Dữ liệu được xử lý ngay tại cửa hàng.</p>
+    <form method="post" th:action="@{/quan-tri/ai/phan-tich#ket-qua}">
+      <input type="hidden" name="kind" value="local">
+      <button type="submit" class="btn btn-orange">Tạo báo cáo AI nội bộ</button>
+    </form>
+  </section>
+  <section id="ket-qua" class="panel" th:if="${analysis}" style="margin-top:24px">
+    <h2>Kết quả phân tích</h2>
+    <div style="white-space:pre-wrap;overflow-wrap:anywhere" th:text="${analysis}"></div>
+  </section>
+  <details class="panel" style="margin-top:24px">
+    <summary>Phân tích trực tuyến (tùy chọn)</summary>
+    <p th:unless="${aiConfigured}">Dịch vụ trực tuyến chưa cấu hình. Chức năng báo cáo nội bộ phía trên hoạt động độc lập.</p>
+    <th:block th:if="${aiConfigured}">
+  <p class="note">Phân tích dùng doanh thu, số đơn, tồn kho, danh mục và thông tin sản phẩm được cung cấp. Dữ liệu tổng hợp không kèm thông tin cá nhân của người mua. Người quản trị cần đối chiếu số liệu và duyệt đề xuất trước khi áp dụng.</p>
+  <div class="panel">
+    <h2>Doanh thu và sức mua trang phục</h2>
+    <p>Chọn câu hỏi cần giải đáp cho 60 ngày gần nhất. Doanh thu thuần tính các đơn hoàn tất đã thu tiền và trừ khoản hoàn.</p>
+    <form method="post" th:action="@{/quan-tri/ai/phan-tich}" class="toolbar">
+      <select class="input" name="kind" aria-label="Nội dung phân tích cửa hàng">
+        <option value="report">Báo cáo bán hàng MENS STORE trong 60 ngày</option>
+        <option value="causes">Yếu tố có thể làm doanh thu tăng hoặc giảm</option>
+        <option value="anomalies">Kiểm tra biến động doanh thu bất thường</option>
+        <option value="promotions">Ý tưởng khuyến mãi cho áo, quần và phụ kiện</option>
+        <option value="categories">Rà soát cách phân loại trang phục</option>
+      </select>
+      <button class="btn btn-orange" th:disabled="${!aiConfigured}">Tạo phân tích cửa hàng</button>
+    </form>
+    <p class="note">Báo cáo tham khảo tối đa 60 sản phẩm đang kinh doanh trong mỗi lần phân tích. Đề xuất khuyến mãi không tự thay giá hoặc kích hoạt chương trình.</p>
+  </div>
+  <div class="form-grid" style="margin-top:24px;align-items:start">
+    <section class="panel">
+      <h2>Chọn danh mục cho trang phục mới</h2>
+      <p>Nêu chất liệu, phom dáng và mục đích sử dụng để gợi ý một danh mục hiện có trong MENS STORE.</p>
+      <form class="edit-form" method="post" th:action="@{/quan-tri/ai/danh-muc}">
+        <label>Tên áo, quần hoặc phụ kiện<input class="input" name="productName" maxlength="150" required placeholder="Ví dụ: Sơ mi linen tay dài màu be"></label>
+        <label>Chất liệu, phom và cách sử dụng<textarea class="input" name="description" maxlength="1000" rows="4" placeholder="Mô tả sản phẩm đã xác nhận; không cần nhập giá vốn hoặc thông tin khách hàng."></textarea></label>
+        <button class="btn btn-dark" th:disabled="${!aiConfigured}">Gợi ý danh mục phù hợp</button>
+      </form>
+    </section>
+    <section class="panel">
+      <h2>Đọc phản hồi về trang phục</h2>
+      <p>Nhận xét dấu hiệu quảng cáo không liên quan, lừa đảo hoặc nội dung lặp vô nghĩa để hỗ trợ duyệt bình luận.</p>
+      <form class="edit-form" method="post" th:action="@{/quan-tri/ai/binh-luan}">
+        <label>Bình luận cần xem xét<textarea class="input" name="content" maxlength="1000" rows="5" required placeholder="Dán nội dung bình luận về sản phẩm cần kiểm tra."></textarea></label>
+        <button class="btn btn-dark" th:disabled="${!aiConfigured}">Kiểm tra dấu hiệu spam</button>
+      </form>
+      <p class="note">Phản hồi áo chật, vải không như mong đợi hoặc giao hàng chậm vẫn có thể là góp ý hợp lệ. Kết quả ở đây chưa thay đổi bình luận; hãy duyệt hoặc ẩn tại mục Bình luận.</p>
+    </section>
+  </div>
+    </th:block>
+  </details>
+  <section class="panel" style="margin-top:24px">
+    <h2>Sổ báo cáo bán hàng của MENS STORE</h2>
+    <p th:if="${reports.isEmpty()}" class="muted">Chưa lưu báo cáo nào. Hãy tạo báo cáo nội bộ đầu tiên.</p>
+    <ul><li th:each="report : ${reports}"><a class="link" th:href="@{/quan-tri/ai/bao-cao/{id}(id=${report})}" th:text="${report}"></a></li></ul>
+  </section>
+</main></body></html>
+<!-- MS_STUDIO_V13 -->
