@@ -5,13 +5,14 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title th:text="${title + ' · MENS STORE'}">MENS STORE</title>
   <th:block th:fragment="assets">
-    <link rel="stylesheet" th:href="@{/assets/css/member.css(v=138)}">
-    <script defer th:src="@{/assets/js/member.js(v=138)}"></script>
+    <link rel="stylesheet" th:href="@{/assets/css/member.css(v=139)}">
+    <script defer th:src="@{/assets/js/member.js(v=139)}"></script>
   </th:block>
 </head>
 <body>
 <svg th:fragment="icon(key)" class="mc-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
   <path th:if="${key=='shirt'}" d="M8 3 2 6l2 5 3-1v11h10V10l3 1 2-5-6-3a4 4 0 0 1-8 0Z"/>
+  <path th:if="${key=='home'}" d="M3 10 12 3l9 7v10H3zm6 10v-7h6v7"/>
   <path th:if="${key=='box'}" d="m3 7 9-5 9 5v10l-9 5-9-5Zm0 0 9 5 9-5M12 12v10M7.5 4.5l9 5V13"/>
   <path th:if="${key=='bag'}" d="M5 7h14l1 14H4ZM9 10V6a3 3 0 0 1 6 0v4"/>
   <path th:if="${key=='user'}" d="M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0ZM4 21a8 7 0 0 1 16 0"/>
@@ -63,7 +64,8 @@
 
 <div th:fragment="bar" class="mc-bar">
   <div class="mc-inner">
-    <a class="mc-logo" th:href="@{/}" aria-label="Trang chủ MENS STORE">MENS <span>STORE.</span></a>
+    <a class="mc-logo" th:href="@{/}" aria-label="MENS STORE">MENS <span>STORE.</span></a>
+    <a th:if="${customerLoggedIn}" class="mc-start" th:href="@{/}"><svg th:replace="~{member :: icon('home')}"></svg>Trang chủ</a>
     <div th:if="${customerLoggedIn}" th:remove="tag"><div th:replace="~{member :: tools(false)}"></div></div>
     <a th:unless="${customerLoggedIn}" class="mc-home" th:href="@{/}">Về trang chủ</a>
   </div>

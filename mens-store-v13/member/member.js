@@ -14,6 +14,18 @@
     });
     window.addEventListener('pageshow', () => { menu.open = false; });
   }
+  const resend = document.querySelector('[data-resend]');
+  if (resend) {
+    const until = Date.now() + 1000 * Number(resend.dataset.resend);
+    const label = resend.textContent;
+    const refresh = () => {
+      const seconds = Math.max(0, Math.ceil((until - Date.now()) / 1000));
+      resend.disabled = seconds > 0;
+      resend.textContent = seconds ? label + ' (' + seconds + 's)' : label;
+      if (seconds) window.setTimeout(refresh, 1000);
+    };
+    refresh();
+  }
   const toggle = document.querySelector('.mc-secret button');
   if (toggle) {
     toggle.hidden = false;

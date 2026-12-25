@@ -11,6 +11,17 @@ APP=Path(sys.argv.pop(1)).resolve()
 MEMBER_FILES={install.T+n for n in ('fragments.html','home.mens.html','customer/profile.html','customer/login.html','member.html')}
 MEMBER_FILES.update(install.RES+'static/assets/'+n for n in ('js/member.js','css/member.css'))
 MEMBER_FILES.update(install.JAVA+n for n in ('config/SecurityConfig.java','controller/CustomerAccountController.java'))
+MEMBER_FILES.update(install.JAVA+n for n in ('service/ContactChangeService.java','service/ContactCodes.java',
+        'service/ContactMail.java','controller/ContactChangeController.java','service/ReturnItems.java',
+        'controller/InvoiceController.java','repository/ReceiptRepository.java','service/MensCustomerCare.java',
+        'controller/MensCustomerCareController.java'))
+MEMBER_FILES.update(install.T+n for n in ('customer/contact-change.html','customer/orders.html','success.html',
+        'admin/mens-customer-care.html','admin/mens-order-detail.html','admin/receipts.html','admin/revenue.html',
+        'admin/studio-layout.html','admin/customers.html','mens/return-lines.html','mens/customer-care.html',
+        'mens/tracking-detail.html','mens/invoice.html'))
+MEMBER_FILES.update(install.RES+'static/assets/'+n for n in ('js/invoice.js','studio/sales.css'))
+MEMBER_FILES.update('src/test/java/com/example/mens_store/service/'+n for n in ('ContactCodesTest.java','ReturnItemsTest.java'))
+
 def fingerprint(app):
     return {str(p.relative_to(app)):hashlib.sha256(p.read_bytes()).hexdigest()
         for p in app.rglob('*') if p.is_file()}
@@ -91,6 +102,9 @@ class UpdateTests(unittest.TestCase):
         self.assertIn('data-account-view="register"',home)
         self.assertEqual(1,(home+(tmpl/'fragments.html').read_text()).count('member :: tools(true)'))
         profile=(tmpl/'customer/profile.html').read_text()
+        self.assertIn('class="mc-start" th:href="@{/}"',shared)
+        self.assertIn('/tai-khoan/doi-email', profile)
+        self.assertIn('/tai-khoan/doi-so-dien-thoai', profile)
         self.assertNotIn('/gio-hang',profile)
         self.assertNotIn('/don-hang',profile)
         if self.paged:
@@ -103,6 +117,23 @@ class UpdateTests(unittest.TestCase):
                 expected=original.replace('admin ? "/quan-tri" : "/tai-khoan"','admin ? "/quan-tri" : "/"').replace(
                   'isCustomer(authentication) ? "redirect:/tai-khoan" : "customer/login"', 'isCustomer(authentication) ? "redirect:/" : "customer/login"')
                 self.assertEqual(expected,(self.app/path).read_text())
+
+    def test_invoices_returns_and_customer_ledger(self):
+        if not (self.app/install.JAVA/'service/MensCustomerCare.java').is_file():
+            self.skipTest('Phiên bản chưa cài module hỗ trợ đơn hàng')
+        with patch.object(Path,'home',return_value=self.home):
+            install.install(self.app,install.plan(self.app))
+        tmpl=self.app/install.T
+        ledger=(tmpl/'admin/receipts.html').read_text()
+        self.assertEqual(1,ledger.count('<table'))
+        self.assertIn('Sản phẩm trả',ledger)
+        self.assertIn('return-lines :: choices',(tmpl/'mens/customer-care.html').read_text())
+        self.assertIn('trong 3 ngày',(tmpl/'mens/customer-care.html').read_text())
+        self.assertIn('Tải PDF',(tmpl/'mens/invoice.html').read_text())
+        self.assertIn('ReturnItems.record(', (self.app/install.JAVA/'service/MensCustomerCare.java').read_text())
+        self.assertNotIn('plusDays(7)',(self.app/install.JAVA/'service/MensCustomerCare.java').read_text())
+        for f in ('admin/mens-order-detail.html','customer/orders.html','success.html','mens/tracking-detail.html'):
+            self.assertIn('/hoa-don',(tmpl/f).read_text())
 
     def test_install_twice(self):
         original=self.shop()

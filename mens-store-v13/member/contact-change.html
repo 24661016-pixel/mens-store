@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{member :: page('Thông tin liên hệ')}"></head>
+<body class="mc-page">
+<header><div th:replace="~{member :: bar}"></div></header>
+<main class="mc-profile mc-contact" th:with="email=${kind == 'email'},verify=${kind == 'verify'}">
+  <a class="mc-back" th:href="@{/tai-khoan}"><svg th:replace="~{member :: icon('right')}"></svg> Hồ sơ của tôi</a>
+  <section class="mc-card mc-login">
+    <div class="mc-symbol" th:if="${kind == 'phone'}"><svg th:replace="~{member :: icon('phone')}"></svg></div>
+    <div class="mc-symbol" th:unless="${kind == 'phone'}"><svg th:replace="~{member :: icon('email')}"></svg></div>
+    <h1 th:text="${verify ? 'Xác nhận email' : (email ? 'Đổi email' : 'Đổi số điện thoại')}"></h1>
+    <p class="mc-caption" th:unless="${verify}"><span th:text="${email ? 'Email hiện tại' : 'Số hiện tại'}"></span>
+      <strong th:text="${#strings.isEmpty(current) or #strings.endsWith(current,'@mensstore.local') ? 'Chưa cập nhật' : current}"></strong>
+    </p>
+    <p class="mc-caption" th:if="${verify}">Nhập mã gồm 6 chữ số đã gửi đến <strong th:text="${target}"></strong>. Mã có hiệu lực trong <span th:text="${minutes}"></span> phút.</p>
+    <p class="mc-notice mc-error" role="alert" th:if="${error}" th:text="${error}"></p>
+    <p class="mc-notice" role="status" th:if="${message}" th:text="${message}"></p>
+    <p th:if="${email and mailReady == false}" class="mc-notice" role="status">Cửa hàng chưa bật dịch vụ gửi mã xác nhận. Vui lòng thử lại sau.</p>
+    <form th:if="${!verify and (!email or mailReady == true)}" method="post"
+          th:action="${email} ? @{/tai-khoan/doi-email} : @{/tai-khoan/doi-so-dien-thoai}">
+      <label for="mc-next" th:text="${email ? 'Email mới' : 'Số điện thoại mới'}"></label>
+      <input th:if="${email}" id="mc-next" class="mc-input" name="next" type="email" inputmode="email"
+             autocomplete="email" maxlength="150" placeholder="ban@gmail.com" required>
+      <input th:unless="${email}" id="mc-next" class="mc-input" name="next" type="tel" inputmode="tel"
+             autocomplete="tel" maxlength="20" placeholder="Nhập số điện thoại mới" required>
+      <label for="mc-pass">Mật khẩu hiện tại</label>
+      <div class="mc-secret">
+        <input class="mc-input" id="mc-pass" type="password" name="password" autocomplete="current-password"
+               placeholder="Nhập mật khẩu" maxlength="72" required>
+        <button type="button" aria-controls="mc-pass" hidden>Hiện</button>
+      </div>
+      <button type="submit" class="mc-primary" th:text="${email ? 'Gửi mã xác nhận' : 'Lưu số điện thoại'}"></button>
+    </form>
+    <th:block th:if="${verify}">
+      <form method="post" th:action="@{/tai-khoan/xac-nhan-email}">
+        <label for="mc-code">Mã xác nhận</label>
+        <input id="mc-code" class="mc-input" type="text" name="code" inputmode="numeric" pattern="[0-9]{6}"
+               maxlength="6" autocomplete="one-time-code" placeholder="••••••" required autofocus>
+        <button type="submit" class="mc-primary">Xác nhận thay đổi</button>
+      </form>
+      <div class="mc-alternatives">
+        <a th:href="@{/tai-khoan/doi-email}">Sửa email</a>
+        <form method="post" th:action="@{/tai-khoan/gui-lai-ma-email}">
+          <button type="submit" th:attr="data-resend=${waitSeconds}">Gửi lại mã</button>
+        </form>
+      </div>
+    </th:block>
+  </section>
+</main>
+</body>
+</html>

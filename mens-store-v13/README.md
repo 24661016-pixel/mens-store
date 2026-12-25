@@ -1,6 +1,16 @@
-# mens-store V13.8 · Đăng nhập và hồ sơ khách hàng
+# mens-store V13.9 · Tài khoản, doanh thu khách hàng, trả hàng và hóa đơn
 
 Bộ cài dùng được cho cả mã V13 và bản cuối kỳ V14. Với cửa hàng V14, bản cập nhật giữ phần lọc giá, phân trang, quản trị, AI, liên hệ và các tính năng đã có. Hướng dẫn khôi phục V13 cũ bên dưới chỉ áp dụng cho cửa hàng V13.
+
+## Điểm mới trong V13.9
+
+- Chọn **Trang chủ** trên thanh phía trên ở hồ sơ, đơn hàng và các trang tài khoản để quay lại mua sắm.
+- Trong **Hồ sơ của tôi**, nhấn **Thay đổi** bên cạnh số điện thoại, nhập số mới và mật khẩu hiện tại. Chấp nhận số 10 chữ số hoặc đầu +84, kiểm tra trùng và không gửi SMS. Các đơn đã đặt giữ nguyên thông tin người nhận.
+- Khi đổi email đăng nhập, nhập mật khẩu và xác nhận mã 6 chữ số gửi tới địa chỉ mới. Mã dùng được một lần trong 10 phút, giới hạn 5 lần thử và chờ 60 giây để gửi lại. Khi thành công, đăng nhập lại bằng email mới. Hệ thống vô hiệu hóa đường dẫn đặt lại mật khẩu cũ và thử gửi thông báo về email cũ.
+- Tính năng email dùng dịch vụ gửi thư của cửa hàng. Kiểm tra cấu hình SMTP hiện có qua `MAIL_HOST`, `MAIL_PORT`, `MAIL_FROM`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_SMTP_AUTH` và `MAIL_STARTTLS`. Nếu không thể gửi mã, email cũ vẫn có hiệu lực. Không đưa mật khẩu email hay tệp cấu hình lên Git. Bản này lưu mã đã băm trong bộ nhớ một máy chủ. Khi khởi động lại, cần yêu cầu mã mới.
+- Với bản cuối kỳ V14 có phần chăm sóc đơn, vào **Đơn hàng → Hủy / Trả hàng / Đánh giá** để chọn số lượng từng sản phẩm và size. Hạn là 72 giờ tính từ mốc giao thành công theo giờ Việt Nam. Mỗi đơn có một yêu cầu, có thể chọn nhiều món. Đơn thiếu mốc giao không được tự đoán ngày giao. Phiếu cũ thiếu chi tiết được ghi rõ.
+- **Xuất hóa đơn** hiện cho đơn đã xác nhận thu tiền và chưa hủy. Khách dùng đơn của mình hoặc liên kết theo dõi riêng. Quản trị viên mở chi tiết đơn hay cột **Hóa đơn** trong bảng doanh thu. Chọn **In hóa đơn** hoặc **Tải PDF** để nhận phiếu bán hàng nội bộ. PDF tải trực tiếp là ảnh từng trang A4. Có thể dùng chức năng in của trình duyệt để lưu văn bản. Phiếu này không thay thế hóa đơn GTGT.
+- Bản khởi đầu cũ chưa có mô-đun chăm sóc đơn và tra cứu riêng chỉ nhận phần tài khoản của đợt nâng cấp này.
 
 ## Mua hàng sau khi đăng nhập
 
@@ -30,7 +40,7 @@ Chế độ **Dữ liệu mẫu** mặc định mở tháng 12/2026. Tệp nội
 
 Chế độ **Cửa hàng** dùng đơn hoàn tất đã xác nhận thu theo ngày đặt. Giá trị từng dòng gồm phần giảm giá và phí giao hàng phân bổ như ở Doanh thu. Đơn giá bình quân và lãi mỗi sản phẩm làm tròn đến đồng, tổng lãi dùng giá trị dòng chính xác. Ước tính vốn theo phiếu gần nhất đến ngày đặt cho đúng size hoặc phiếu tổng kho mới hơn. Nếu thiếu, báo cáo giữ doanh thu và chỉ cộng lãi những dòng có đủ vốn. Khi thử giảm giá, hệ thống chọn mức vốn cao nhất trong các size có phiếu gần nhất đến cuối kỳ, kết hợp giá bán hiện tại.
 
-Lãi gộp trên báo cáo sản phẩm chưa trừ tiền hoàn, chi phí vận hành hay chi phí khác. Khoản hoàn ghi theo đơn không chỉ rõ sản phẩm được trả, vì vậy đối chiếu riêng ở **Doanh thu**. Mức lãi trong ví dụ không đảm bảo lãi thực tế.
+Lãi gộp trên báo cáo sản phẩm chưa trừ tiền hoàn, chi phí vận hành hay chi phí khác. Khoản hoàn vẫn ghi theo đơn. Đối chiếu các món khách chọn tại **Doanh thu theo khách hàng**. Mức lãi trong ví dụ không đảm bảo lãi thực tế.
 
 ## Lập phiếu nhập
 
@@ -70,15 +80,15 @@ git fetch origin main &&
 git show FETCH_HEAD:mens-store-v13/run.sh | bash
 ```
 
-Chờ **V13.8 OK**, mở cổng **8080** rồi tải lại bằng **Ctrl + F5**. Đăng nhập bằng tài khoản khách. Kiểm tra trang chủ, menu ảnh đại diện, đơn hàng và giỏ hàng. Nếu bộ cài dừng trước khi thay đổi, xem thông báo về phiên bản hoặc tệp cấu hình. Không xóa volume MySQL.
+Chờ **V13.9 OK**, mở cổng **8080** rồi tải lại bằng **Ctrl + F5**. Đăng nhập bằng tài khoản khách. Kiểm tra trang chủ, menu ảnh đại diện, đơn hàng và giỏ hàng. Nếu bộ cài dừng trước khi thay đổi, xem thông báo về phiên bản hoặc tệp cấu hình. Không xóa volume MySQL.
 
-- Có thể cài sau V13.2, V13.3, V13.4, V13.5, V13.6, V13.7, V13.7.1 hoặc trên V14. Nếu lần cài V13.7 dừng tại `finder.py`, chạy lại ba lệnh trên. Không cần chuyển nhánh hay đặt lại mã nguồn.
+- Có thể cài sau V13.2, V13.3, V13.4, V13.5, V13.6, V13.7, V13.7.1, V13.8 hoặc trên V14. Nếu lần cài V13.7 dừng tại `finder.py`, chạy lại ba lệnh trên. Không cần chuyển nhánh hay đặt lại mã nguồn.
 - Nếu đã cài V13 hoặc V13.1, bộ cài tìm bản sao lưu trong `$HOME/mens-store-v13-*` và so sánh nội dung từng tệp. Nó khôi phục các trang và tài nguyên gốc, bao gồm ShopController. Tệp do V13 tạo riêng cho cửa hàng chỉ được gỡ khi nội dung còn nguyên và có trong danh sách đã tạo. Thiếu bản sao lưu hoặc phát hiện xung đột thì dừng trước khi ghi. Không dùng bản ZIP mặc định để thay cửa hàng đã được tùy chỉnh.
 - Những mẫu giao diện và ảnh V13 trước đây còn trong thư mục Git để đối chiếu khi khôi phục. Không sao chép nguyên thư mục này vào ứng dụng. V13.4 thêm CSS và JavaScript riêng cho trang chủ và đăng nhập. V13.7 thêm tìm kiếm trên trang chủ và trang danh sách sản phẩm. Các trang mua sắm khác giữ giao diện gốc.
-- Bộ cài lấy đúng thư mục V13 từ Git, kiểm tra cấu hình Vietcombank hiện tại và sao lưu các tệp nguồn sắp sửa trong thư mục `$HOME/mens-store-138-*`. Nó giữ nguyên tệp `.env`, cấu hình Compose, tài khoản nhận tiền và cách tạo VietQR đang dùng.
+- Bộ cài lấy đúng thư mục V13 từ Git, kiểm tra cấu hình Vietcombank hiện tại và sao lưu các tệp nguồn sắp sửa trong thư mục `$HOME/mens-store-139-*`. Nó giữ nguyên tệp `.env`, cấu hình Compose, tài khoản nhận tiền và cách tạo VietQR đang dùng.
 - Nếu cần, bộ cài khởi động dịch vụ cơ sở dữ liệu. Nó build và tạo lại dịch vụ web. Web có thể gián đoạn ngắn và người dùng có thể cần đăng nhập lại. Nếu build hay kiểm tra web lỗi, bộ cài khôi phục mã nguồn và thử phục hồi image web trước đó.
-- Khi khởi động, ứng dụng tạo thêm các bảng `ms_contact`, `ms_admin_grant`, `ms_order_refunds`, `ms_purchases` và `ms_purchase_items` nếu chưa có. Bản sao nguồn không chứa bản sao MySQL. Các bảng trên có thể còn lại sau khi khôi phục nguồn. Cài đặt không tự tạo phiếu hay thay đổi số lượng tồn.
-- Thông báo **V13.8 OK** xác nhận cấu hình nhận tiền, kiểm tra lớp đăng nhập, bộ điều khiển và giao diện Doanh thu trong tệp JAR của container, kiểm tra tài nguyên mới qua HTTP và yêu cầu đăng nhập khi mở báo cáo bằng phiên khách. Đăng nhập Admin để kiểm tra số liệu thật. Nếu web không khởi động, từ thư mục ứng dụng chạy `docker compose logs --tail=80 web`. Che thông tin cá nhân và thông tin đăng nhập trước khi chia sẻ log.
+- Khi khởi động, ứng dụng tạo thêm các bảng `ms_contact`, `ms_admin_grant`, `ms_order_refunds`, `ms_purchases`, `ms_purchase_items` và `ms_return_items` nếu chưa có. Bản sao nguồn không chứa bản sao MySQL. Các bảng trên có thể còn lại sau khi khôi phục nguồn. Cài đặt không tự tạo phiếu hay thay đổi số lượng tồn.
+- Thông báo **V13.9 OK** xác nhận cấu hình nhận tiền, kiểm tra lớp đăng nhập, bộ điều khiển và giao diện Doanh thu trong tệp JAR của container, kiểm tra tài nguyên mới qua HTTP và yêu cầu đăng nhập khi mở báo cáo bằng phiên khách. Đăng nhập Admin để kiểm tra số liệu thật. Nếu web không khởi động, từ thư mục ứng dụng chạy `docker compose logs --tail=80 web`. Che thông tin cá nhân và thông tin đăng nhập trước khi chia sẻ log.
 
 ## Đọc báo cáo
 
@@ -103,19 +113,18 @@ Ví dụ, để đối chiếu từ 15/11/2026 đến 18/12/2026, chọn **Kho�
 3. Nhập số tiền thực trả theo đồng, hình thức hoàn và ngày giờ Việt Nam. Kiểm tra lại, đánh dấu xác nhận rồi bấm **Lưu khoản đã hoàn**. Mỗi đơn chỉ lưu một lần, cho phép hoàn một phần hoặc toàn bộ, tối đa bằng tiền đã thu. Nếu hoàn nhiều đợt, đối chiếu xong mới ghi tổng một lần. Không tự chuyển tiền, cộng tồn hoặc sửa thanh toán cũ.
 4. Mở **Doanh thu → Trả hàng** và chọn kỳ có ngày hoàn. Đơn trả cũ đã xử lý chỉ được tính khi có bản ghi tiền thực hoàn. Đơn hủy, yêu cầu đang xét, bị từ chối hoặc chỉ mới chấp nhận không tạo khoản giảm.
 
-### Xem sản phẩm và các khoản đã thu
+### Doanh thu theo khách hàng
 
-- Vào **Quản trị → Doanh thu**, chọn kỳ rồi nhấn **Tiền mặt**, **Chuyển khoản** hoặc **Trả hàng**. Hai mục thu tách khoản chưa xác nhận. Mục trả hàng hiện ngày, số tiền và hình thức hoàn. Bấm mã đơn để mở trang xử lý.
-- Trong **Sản phẩm đã bán**, bấm **Xem đơn bán** để xem các đơn chứa mẫu đó. Những dòng tương ứng được tô xanh, có mã, size, số lượng, đơn giá và thành tiền. Các thẻ thu tiền tính tổng cả đơn, bao gồm sản phẩm khác. Nút **Bỏ lọc** trở về tất cả mẫu. Mỗi trang hiển thị tối đa 10 đơn.
-- **Ngày đặt** chọn các đơn trong báo cáo doanh thu, kể cả đơn cũ chưa xác nhận thu tiền. **Ngày giao xong** lọc theo thời điểm hoàn tất gần nhất trong lịch sử giao hàng. Cả hai chỉ xét đơn hoàn tất. **Ngày thu tiền** dùng thời gian xác nhận thanh toán, gồm cả đơn chưa giao xong, loại đơn hủy. Ba cách lọc này chỉ áp dụng cho phần thu tiền.
-- Trạng thái đã thu lấy từ `DA_THANH_TOAN` trong ứng dụng. Cửa hàng vẫn cần đối chiếu chuyển khoản với ngân hàng. Đơn thiếu mốc giao hoặc thu tiền hiển thị **Chưa ghi nhận** và được loại khỏi bộ lọc theo mốc còn thiếu. Dòng điều chỉnh bằng số tiền phải trả trừ tổng thành tiền các dòng sản phẩm.
-- Dữ liệu trên trang chi tiết chỉ dành cho người có quyền quản trị. Bốn số cuối là số của người nhận. Thông tin tài khoản, địa chỉ và mã giao dịch không được thêm vào CSV doanh thu.
+- Trong **Quản trị → Doanh thu**, chọn ngày, tháng, năm hoặc khoảng ngày rồi nhấn **Xem báo cáo**. Bảng duy nhất tại **Theo khách hàng** mặc định hiển thị mọi đơn trong kỳ, gồm cả khách vãng lai. Mỗi đơn một dòng. Bấm mã đơn để xem chi tiết.
+- Chọn **Tất cả**, **Tiền mặt**, **Chuyển khoản** hoặc **Trả hàng**. Cột sản phẩm trả hiển thị tên, size, số lượng và trạng thái xử lý. Bộ lọc **Trả hàng** chỉ liệt kê khoản đã thực hoàn trong kỳ. Cột ngày giao lấy mốc hoàn tất từ lịch sử vận chuyển.
+- Mặc định tính tiền bán theo ngày đặt của đơn hoàn tất. Có thể chuyển sang **Ngày giao** hoặc **Ngày thu**. Ngày thu tính cả đơn đã thanh toán chưa giao và loại đơn hủy. Ngày hoàn luôn tính theo thời điểm hoàn thực tế. Nếu đơn bán thuộc kỳ trước, chỉ khoản hoàn được trừ trong kỳ này.
+- Mục **Xem đơn bán** giữ bộ lọc sản phẩm và đánh dấu dòng hàng tương ứng. Số tiền là của cả đơn. Báo cáo CSV và Excel tổng hợp giữ nguyên phạm vi cũ.
 
 ### Quy tắc tính
 
 **Doanh thu thuần = Tiền mặt đã thu + Chuyển khoản đã xác nhận − Tiền đã hoàn cho khách.** Tổng quan, báo cáo theo kỳ, biểu đồ và CSV áp dụng cùng công thức. Thẻ Tổng quan tính lũy kế. Doanh thu dùng kỳ đang chọn. Khoản hoàn tính theo ngày hoàn thực tế, kể cả khi ngày đặt đơn nằm ngoài kỳ. Kỳ chỉ có khoản hoàn có thể có doanh thu âm.
 
-Bảng sản phẩm dùng giá trị đơn hoàn tất trước hoàn và giữ số lượng đã bán. Dữ liệu trả hàng chỉ xác định được đơn nên không tự gán khoản hoàn hoặc số lượng trả cho từng size. Bấm tên sản phẩm để xem giá trị phân bổ, bấm **Xem đơn bán** để đối chiếu toàn đơn.
+Bảng sản phẩm dùng giá trị đơn hoàn tất trước hoàn và giữ số lượng đã bán. Bảng khách hàng liệt kê đúng số lượng yêu cầu trả theo size. Tiền hoàn nhập cho cả đơn nên báo cáo không tự chia khoản này cho từng món. Bấm tên sản phẩm để xem giá trị phân bổ, bấm **Xem đơn bán** để đối chiếu toàn đơn.
 
 - Phần tiền thu chỉ tính đơn có trạng thái `HOAN_TAT` và `DA_THANH_TOAN`, bao gồm đơn vãng lai. Dùng **ngày đặt hàng** theo giờ Việt Nam, từ đầu ngày đầu đến trước 00 giờ ngày kế tiếp sau ngày cuối. Đơn đặt tháng 11 nhưng hoàn tất tháng 12 sẽ cập nhật doanh thu tháng 11.
 - Mỗi đơn chỉ cộng `don_hang.tong_tien` một lần. Đây là số tiền cuối đơn đã trừ điểm sử dụng, gồm phí vận chuyển nếu có. Đây không phải lợi nhuận hay sao kê ngân hàng. Hoàn tiền xử lý bên ngoài cần đối chiếu riêng.
@@ -124,7 +133,7 @@ Bảng sản phẩm dùng giá trị đơn hoàn tất trước hoàn và giữ 
 
 ### Quản lý khách hàng
 
-Vào **Khách hàng** tại `/quan-tri/tai-khoan`. Chọn tháng để xem đăng ký mới, sinh nhật và 10 khách có tổng giá trị tiền hàng cao nhất trước giảm giá. Bảng xếp hạng chỉ tính đơn hoàn tất gắn tài khoản. Hai chỉ số đã đăng ký và đang hoạt động là tổng hiện tại. Tìm hồ sơ bằng tên, email hoặc điện thoại. Mở rộng một hồ sơ để xem địa chỉ và ngày sinh. Chỉ tài khoản quản trị gốc được cấp hoặc thu hồi quyền quản trị. Thay đổi vai trò làm phiên cũ mất hiệu lực.
+Vào **Khách hàng** tại `/quan-tri/tai-khoan`. Chọn tháng để xem đăng ký mới và sinh nhật. Bấm **Doanh thu theo khách hàng trong tháng** để xem tất cả đơn có doanh thu hoặc phát sinh hoàn tiền trong tháng đó. Hai chỉ số đã đăng ký và đang hoạt động là tổng hiện tại. Tìm hồ sơ bằng tên, email hoặc điện thoại. Mở rộng một hồ sơ để xem địa chỉ và ngày sinh. Chỉ tài khoản quản trị gốc được cấp hoặc thu hồi quyền quản trị. Thay đổi vai trò làm phiên cũ mất hiệu lực.
 
 ## Đối chiếu yêu cầu cuối kỳ
 
@@ -162,6 +171,8 @@ Các bổ sung phía khách của V13 như phân trang mới, sản phẩm liên
 ### Kiểm tra bộ cài
 
 Khi có thư mục gói cập nhật tại máy, dùng `python3 install.py /duong/dan/ung-dung --check` để xem số tệp cần đổi và `python3 test_update.py /duong/dan/ung-dung` để thử cài hai lần, kiểm tra khôi phục trên bản sao. Tùy chọn `--apply` chỉ sửa nguồn. Tùy chọn `--deploy` kiểm tra cấu hình và chạy Compose. Sau khi áp dụng, chạy `./mvnw test` từ thư mục ứng dụng.
+
+Đã kiểm thử V13.9 khi nâng cấp từ V13.8 trên mã cuối kỳ V14. Maven với Java 21 đạt 45 kiểm thử. Trình duyệt Chromium và cơ sở dữ liệu MariaDB thử nghiệm đã kiểm tra thay đổi thông tin liên hệ với SMTP nội bộ, yêu cầu trả một phần, hạn 3 ngày, ghi nhận tiền hoàn khác ngày bán, phân quyền xem hóa đơn và tải PDF một hoặc nhiều trang.
 
 Đã chạy bản V13.8 trên mã V14 với Java 21 và MariaDB thử nghiệm. Cả 37 kiểm thử Maven đã đạt. Đã kiểm tra bằng Chromium việc đăng ký, đăng nhập từ hai giao diện, chuyển về trang chủ, mở hồ sơ, xem đơn, xem điểm, mở giỏ hàng, đăng xuất và đăng nhập quản trị. Đã thử các chiều rộng từ 320 đến 1.440 pixel. Chưa triển khai trực tiếp vào Codespaces.
 

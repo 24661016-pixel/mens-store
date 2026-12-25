@@ -22,9 +22,11 @@
     </div>
     <dl class="mc-info">
       <div><dt><svg th:replace="~{member :: icon('email')}"></svg>Email</dt>
-        <dd th:text="${#strings.isEmpty(email) or #strings.endsWith(email, '@mensstore.local') ? 'Chưa cập nhật' : email}"></dd></div>
+        <dd th:text="${#strings.isEmpty(email) or #strings.endsWith(email, '@mensstore.local') ? 'Chưa cập nhật' : email}"></dd>
+        <dd class="mc-change"><a th:href="@{/tai-khoan/doi-email}" aria-label="Thay đổi email">Thay đổi</a></dd></div>
       <div><dt><svg th:replace="~{member :: icon('phone')}"></svg>Số điện thoại</dt>
-        <dd th:text="${#strings.isEmpty(phone) ? 'Chưa cập nhật' : phone}"></dd></div>
+        <dd th:text="${#strings.isEmpty(phone) ? 'Chưa cập nhật' : phone}"></dd>
+        <dd class="mc-change"><a th:href="@{/tai-khoan/doi-so-dien-thoai}" aria-label="Thay đổi số điện thoại">Thay đổi</a></dd></div>
       <div><dt><svg th:replace="~{member :: icon('calendar')}"></svg>Ngày sinh</dt>
         <dd th:text="${birthday == null ? 'Chưa cập nhật' : #temporals.format(birthday,'dd/MM/yyyy')}"></dd></div>
       <div><dt><svg th:replace="~{member :: icon('address')}"></svg>Địa chỉ</dt>

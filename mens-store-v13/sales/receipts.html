@@ -1,0 +1,55 @@
+<section xmlns:th="http://www.thymeleaf.org" id="receipts" class="panel receipts" th:fragment="ledger" th:with="r=${receipts}">
+  <div class="rc-heading">
+    <div><h2>Doanh thu theo khách hàng</h2>
+      <p class="rc-time" th:text="${r.period()+' · '+r.orders().size()+' đơn'}"></p>
+    </div>
+    <nav class="rc-basis" aria-label="Chọn ngày ghi nhận">
+      <a th:href="@{${r.by('placed')}}" th:attr="aria-current=${r.basis()=='placed'}">Ngày đặt</a>
+      <a th:href="@{${r.by('delivered')}}" th:attr="aria-current=${r.basis()=='delivered'}">Ngày giao</a>
+      <a th:href="@{${r.by('paid')}}" th:attr="aria-current=${r.basis()=='paid'}">Ngày thu</a>
+    </nav>
+  </div>
+  <div class="rc-filter" th:if="${r.product()!=null}"><span th:text="${'Tính theo đơn có '+r.name()}"></span>
+    <a th:href="@{${r.clear()}}">Bỏ lọc ×</a></div>
+  <div class="sl-toolbar">
+    <nav class="rc-basis" aria-label="Lọc doanh thu">
+      <a th:each="t : ${r.tabs()}" th:href="@{${r.tab(t.code())}}" th:attr="aria-current=${r.channel()==t.code()}" th:text="${t.title()}"></a>
+    </nav>
+    <small>Tiền hoàn tính theo ngày hoàn thực tế.</small>
+  </div>
+  <small class="sl-guide">Vuốt ngang để xem số tiền và xuất hóa đơn →</small>
+  <div class="sl-scroll" tabindex="0" role="region" aria-label="Doanh thu từng đơn">
+    <table class="sl-ledger">
+      <thead><tr><th>Khách hàng / Đơn</th><th>Ngày giao</th><th>Thanh toán</th>
+        <th>Sản phẩm</th><th>Sản phẩm trả</th><th>Đã thu</th><th>Đã hoàn</th><th>Thuần</th><th>Hóa đơn</th></tr></thead>
+      <tbody>
+        <tr th:each="o : ${r.orders()}">
+          <td><strong th:text="${o.customer()}"></strong>
+            <a th:href="@{/quan-tri/don-hang/{id}(id=${o.id()})}" th:text="${o.code()}"></a>
+            <small th:if="${o.account()==null}">Khách vãng lai</small>
+            <small th:if="${o.receiver()!=o.customer()}" th:text="${'Nhận: '+o.receiver()}"></small>
+          </td>
+          <td><span th:text="${o.delivered()==null ? (o.state()=='HOAN_TAT' ? 'Thiếu ngày giao' : o.status()) : #temporals.format(o.delivered(),'dd/MM/yyyy')}"></span>
+            <small th:if="${o.delivered()!=null}" th:text="${#temporals.format(o.delivered(),'HH:mm')}"></small></td>
+          <td><span th:text="${o.saleLabel()}"></span><small th:text="${o.collection()}"></small></td>
+          <td><div th:each="p : ${o.items()}" th:classappend="${r.product()!=null and p.id()==r.product()?'sl-hit':''}" th:title="${'Đơn giá '+#numbers.formatInteger(p.price(),1,'POINT')+' ₫'}" th:text="${p.name()+(p.size()=='—'?'':' · '+p.size())+' × '+p.units()}"></div></td>
+          <td><div th:each="p : ${o.returnedItems()}" th:text="${p}"></div>
+            <span th:if="${o.returnedItems().isEmpty()}" th:text="${o.progress()==''?'—':'Chưa lưu chi tiết'}"></span>
+            <small th:if="${o.progress()!=''}" th:text="${o.progress()}"></small></td>
+          <td th:text="${#numbers.formatInteger(o.received(),1,'POINT')+' ₫'}"></td>
+          <td><span th:text="${#numbers.formatInteger(o.repaid(),1,'POINT')+' ₫'}"></span>
+            <small th:if="${o.repaid()>0}" th:text="${o.at(o.refundedAt())}"></small>
+            <small th:if="${o.repaid()>0}" th:text="${o.refundLabel()}"></small></td>
+          <td th:text="${#numbers.formatInteger(o.net(),1,'POINT')+' ₫'}"></td>
+          <td><a th:if="${o.paid()}" class="sl-export" th:href="@{/quan-tri/hoa-don/{code}(code=${o.code()})}" th:attr="aria-label=${'Xuất hóa đơn '+o.code()}">Xuất</a>
+            <span th:unless="${o.paid()}">—</span></td>
+        </tr>
+        <tr th:if="${r.orders().isEmpty()}"><td colspan="9">Chưa có giao dịch trong khoảng thời gian này.</td></tr>
+      </tbody>
+      <tfoot th:unless="${r.orders().isEmpty()}"><tr><th colspan="5">Tổng trong kỳ</th>
+        <td th:text="${#numbers.formatInteger(r.received(),1,'POINT')+' ₫'}"></td>
+        <td th:text="${#numbers.formatInteger(r.repaid(),1,'POINT')+' ₫'}"></td>
+        <td th:text="${#numbers.formatInteger(r.net(),1,'POINT')+' ₫'}"></td><td></td></tr></tfoot>
+    </table>
+  </div>
+</section>

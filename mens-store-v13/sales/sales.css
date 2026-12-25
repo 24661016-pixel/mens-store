@@ -1,0 +1,24 @@
+#receipts{min-width:0;scroll-margin-top:90px}
+#receipts .sl-toolbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin:12px 0 16px}
+#receipts .sl-toolbar small{color:#506861}
+.sl-scroll{overflow:auto;max-height:70vh;border:1px solid #dce8e3;border-radius:13px}
+#receipts table.sl-ledger{width:100%;border-spacing:0;border-collapse:separate;min-width:1060px;font-size:13px;line-height:1.5;color:#17382f}
+#receipts .sl-ledger :is(td,th){padding:13px 10px;text-align:left;vertical-align:top;white-space:normal;word-break:normal;overflow-wrap:anywhere;border:0;border-bottom:1px solid #e3ebe8}
+#receipts .sl-ledger :is(thead,tfoot) :is(td,th){background:#edf5f1;color:#204c3c;font-weight:750;position:sticky;top:0;z-index:1;white-space:nowrap}
+#receipts .sl-ledger tfoot :is(td,th){bottom:0;top:auto;background:#123f34;color:white;border:0}
+#receipts .sl-ledger tr:hover td{background-color:#f7fbf9}
+#receipts .sl-ledger tbody td:first-child{min-width:144px;max-width:220px}
+#receipts .sl-ledger tbody td:nth-child(4),#receipts .sl-ledger tbody td:nth-child(5){min-width:130px}
+#receipts .sl-ledger tr>:nth-last-child(-n+4){font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+#receipts .sl-ledger td:nth-last-child(3){color:#a2442a}
+#receipts .sl-ledger td:nth-last-child(2){font-weight:800}
+#receipts .sl-ledger :is(a,small){display:block}
+#receipts .sl-ledger small{color:#536660;font-size:11px;line-height:1.55}
+#receipts .sl-ledger a{color:#176444;font-weight:700}
+#receipts a.sl-export,.mens-care-page a.sl-export{display:inline-flex;align-items:center;justify-content:center;background:#16644e;color:white!important;padding:8px 13px;min-height:36px;border-radius:9px;font-weight:700;text-decoration:none}
+#receipts a.sl-export:hover,.mens-care-page a.sl-export:hover{background:#0c4336}
+.ms-returns{margin:8px 0;font-size:13px;white-space:normal;max-width:20rem;line-height:1.55;overflow-wrap:anywhere}
+@media(max-width:620px){#receipts .rc-basis{display:flex;flex-wrap:wrap;gap:3px}#receipts .rc-basis a{padding:7px 9px;font-size:12px}}
+#receipts .sl-hit{color:#08624c;font-weight:800}
+#receipts .sl-guide{display:none}
+@media(max-width:1200px){#receipts .sl-guide{display:block;font-size:12px;color:#43675b;margin-bottom:9px}}

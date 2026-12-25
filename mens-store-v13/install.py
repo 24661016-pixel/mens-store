@@ -317,7 +317,7 @@ def _generate(root, *, admin_only):
     return changes
 
 def plan(root):
-    import finder, member
+    import finder, member, sales
     # V14 already has its own admin, AI, contact and security implementation.
     # A search upgrade must never re-apply the V13 overlay to that project.
     if finder.paged_store(root,JAVA):
@@ -326,6 +326,7 @@ def plan(root):
         changes={}
         finder.prepare(root,changes,HERE,JAVA,RES)
         member.prepare(root,changes,HERE,JAVA,RES)
+        sales.prepare(root,changes,HERE,JAVA,RES)
         return changes
     from storefront import restore
     changes=_generate(root,admin_only=True)
@@ -337,6 +338,7 @@ def plan(root):
     prepare(root,changes,HERE,JAVA,T)
     finder.prepare(root,changes,HERE,JAVA,RES)
     member.prepare(root,changes,HERE,JAVA,RES)
+    sales.prepare(root,changes,HERE,JAVA,RES)
     return changes
 
 
@@ -396,7 +398,7 @@ def verify_archive(root,archive):
     with zipfile.ZipFile(archive) as jar:
         prefix='BOOT-INF/classes/'
         for path in ['templates/member.html','static/assets/css/member.css','static/assets/js/member.js',
-                     'templates/customer/login.html','templates/customer/profile.html','templates/product-search.html','static/assets/css/product-search.css','static/assets/js/product-search.js','static/assets/js/home-store.js',
+                     'templates/customer/login.html','templates/customer/profile.html','templates/customer/contact-change.html','templates/product-search.html','static/assets/css/product-search.css','static/assets/js/product-search.js','static/assets/js/home-store.js',
                      'reports/profit.xlsx','reports/profit-sample.tsv','templates/admin/profit.html','static/assets/studio/profit.js','static/assets/studio/profit.css',
                      'reports/store.xlsx','templates/admin/purchases.html','static/assets/studio/purchases.js','static/assets/studio/purchases.css','templates/admin/revenue.html','templates/admin/studio-nav.html',
                      'templates/admin/studio-layout.html','static/assets/studio/revenue.js',
@@ -409,7 +411,18 @@ def verify_archive(root,archive):
             if path not in ('templates/home.mens.html','templates/login.html') and path.startswith('templates/') and not path.startswith('templates/admin/') and b'/assets/studio/' in jar.read(prefix+path):
                 raise ValueError('Cửa hàng vẫn đang tải giao diện quản trị '+path)
         app=prefix+'com/example/mens_store/'
-        if (b'/tai-khoan' not in jar.read(app+'controller/CustomerAccountController.class') or
+        if (root/JAVA/'service/MensCustomerCare.java').is_file():
+            for path in ('templates/mens/invoice.html','templates/mens/return-lines.html','templates/mens/customer-care.html',
+                         'templates/admin/mens-order-detail.html','templates/admin/mens-customer-care.html',
+                         'templates/admin/customers.html','templates/customer/orders.html','static/assets/studio/sales.css',
+                         'static/assets/js/invoice.js','templates/mens/tracking-detail.html','templates/success.html'):
+                if jar.read(prefix+path)!=(root/RES/path).read_bytes():
+                    raise ValueError('Gói web chưa cập nhật '+path)
+            if app+'controller/InvoiceController.class' not in jar.namelist() or app+'service/ReturnItems.class' not in jar.namelist():
+                raise ValueError('Thiếu chức năng hóa đơn và trả hàng.')
+        if (app+'service/ContactChangeService.class' not in jar.namelist() or
+            app+'controller/ContactChangeController.class' not in jar.namelist() or
+            b'/tai-khoan' not in jar.read(app+'controller/CustomerAccountController.class') or
             app+'service/ProductSearch.class' not in jar.namelist() or
             app+'controller/ProfitController.class' not in jar.namelist() or
             app+'controller/ExcelController.class' not in jar.namelist() or
@@ -456,7 +469,10 @@ def deploy(root,prev,wanted):
                 get('/assets/js/member.js')==(root/RES/'static/assets/js/member.js').read_bytes() and
                 b'collection-133.css' in get('/') and b'access-133.css' in get('/dang-nhap') and
                 get('/assets/studio/receipts.css')==(root/A/'receipts.css').read_bytes()):
-                print('V13.8 OK | Đăng nhập về trang chủ và menu tài khoản')
+                if (root/JAVA/'service/MensCustomerCare.java').is_file():
+                    print('V13.9 OK | Tài khoản, hóa đơn, trả hàng 3 ngày và doanh thu khách hàng')
+                else:
+                    print('V13.9 | Đã cập nhật tài khoản. Bản nguồn thiếu mô-đun chăm sóc đơn nên chưa có cập nhật doanh thu, trả hàng và hóa đơn.')
                 return
         except OSError: pass
         time.sleep(2)
@@ -464,7 +480,7 @@ def deploy(root,prev,wanted):
 
 def install(root,changes,live=False):
     prev,wanted=preflight(root) if live else (None,None)
-    backup=Path(tempfile.mkdtemp(prefix='mens-store-138-',dir=Path.home()))
+    backup=Path(tempfile.mkdtemp(prefix='mens-store-139-',dir=Path.home()))
     before={}
     for key in changes:
         p=root/key
@@ -517,7 +533,7 @@ if __name__=='__main__':
     root=args.app.resolve()
     changes=plan(root)
     import finder
-    print('mens-store V13.8 | Tài khoản khách hàng |', 'V14' if finder.paged_store(root,JAVA) else 'V13',
+    print('mens-store V13.9 | Cập nhật tài khoản và bán hàng |', 'V14' if finder.paged_store(root,JAVA) else 'V13',
           '|',len(changes),'tệp cần cập nhật |',root,flush=True)
     if not args.check:
         install(root,changes,args.deploy)

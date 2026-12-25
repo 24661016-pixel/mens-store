@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title th:text="${'Hóa đơn '+bill.code()+' · MENS STORE'}"></title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eef3f1;color:#163328;font:15px/1.5 system-ui,sans-serif}
+main,nav{max-width:800px;margin:24px auto}main{padding:clamp(18px,5vw,54px);background:#fff;border:1px solid #dce7e3;border-radius:16px}
+nav,header,dl div,footer{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+nav{padding:0 10px}button,a{border:0;border-radius:10px;background:#126349;color:white;text-decoration:none;padding:10px 16px;font:inherit;font-weight:650;cursor:pointer}
+a,button:first-of-type{background:#dce9e3;color:#154237}a{margin-right:auto}header{border-bottom:2px solid #184c3c;padding-bottom:18px}
+header b{letter-spacing:-.06em;font-size:24px;color:#126349}header span{font:600 14px monospace;overflow-wrap:anywhere}
+h1{margin:22px 0 14px;font-size:clamp(22px,5vw,30px);letter-spacing:-.04em}
+dl{margin:0 0 24px}dl div{align-items:baseline;flex-wrap:nowrap;padding:4px 0}dt{color:#507064;min-width:30%}dd{margin:0;text-align:right;overflow-wrap:anywhere;font-weight:600}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:14px}th,td{padding:12px 6px;text-align:right;border-bottom:1px solid #dce7e3}
+th{background:#eef5f1;color:#154237;font-size:.95em}td:first-child,th:first-child{text-align:left;overflow-wrap:anywhere}td:not(:first-child){white-space:nowrap}
+.sums{max-width:440px;margin:20px 0 20px auto;font-variant-numeric:tabular-nums}
+.sums .net{font-size:1.2em;border-top:2px solid #154237;margin-top:10px;padding-top:10px;font-weight:800}.net dt{color:#154237}footer{border-top:1px solid #dce7e3;padding-top:16px;color:#526b62;font-size:13px}
+@media(max-width:550px){body{font-size:13px}main,nav{margin:10px auto}main{padding:15px 12px}a,button{padding:9px 10px}td,th{font-size:11px;padding:9px 3px}header b{font-size:19px}}
+@page{size:A4;margin:16mm}
+@media print{nav{display:none}body{background:white;font-size:11pt}main{border:none;padding:0;margin:0;max-width:none}tr,dl div,.sums,footer{break-inside:avoid}thead{display:table-header-group}}
+</style>
+<script defer th:src="@{/assets/js/invoice.js(v=139)}"></script>
+</head>
+<body>
+<nav aria-label="Thao tác hóa đơn">
+  <a th:if="${adminBill}" th:href="@{/quan-tri/don-hang/{id}(id=${bill.id()})}">← Đơn hàng</a>
+  <a th:unless="${adminBill}" th:href="@{/}">← Trang chủ</a>
+  <button type="button" id="print">In hóa đơn</button>
+  <button type="button" id="save">Tải PDF</button>
+</nav>
+<main>
+  <header><b>MENS STORE</b><span id="number" th:text="${bill.code()}"></span></header>
+  <h1>Hóa đơn bán hàng</h1>
+  <dl id="buyer">
+    <div><dt>Người nhận</dt><dd th:text="${bill.recipient()}"></dd></div>
+    <div th:unless="${guestBill}"><dt>Địa chỉ giao</dt><dd th:text="${bill.address()}"></dd></div>
+    <div><dt>Ngày đặt</dt><dd th:text="${bill.at(bill.ordered())}"></dd></div>
+    <div><dt>Ngày giao</dt><dd th:text="${bill.at(bill.delivered())}"></dd></div>
+    <div><dt>Thanh toán</dt><dd th:text="${bill.method()+' · Đã thu'}"></dd></div>
+    <div><dt>Ngày thu</dt><dd th:text="${bill.at(bill.paid())}"></dd></div>
+  </dl>
+  <table>
+    <thead><tr><th>Sản phẩm</th><th>SL</th><th>Đơn giá</th><th>Thành tiền</th></tr></thead>
+    <tbody><tr th:each="p : ${lines}">
+      <td th:text="${p.label()}"></td><td th:text="${p.quantity()}"></td>
+      <td th:text="${#numbers.formatInteger(p.price(),1,'POINT')+' ₫'}"></td>
+      <td th:text="${#numbers.formatInteger(p.amount(),1,'POINT')+' ₫'}"></td>
+    </tr></tbody>
+  </table>
+  <dl class="sums">
+    <div><dt>Tiền hàng</dt><dd th:text="${#numbers.formatInteger(goods,1,'POINT')+' ₫'}"></dd></div>
+    <div><dt>Phí giao hàng</dt><dd th:text="${#numbers.formatInteger(bill.shipping(),1,'POINT')+' ₫'}"></dd></div>
+    <div th:if="${adjustment!=0}"><dt th:text="${adjustment lt 0?'Giảm giá':'Điều chỉnh'}"></dt><dd th:text="${#numbers.formatInteger(adjustment,1,'POINT')+' ₫'}"></dd></div>
+    <div><dt>Đã thanh toán</dt><dd th:text="${#numbers.formatInteger(bill.total(),1,'POINT')+' ₫'}"></dd></div>
+    <th:block th:if="${bill.refunded()>0}">
+      <div th:each="p : ${returned}"><dt>Sản phẩm trả</dt><dd th:text="${p}"></dd></div>
+      <div><dt>Hoàn tiền</dt><dd th:text="${bill.refundMethod()+' · '+bill.at(bill.refundTime())}"></dd></div>
+      <div><dt>Đã hoàn</dt><dd th:text="${'− '+#numbers.formatInteger(bill.refunded(),1,'POINT')+' ₫'}"></dd></div>
+    </th:block>
+    <div class="net"><dt>Thực thu</dt><dd th:text="${#numbers.formatInteger(bill.total()-bill.refunded(),1,'POINT')+' ₫'}"></dd></div>
+  </dl>
+  <footer>Phiếu bán hàng nội bộ của MENS STORE, không thay thế hóa đơn GTGT.</footer>
+</main>
+</body></html>

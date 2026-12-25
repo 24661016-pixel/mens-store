@@ -48,6 +48,11 @@ def prepare(root,changes,here,java,res):
     avatar='"/tai-khoan/anh-dai-dien.png"' in routes
     rewards='"/tai-khoan/diem-thuong"' in routes
     edit=(root/java/'controller/AccountEditController.java').is_file()
+    for name in ['ContactMail','ContactCodes','ContactChangeService','ContactChangeController']:
+        folder='controller/' if name.endswith('Controller') else 'service/'
+        stage(java+folder+name+'.java',(files/(name+'.java')).read_text())
+    stage(templates+'customer/contact-change.html',(files/'contact-change.html').read_text())
+    stage('src/test/java/com/example/mens_store/service/ContactCodesTest.java',(files/'ContactCodesTest.java').read_text())
     for ext in ('css','js'):
         stage(res+'static/assets/'+ext+'/member.'+ext,(files/('member.'+ext)).read_text())
     shared=(files/'member.html').read_text()
