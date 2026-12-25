@@ -164,6 +164,7 @@ def _generate(root, *, admin_only):
         stage(JAVA+name,code)
     stage('src/test/java/com/example/mens_store/service/PurchaseServiceTest.java',(HERE/'tests/PurchaseServiceTest.java').read_bytes())
     stage('src/test/java/com/example/mens_store/service/ProfitServiceTest.java',(HERE/'tests/ProfitServiceTest.java').read_bytes())
+    stage('src/test/java/com/example/mens_store/service/ProductSearchTest.java',(HERE/'tests/ProductSearchTest.java').read_bytes())
     stage('src/test/java/com/example/mens_store/service/RevenueServiceTest.java',(HERE/'tests/RevenueServiceTest.java').read_bytes())
     for path in ['config/CustomerPrincipal.java','config/SecurityConfig.java','controller/ShopController.java','controller/AdminController.java']:
         if admin_only and path=='controller/ShopController.java': continue
@@ -324,6 +325,8 @@ def plan(root):
     changes.update(client)
     from refresh import prepare
     prepare(root,changes,HERE,JAVA,T)
+    import finder
+    finder.prepare(root,changes,HERE,JAVA,RES)
     return changes
 
 
@@ -382,7 +385,8 @@ def preflight(root):
 def verify_archive(root,archive):
     with zipfile.ZipFile(archive) as jar:
         prefix='BOOT-INF/classes/'
-        for path in ['reports/profit.xlsx','reports/profit-sample.tsv','templates/admin/profit.html','static/assets/studio/profit.js','static/assets/studio/profit.css',
+        for path in ['templates/product-search.html','static/assets/css/product-search.css','static/assets/js/product-search.js','static/assets/js/home-store.js',
+                     'reports/profit.xlsx','reports/profit-sample.tsv','templates/admin/profit.html','static/assets/studio/profit.js','static/assets/studio/profit.css',
                      'reports/store.xlsx','templates/admin/purchases.html','static/assets/studio/purchases.js','static/assets/studio/purchases.css','templates/admin/revenue.html','templates/admin/studio-nav.html',
                      'templates/admin/studio-layout.html','static/assets/studio/revenue.js',
                      'templates/admin/receipts.html','templates/admin/refund-form.html','templates/login.html','static/assets/studio/access-133.css',
@@ -394,7 +398,8 @@ def verify_archive(root,archive):
             if path not in ('templates/home.mens.html','templates/login.html') and path.startswith('templates/') and not path.startswith('templates/admin/') and b'/assets/studio/' in jar.read(prefix+path):
                 raise ValueError('Cửa hàng vẫn đang tải giao diện quản trị '+path)
         app=prefix+'com/example/mens_store/'
-        if (app+'controller/ProfitController.class' not in jar.namelist() or
+        if (app+'service/ProductSearch.class' not in jar.namelist() or
+            app+'controller/ProfitController.class' not in jar.namelist() or
             app+'controller/ExcelController.class' not in jar.namelist() or
             app+'controller/PurchaseController.class' not in jar.namelist() or
             app+'service/RefundService.class' not in jar.namelist() or
@@ -421,7 +426,7 @@ def deploy(root,prev,wanted):
             return r.read(2000000)
     for i in range(65):
         try:
-            shop=[get('/san-pham')]
+            shop=[get('/san-pham?q=SP001')]
             if (all(b'<html' in page.lower() and b'/assets/studio/' not in page and
                     b'ms-hero' not in page and b'ms-filter' not in page for page in shop) and
                 get('/assets/studio/studio.css')==expected and get('/assets/studio/revenue.js')==script and
@@ -431,9 +436,12 @@ def deploy(root,prev,wanted):
                 get('/assets/studio/profit.js')==(root/A/'profit.js').read_bytes() and
                 get('/assets/studio/purchases.js')==(root/A/'purchases.js').read_bytes() and
                 get('/assets/studio/purchases.css')==(root/A/'purchases.css').read_bytes() and
+                b'product-search.js' in shop[0] and b'ms-quick-search' in get('/') and
+                get('/assets/js/product-search.js')==(root/RES/'static/assets/js/product-search.js').read_bytes() and
+                get('/assets/css/product-search.css')==(root/RES/'static/assets/css/product-search.css').read_bytes() and
                 b'collection-133.css' in get('/') and b'access-133.css' in get('/dang-nhap') and
                 get('/assets/studio/receipts.css')==(root/A/'receipts.css').read_bytes()):
-                print('V13.6 OK | Báo cáo lãi theo sản phẩm /quan-tri/bao-cao')
+                print('V13.7 OK | Tìm kiếm sản phẩm / và /san-pham')
                 return
         except OSError: pass
         time.sleep(2)
@@ -441,7 +449,7 @@ def deploy(root,prev,wanted):
 
 def install(root,changes,live=False):
     prev,wanted=preflight(root) if live else (None,None)
-    backup=Path(tempfile.mkdtemp(prefix='mens-store-136-',dir=Path.home()))
+    backup=Path(tempfile.mkdtemp(prefix='mens-store-137-',dir=Path.home()))
     before={}
     for key in changes:
         p=root/key
@@ -493,7 +501,7 @@ if __name__=='__main__':
     args=parser.parse_args()
     root=args.app.resolve()
     changes=plan(root)
-    print('mens-store V13.6 | Báo cáo lãi theo sản phẩm |',len(changes),'tệp cần cập nhật |',root,flush=True)
+    print('mens-store V13.7 | Tìm kiếm sản phẩm |',len(changes),'tệp cần cập nhật |',root,flush=True)
     if not args.check:
         install(root,changes,args.deploy)
         if args.apply: print('Đã cập nhật mã nguồn. Chưa khởi động lại web.')

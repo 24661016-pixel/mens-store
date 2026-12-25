@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"><body>
+<div class="ms-finder" th:fragment="field(choices,term)">
+  <link rel="stylesheet" th:href="@{/assets/css/product-search.css(v=137)}">
+  <script defer th:src="@{/assets/js/product-search.js(v=137)}"></script>
+  <div class="ms-finder-bar">
+    <input id="productSearch" name="q" type="search" th:value="${term}" maxlength="100"
+           placeholder="Tìm sản phẩm, mã hàng…" aria-label="Tìm sản phẩm theo tên, mã hàng hoặc danh mục"
+           enterkeyhint="search" autocomplete="off" spellcheck="false">
+    <button type="button" class="ms-finder-clear" aria-label="Xóa từ khóa" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+    <button type="submit" class="ms-finder-submit" aria-label="Tìm kiếm sản phẩm">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg>
+    </button>
+  </div>
+  <div class="ms-finder-panel" hidden>
+    <div class="ms-finder-status" role="status" aria-live="polite"></div>
+    <div id="ms-finder-list" role="listbox" aria-label="Gợi ý sản phẩm"></div>
+    <button type="submit" class="ms-finder-all">Xem tất cả kết quả <span aria-hidden="true">→</span></button>
+  </div>
+  <template class="ms-finder-data">
+    <a th:each="item : ${choices}" th:href="@{/san-pham/{id}(id=${item.id()})}"
+       th:attr="data-id=${item.id()},data-sku=${item.sku()},data-name=${item.name()},data-group=${item.categoryName()},data-description=${item.description()},data-price=${item.price()},data-stock=${item.stock()},data-picture=${item.image()}"></a>
+  </template>
+</div>
+</body></html>

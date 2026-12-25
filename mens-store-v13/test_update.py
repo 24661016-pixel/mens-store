@@ -25,11 +25,34 @@ class UpdateTests(unittest.TestCase):
 
     def shop(self):
         paths=fingerprint(self.app)
-        return {k:v for k,v in paths.items() if
+        finder={install.T+'products.html',install.T+'product-search.html',
+                install.RES+'static/assets/js/product-search.js',install.RES+'static/assets/css/product-search.css',
+                install.RES+'static/assets/js/home-store.js',install.JAVA+'controller/ShopController.java'}
+        return {k:v for k,v in paths.items() if k not in finder and (
                 (k.startswith(install.T) and not k.startswith(install.T+'admin/') and k not in (install.T+'login.html',install.T+'home.mens.html'))
                 or (k.startswith(install.RES+'static/') and not k.startswith(install.A))
-                or k.endswith(('/ShopController.java','/OrderService.java','/BankTransferService.java',
-                               '/MensTransferMemo.java','/VietQrLocalRenderer.java'))}
+                or k.endswith(('/OrderService.java','/BankTransferService.java','/MensTransferMemo.java','/VietQrLocalRenderer.java')))}
+
+    def test_product_search(self):
+        with patch.object(Path,'home',return_value=self.home):
+            install.install(self.app,install.plan(self.app))
+        tmpl=self.app/install.T
+        self.assertEqual(1,(tmpl/'home.mens.html').read_text().count('class="ms-quick-search"'))
+        catalog=(tmpl/'products.html').read_text()
+        self.assertIn('product-search :: field(${searchChoices},${query})',catalog)
+        self.assertIn('sap_xep=${sort}',catalog)
+        self.assertIn('name="q"',(tmpl/'product-search.html').read_text())
+        controller=(self.app/install.JAVA/'controller/ShopController.java').read_text()
+        self.assertEqual(1,controller.count('ProductSearch.filter(choices, q)'))
+        self.assertIn('shop.search(category, null, sort)',controller)
+        self.assertIn('shop.allActive()',controller)
+        self.assertEqual((self.app/install.JAVA/'service/ProductSearch.java').read_bytes(),
+                         (install.HERE/'java/service/ProductSearch.java').read_bytes())
+        assets=self.app/install.RES/'static/assets'
+        for ext in ('js','css'):
+            file='product-search.'+ext
+            self.assertEqual((assets/ext/file).read_bytes(),(install.HERE/'search'/file).read_bytes())
+        self.assertEqual(1,(assets/'js/home-store.js').read_text().count('matchesProduct?.('))
 
     def test_install_twice(self):
         original=self.shop()
@@ -72,6 +95,8 @@ class UpdateTests(unittest.TestCase):
     def test_restore_and_rollback(self):
         original=self.shop()
         # Emulate a V13 source backup and the previous generation of customer pages.
+        if 'ProductSearch.filter(' in (self.app/install.JAVA/'controller/ShopController.java').read_text():
+            self.skipTest('Cần nguồn trước khi cài chức năng tìm kiếm để mô phỏng V13 ban đầu.')
         old=install._generate(self.app,admin_only=False)
         if install.T+'home.mens.html' not in old:
             self.skipTest('Cần nguồn trước V13 để mô phỏng cài đặt ban đầu.')
