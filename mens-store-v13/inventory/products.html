@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{admin/studio-layout :: head('Quản lý sản phẩm')}"></head>
+<body>
+<div th:replace="~{admin/studio-nav :: shell}"></div>
+<main class="container section iw-catalog">
+  <div class="iw-title">
+    <h1>Quản lý sản phẩm</h1>
+    <div><a class="btn btn-outline" th:href="@{/quan-tri/nhap-kho}"><i class="bi bi-box-arrow-in-down"></i>Nhập kho</a>
+      <a class="btn btn-dark" th:href="@{/quan-tri/san-pham/them}"><i class="bi bi-plus-lg"></i>Thêm sản phẩm</a></div>
+  </div>
+  <div th:replace="~{fragments :: alerts}"></div>
+  <section th:replace="~{admin/studio-layout :: filters('/quan-tri/san-pham')}"></section>
+  <section th:replace="~{admin/stock-watch :: board(${stockBoard},true)}"></section>
+</main>
+</body></html>

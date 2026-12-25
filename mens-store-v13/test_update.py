@@ -22,6 +22,14 @@ MEMBER_FILES.update(install.T+n for n in ('customer/contact-change.html','custom
 MEMBER_FILES.update(install.RES+'static/assets/'+n for n in ('js/invoice.js','studio/sales.css'))
 MEMBER_FILES.update('src/test/java/com/example/mens_store/service/'+n for n in ('ContactCodesTest.java','ReturnItemsTest.java'))
 
+MEMBER_FILES.update(install.JAVA+n for n in ('controller/AdminController.java','controller/MensSizeInventoryController.java',
+        'controller/StockWatchController.java','service/AiAnalysisService.java','service/StockAdvisor.java',
+        'repository/AdminAnalyticsRepository.java'))
+MEMBER_FILES.update(install.T+'admin/'+n+'.html' for n in ('ai','dashboard','product-form','products',
+        'size-inventory-edit','size-inventory','stock-intake','stock-watch','studio-nav'))
+MEMBER_FILES.update(install.RES+'static/assets/'+n for n in ('studio/stock-watch.css','studio/stock-watch.js','js/size-inventory.js'))
+MEMBER_FILES.add('src/test/java/com/example/mens_store/service/StockAdvisorTest.java')
+
 def fingerprint(app):
     return {str(p.relative_to(app)):hashlib.sha256(p.read_bytes()).hexdigest()
         for p in app.rglob('*') if p.is_file()}
@@ -135,6 +143,28 @@ class UpdateTests(unittest.TestCase):
         for f in ('admin/mens-order-detail.html','customer/orders.html','success.html','mens/tracking-detail.html'):
             self.assertIn('/hoa-don',(tmpl/f).read_text())
 
+    def test_stock_watch(self):
+        if not (self.app/install.JAVA/'service/StoreIntelligence.java').is_file():
+            self.skipTest('Starter project without the AI report')
+        with patch.object(Path,'home',return_value=self.home):
+            install.install(self.app,install.plan(self.app))
+        views=self.app/install.T/'admin'
+        for name in ('ai','dashboard','products'):
+            self.assertEqual(1,(views/(name+'.html')).read_text().count('admin/stock-watch ::'))
+        layout=(views/'studio-layout.html').read_text()
+        for name in ('stock-watch.css','stock-watch.js'):
+            self.assertEqual(1,layout.count(name))
+        panel=(views/'stock-watch.html').read_text()
+        self.assertNotIn('admin/studio-nav :: shell',panel)  # Embedded panel, uses the enclosing page menu.
+        self.assertIn('snapshot_total',panel)
+        self.assertIn('snapshot_managed',panel)
+        self.assertIn("'snapshot_'+v.code()",panel)
+        self.assertIn('th:action="@{/quan-tri/canh-bao-kho/{id}/luu',panel)
+        self.assertIn('guard.apply(', (self.app/install.JAVA/'controller/StockWatchController.java').read_text())
+        self.assertIn('stockAdvisor.browse(', (self.app/install.JAVA/'controller/AdminController.java').read_text())
+        self.assertIn('s.quantity() lt 10',(views/'size-inventory.html').read_text())
+        self.assertIn('iw-low-card',(self.app/install.RES/'static/assets/js/size-inventory.js').read_text())
+
     def test_install_twice(self):
         original=self.shop()
         with patch.object(Path,'home',return_value=self.home):
@@ -172,7 +202,7 @@ class UpdateTests(unittest.TestCase):
         self.assertEqual((self.app/install.RES/'reports/store.xlsx').read_bytes(),(install.HERE/'report.xlsx').read_bytes())
         self.assertFalse((self.app/install.RES/'static/reports/store.xlsx').exists())
         for page in (tmpl/'admin').glob('*.html'):
-            if page.name in ('nav.html','studio-nav.html','studio-layout.html'): continue
+            if page.name in ('nav.html','studio-nav.html','studio-layout.html','stock-watch.html'): continue
             if '<body' in page.read_text():
                 self.assertEqual(page.read_text().count('admin/studio-nav :: shell'),1,page.name)
         sec=(self.app/install.JAVA/'config/SecurityConfig.java').read_text()

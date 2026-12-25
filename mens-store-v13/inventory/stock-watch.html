@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"><body>
+<div th:fragment="preview"><section th:replace="~{admin/stock-watch :: board(${@stockAdvisor.alerts()},false)}"></section></div>
+<section th:attr="data-preview=@{/quan-tri/canh-bao-kho}" th:fragment="board(b,full)" class="iw" id="stock-watch" th:classappend="${full?'iw-full':'iw-preview'}">
+  <div class="iw-notice" role="status" aria-live="polite" hidden></div>
+  <div class="iw-live" th:attr="data-count=${b.alerts()}">
+    <div class="iw-toolbar">
+      <div class="iw-brand"><i class="bi bi-stars"></i><div>
+        <h2>Trợ lý tồn kho AI</h2>
+        <p th:if="${b.alerts()>0}"><strong th:text="${b.alerts()+' mẫu'}"></strong> cần chú ý · <span th:text="${b.lowSizes()+' size dưới 10'}"></span></p>
+        <p th:unless="${b.alerts()>0}">Không có mẫu hoặc size nào dưới 10.</p>
+      </div></div>
+      <div class="iw-controls">
+        <button type="button" data-iw-sync aria-label="Cập nhật tồn kho" title="Cập nhật tồn kho"><i class="bi bi-arrow-clockwise"></i></button>
+        <a th:unless="${full}" th:href="@{/quan-tri/san-pham(stock='alert')}" th:text="${'Xem tất cả ('+b.alerts()+') →'}"></a>
+        <a th:if="${full}" th:href="@{/quan-tri/ton-kho-size}">Kho theo size <i class="bi bi-arrow-up-right"></i></a>
+      </div>
+    </div>
+    <nav class="iw-chips" th:if="${full}" aria-label="Lọc theo tồn kho">
+      <a th:each="f : ${ {'all','alert','total','empty','sizes','unallocated'} }"
+         th:attr="aria-current=${f==b.filter()?'page':null}" th:classappend="${f=='alert' or f=='empty'?'iw-hot':''}"
+         th:href="@{/quan-tri/san-pham(stock=${f},q=${query},danh_muc=${selectedCategory},min=${minPrice},max=${maxPrice},sap_xep=${sort})}" th:switch="${f}">
+        <span th:case="'all'">Tất cả <b th:text="${b.total()}"></b></span>
+        <span th:case="'alert'">Cần bổ sung <b th:text="${b.alerts()}"></b></span>
+        <span th:case="'total'">Tổng dưới 10 <b th:text="${b.lowTotal()}"></b></span>
+        <span th:case="'empty'">Hết hàng <b th:text="${b.empty()}"></b></span>
+        <span th:case="'sizes'">Size dưới 10</span>
+        <span th:case="'unallocated'">Chưa chia size <b th:text="${b.unallocated()}"></b></span>
+      </a>
+    </nav>
+    <div class="iw-grid iw-columns" th:unless="${b.result().isEmpty()}" aria-hidden="true">
+      <span>Sản phẩm</span><span>Tổng tồn</span><span>Tồn theo size</span><span>Điều chỉnh</span>
+    </div>
+    <article class="iw-row" th:each="r : ${b.result().content}" th:with="p=${r.item()}"
+       th:id="${'iw-'+p.id()}" th:attr="data-iw-id=${p.id()},data-sku=${p.sku()}"
+       th:classappend="${r.alert()?'iw-low':''}">
+      <div class="iw-grid">
+        <div class="iw-product">
+          <img loading="lazy" alt="" th:src="${#strings.isEmpty(p.image())?'/images/products/default.svg':(#strings.startsWith(p.image(),'/')?p.image():'/'+p.image())}">
+          <div><small><span th:text="${p.sku()}"></span> · <span th:text="${p.categoryName()}"></span>
+             <b th:unless="${p.active()}" class="iw-hidden">Đã ẩn</b></small>
+          <a th:href="@{/quan-tri/san-pham/{id}/sua(id=${p.id()})}" th:text="${p.name()}"></a>
+          <small><span th:text="${#numbers.formatInteger(p.price(),1,'POINT')+' ₫'}"></span>
+          <em th:if="${r.fast() and r.alert()}"><i class="bi bi-graph-up-arrow"></i> Bán nhanh</em></small></div>
+        </div>
+        <div class="iw-qty"><strong th:classappend="${r.totalLow()?'iw-red':''}" th:text="${p.stock()}"></strong>
+          <small th:classappend="${r.alert()?'iw-red':''}" th:text="${r.status()}"></small></div>
+        <div class="iw-sizes">
+          <th:block th:if="${r.managed()}">
+            <span th:each="v : ${r.sizes()}" th:classappend="${v.quantity()==0?'iw-zero':(v.low()?'iw-scarce':'')}"
+              th:attr="data-size=${v.code()},aria-label=${v.label()+', còn '+v.quantity()+(v.quantity()==0?', hết hàng':(v.low()?', sắp hết':''))}">
+              <b th:text="${v.label()}"></b><strong th:text="${v.quantity()}"></strong>
+            </span>
+          </th:block>
+          <small th:unless="${r.managed()}">Chưa phân bổ theo size</small>
+        </div>
+        <div class="iw-actions">
+          <a th:if="${r.mismatch()}" class="iw-button" th:href="@{/quan-tri/nhap-kho(focus=${p.id()})}">Đối chiếu kho</a>
+          <button type="button" th:unless="${r.mismatch()}" data-iw-edit aria-expanded="false" class="iw-button"
+              th:attr="aria-controls=${'edit-'+p.id()},aria-label=${'Sửa tồn kho '+p.sku()}">
+            <i class="bi bi-pencil-square"></i><span th:text="${r.managed()?'Sửa tồn':'Chia size'}"></span></button>
+          <noscript><a th:href="@{/quan-tri/ton-kho-size/{id}(id=${p.id()})}">Chỉnh số lượng</a></noscript>
+          <details class="iw-more" th:if="${full}">
+            <summary th:attr="aria-label=${'Thao tác với '+p.sku()}"><i class="bi bi-three-dots"></i></summary>
+            <div>
+              <a th:href="@{/quan-tri/san-pham/{id}/sua(id=${p.id()})}">Sửa sản phẩm</a>
+              <a th:href="@{/quan-tri/ton-kho-size/{id}(id=${p.id()})}">Lịch sử kho</a>
+              <form method="post" th:action="@{/quan-tri/san-pham/{id}/trang-thai(id=${p.id()})}">
+                <input type="hidden" name="active" th:value="${!p.active()}">
+                <button type="submit" th:text="${p.active()?'Ẩn sản phẩm':'Hiện sản phẩm'}"></button>
+              </form>
+              <form method="post" th:action="@{/quan-tri/san-pham/{id}/xoa(id=${p.id()})}" data-confirm="Xóa vĩnh viễn sản phẩm này?">
+                <button class="iw-red" type="submit">Xóa sản phẩm</button>
+              </form>
+            </div>
+          </details>
+        </div>
+      </div>
+      <form hidden class="iw-edit" th:unless="${r.mismatch()}" th:id="${'edit-'+p.id()}" method="post"
+          th:action="@{/quan-tri/canh-bao-kho/{id}/luu(id=${p.id()})}">
+        <input type="hidden" name="snapshot_total" th:value="${p.stock()}">
+        <input type="hidden" name="snapshot_managed" th:value="${r.managed()}">
+        <div class="iw-edit-title"><strong>Nhập số lượng thực tế theo size</strong>
+          <span>Tổng mới <output th:text="${p.stock()}"></output></span></div>
+        <p th:if="${!r.managed() and p.stock()>0}" th:text="${'Lần đầu, chia đủ '+p.stock()+' sản phẩm đang có. Sau khi lưu bạn có thể sửa số lượng từng size.'}"></p>
+        <div class="iw-fields">
+          <label th:each="v : ${r.sizes()}" th:classappend="${r.managed() and v.low()?'iw-urgent':''}">
+            <span th:text="${v.label()}"></span>
+            <input type="hidden" th:name="${'snapshot_'+v.code()}" th:value="${v.quantity()}">
+            <input type="number" inputmode="numeric" min="0" max="1000000" step="1" required
+              th:attr="aria-label=${'Tồn '+v.label()+' của '+p.sku()}" th:name="${'size_'+v.code()}" th:value="${v.quantity()}">
+            <small th:if="${r.managed() and v.low()}" th:text="${'Bổ sung '+v.gap()+' để đạt '+(v.quantity()+v.gap())}"></small>
+            <small th:if="${v.forecast()!=null}" th:text="${'Dự báo 7 ngày: '+v.forecast()}"></small>
+          </label>
+        </div>
+        <div class="iw-footer">
+          <input class="iw-reason" type="text" name="reason" maxlength="255" required autocomplete="off"
+                 aria-label="Lý do điều chỉnh tồn" placeholder="Lý do điều chỉnh" th:value="${r.managed()?'Kiểm kê thực tế':'Phân bổ tồn kho ban đầu'}">
+          <button class="iw-cancel" type="button" data-iw-cancel>Hủy</button>
+          <button class="iw-button" type="submit">Lưu tồn kho</button>
+        </div>
+        <p hidden class="iw-error" role="alert"></p>
+      </form>
+    </article>
+    <p class="iw-empty" th:if="${b.result().isEmpty()}" th:text="${full?'Không có sản phẩm khớp bộ lọc.':'Không có cảnh báo tồn kho.'}"></p>
+    <nav th:if="${full and b.result().totalPages>1}" class="iw-page" aria-label="Phân trang sản phẩm">
+      <a th:if="${b.result().hasPrevious()}" th:href="@{/quan-tri/san-pham(stock=${b.filter()},page=${b.result().number - 1},q=${query},danh_muc=${selectedCategory},min=${minPrice},max=${maxPrice},sap_xep=${sort})}">← Trước</a>
+      <span th:text="${'Trang '+(b.result().number+1)+' / '+b.result().totalPages}"></span>
+      <a th:if="${b.result().hasNext()}" th:href="@{/quan-tri/san-pham(stock=${b.filter()},page=${b.result().number + 1},q=${query},danh_muc=${selectedCategory},min=${minPrice},max=${maxPrice},sap_xep=${sort})}">Tiếp →</a>
+    </nav>
+  </div>
+  <details class="iw-method">
+    <summary>AI gợi ý nhập hàng thế nào?</summary>
+    <p>Màu đỏ đánh dấu tổng tồn hoặc size còn dưới 10. Mức 0 là hết hàng. AI phân nhóm bằng K-means theo tồn kho và số bán của 28 ngày trọn vẹn gần nhất, chỉ tính đơn hoàn tất đã thu tiền.</p>
+    <p>Với size có doanh số trong ít nhất 3 tuần, hồi quy tuyến tính dự báo lượng bán 7 ngày tới. Gợi ý cho size sắp hết là số cần thêm để đạt 10 hoặc mức dự báo cao hơn. Khi chưa đủ dữ liệu, chỉ tính phần thiếu đến 10. Hệ thống không tự nhập hàng.</p>
+  </details>
+</section>
+</body></html>

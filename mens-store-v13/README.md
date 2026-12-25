@@ -1,6 +1,13 @@
-# mens-store V13.9 · Tài khoản, doanh thu khách hàng, trả hàng và hóa đơn
+# mens-store V13.10 · Trợ lý tồn kho AI và quản lý sản phẩm theo size
 
 Bộ cài dùng được cho cả mã V13 và bản cuối kỳ V14. Với cửa hàng V14, bản cập nhật giữ phần lọc giá, phân trang, quản trị, AI, liên hệ và các tính năng đã có. Hướng dẫn khôi phục V13 cũ bên dưới chỉ áp dụng cho cửa hàng V13.
+
+## Điểm mới trong V13.10 trên bản cuối kỳ V14
+
+- Vào **Quản lý sản phẩm** để xem toàn bộ mẫu, kể cả mẫu ẩn. Một mẫu được tô đỏ khi tổng tồn hoặc bất kỳ size đã phân bổ nào còn từ 0 đến 9. Số 0 màu đỏ đậm là hết hàng. Mức 10 đã đủ. Có thể lọc **Cần bổ sung**, **Tổng dưới 10**, **Hết hàng**, **Size dưới 10**, **Chưa chia size** kết hợp với tên, mã, giá và danh mục.
+- **Tổng quan** và **Báo cáo AI** hiển thị 4 mẫu ưu tiên kèm nút **Xem tất cả**. Cả ba màn hình hỗ trợ **Sửa tồn** → nhập số lượng hiện có theo từng size → kiểm tra tổng mới và lý do → **Lưu tồn kho**. Điền số sau khi kiểm kê, ví dụ còn 9 và vừa nhập 6 thì điền 15. Bảng tự cập nhật mỗi phút khi đang mở và tạm dừng khi đang sửa.
+- Mẫu chưa phân bổ có nút **Chia size**. Lần đầu cần chia đủ tổng nếu đã có tồn. Nếu còn đơn cũ có thể hủy, cần xử lý đơn trước. Với dữ liệu không khớp, chọn **Đối chiếu kho**. Máy chủ kiểm tra tổng và từng size tại thời điểm lưu, ghi lịch sử thay đổi và từ chối ghi đè nếu kho vừa thay đổi.
+- Cảnh báo theo ngưỡng hoạt động cả khi chưa có đơn. Mô hình K-means cục bộ phân nhóm mẫu đang bán theo tồn và số bán trong 28 ngày trọn vẹn gần nhất, theo ngày đặt đơn giờ Việt Nam, chỉ tính đơn đã hoàn tất và đã thanh toán. Hồi quy tuyến tính 4 tuần dự báo doanh số 7 ngày tới khi size có bán trong ít nhất 3 tuần. Mức đề xuất cho size thiếu là phần cần thêm để đạt 10 hoặc dự báo nếu cao hơn. Chức năng này không cần khóa API, không gửi thông tin khách hàng ra ngoài và không tự nhập kho.
 
 ## Điểm mới trong V13.9
 
@@ -80,15 +87,15 @@ git fetch origin main &&
 git show FETCH_HEAD:mens-store-v13/run.sh | bash
 ```
 
-Chờ **V13.9 OK**, mở cổng **8080** rồi tải lại bằng **Ctrl + F5**. Đăng nhập bằng tài khoản khách. Kiểm tra trang chủ, menu ảnh đại diện, đơn hàng và giỏ hàng. Nếu bộ cài dừng trước khi thay đổi, xem thông báo về phiên bản hoặc tệp cấu hình. Không xóa volume MySQL.
+Trên V14, chờ **V13.10 OK**, mở cổng **8080** rồi tải lại bằng **Ctrl + F5**. Đăng nhập bằng tài khoản khách. Kiểm tra trang chủ, menu ảnh đại diện, đơn hàng và giỏ hàng. Nếu bộ cài dừng trước khi thay đổi, xem thông báo về phiên bản hoặc tệp cấu hình. Không xóa volume MySQL.
 
 - Có thể cài sau V13.2, V13.3, V13.4, V13.5, V13.6, V13.7, V13.7.1, V13.8 hoặc trên V14. Nếu lần cài V13.7 dừng tại `finder.py`, chạy lại ba lệnh trên. Không cần chuyển nhánh hay đặt lại mã nguồn.
 - Nếu đã cài V13 hoặc V13.1, bộ cài tìm bản sao lưu trong `$HOME/mens-store-v13-*` và so sánh nội dung từng tệp. Nó khôi phục các trang và tài nguyên gốc, bao gồm ShopController. Tệp do V13 tạo riêng cho cửa hàng chỉ được gỡ khi nội dung còn nguyên và có trong danh sách đã tạo. Thiếu bản sao lưu hoặc phát hiện xung đột thì dừng trước khi ghi. Không dùng bản ZIP mặc định để thay cửa hàng đã được tùy chỉnh.
 - Những mẫu giao diện và ảnh V13 trước đây còn trong thư mục Git để đối chiếu khi khôi phục. Không sao chép nguyên thư mục này vào ứng dụng. V13.4 thêm CSS và JavaScript riêng cho trang chủ và đăng nhập. V13.7 thêm tìm kiếm trên trang chủ và trang danh sách sản phẩm. Các trang mua sắm khác giữ giao diện gốc.
-- Bộ cài lấy đúng thư mục V13 từ Git, kiểm tra cấu hình Vietcombank hiện tại và sao lưu các tệp nguồn sắp sửa trong thư mục `$HOME/mens-store-139-*`. Nó giữ nguyên tệp `.env`, cấu hình Compose, tài khoản nhận tiền và cách tạo VietQR đang dùng.
+- Bộ cài lấy đúng thư mục V13 từ Git, kiểm tra cấu hình Vietcombank hiện tại và sao lưu các tệp nguồn sắp sửa trong thư mục `$HOME/mens-store-1310-*`. Nó giữ nguyên tệp `.env`, cấu hình Compose, tài khoản nhận tiền và cách tạo VietQR đang dùng.
 - Nếu cần, bộ cài khởi động dịch vụ cơ sở dữ liệu. Nó build và tạo lại dịch vụ web. Web có thể gián đoạn ngắn và người dùng có thể cần đăng nhập lại. Nếu build hay kiểm tra web lỗi, bộ cài khôi phục mã nguồn và thử phục hồi image web trước đó.
 - Khi khởi động, ứng dụng tạo thêm các bảng `ms_contact`, `ms_admin_grant`, `ms_order_refunds`, `ms_purchases`, `ms_purchase_items` và `ms_return_items` nếu chưa có. Bản sao nguồn không chứa bản sao MySQL. Các bảng trên có thể còn lại sau khi khôi phục nguồn. Cài đặt không tự tạo phiếu hay thay đổi số lượng tồn.
-- Thông báo **V13.9 OK** xác nhận cấu hình nhận tiền, kiểm tra lớp đăng nhập, bộ điều khiển và giao diện Doanh thu trong tệp JAR của container, kiểm tra tài nguyên mới qua HTTP và yêu cầu đăng nhập khi mở báo cáo bằng phiên khách. Đăng nhập Admin để kiểm tra số liệu thật. Nếu web không khởi động, từ thư mục ứng dụng chạy `docker compose logs --tail=80 web`. Che thông tin cá nhân và thông tin đăng nhập trước khi chia sẻ log.
+- Thông báo **V13.10 OK** trên V14 xác nhận cấu hình nhận tiền, kiểm tra lớp đăng nhập, bộ điều khiển và giao diện Doanh thu trong tệp JAR của container, kiểm tra tài nguyên mới qua HTTP và yêu cầu đăng nhập khi mở báo cáo bằng phiên khách. Đăng nhập Admin để kiểm tra số liệu thật. Nếu web không khởi động, từ thư mục ứng dụng chạy `docker compose logs --tail=80 web`. Che thông tin cá nhân và thông tin đăng nhập trước khi chia sẻ log.
 
 ## Đọc báo cáo
 
@@ -188,3 +195,6 @@ Bản V13.6 đã vượt qua 25 kiểm thử Java trên bản thử đăng nhậ
 4. **Phút 5–6**. Chạy bộ Postman. Mở lớp xử lý doanh thu và giải thích vì sao đơn nhiều dòng chỉ được cộng tiền một lần.
 
 Khi vấn đáp, thử tự đổi số sản phẩm mỗi trang trong `CollectionService.browse` và chạy lại kiểm thử. Chuẩn bị giải thích giao dịch, BCrypt, quyền quản trị, phân trang, xóa mềm và sự khác nhau giữa ngày đặt với ngày hoàn tất.
+
+
+V13.10 đã được thử trên bản V14 với Java 21 và 49 kiểm thử Maven. Kiểm tra Chromium với dữ liệu thử gồm đăng nhập quản trị, giới hạn 0, 9, 10, dự báo, lưu trực tiếp, phân bổ lần đầu, lịch sử và từ chối dữ liệu cũ khi hai size thay đổi nhưng tổng không đổi.

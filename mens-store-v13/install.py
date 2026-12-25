@@ -317,7 +317,7 @@ def _generate(root, *, admin_only):
     return changes
 
 def plan(root):
-    import finder, member, sales
+    import finder, member, sales, inventory_watch
     # V14 already has its own admin, AI, contact and security implementation.
     # A search upgrade must never re-apply the V13 overlay to that project.
     if finder.paged_store(root,JAVA):
@@ -327,6 +327,7 @@ def plan(root):
         finder.prepare(root,changes,HERE,JAVA,RES)
         member.prepare(root,changes,HERE,JAVA,RES)
         sales.prepare(root,changes,HERE,JAVA,RES)
+        inventory_watch.prepare(root,changes,HERE,JAVA,RES)
         return changes
     from storefront import restore
     changes=_generate(root,admin_only=True)
@@ -339,6 +340,7 @@ def plan(root):
     finder.prepare(root,changes,HERE,JAVA,RES)
     member.prepare(root,changes,HERE,JAVA,RES)
     sales.prepare(root,changes,HERE,JAVA,RES)
+    inventory_watch.prepare(root,changes,HERE,JAVA,RES)
     return changes
 
 
@@ -411,6 +413,13 @@ def verify_archive(root,archive):
             if path not in ('templates/home.mens.html','templates/login.html') and path.startswith('templates/') and not path.startswith('templates/admin/') and b'/assets/studio/' in jar.read(prefix+path):
                 raise ValueError('Cửa hàng vẫn đang tải giao diện quản trị '+path)
         app=prefix+'com/example/mens_store/'
+        if (root/JAVA/'service/StockAdvisor.java').is_file():
+            for path in ('templates/admin/products.html','templates/admin/stock-watch.html','templates/admin/ai.html',
+                         'templates/admin/dashboard.html','static/assets/studio/stock-watch.css','static/assets/studio/stock-watch.js'):
+                if jar.read(prefix+path)!=(root/RES/path).read_bytes():
+                    raise ValueError('Gói web chưa cập nhật '+path)
+            if any(app+part+'.class' not in jar.namelist() for part in ('controller/StockWatchController','service/StockAdvisor')):
+                raise ValueError('Thiếu trợ lý tồn kho.')
         if (root/JAVA/'service/MensCustomerCare.java').is_file():
             for path in ('templates/mens/invoice.html','templates/mens/return-lines.html','templates/mens/customer-care.html',
                          'templates/admin/mens-order-detail.html','templates/admin/mens-customer-care.html',
@@ -468,8 +477,13 @@ def deploy(root,prev,wanted):
                 get('/assets/css/member.css')==(root/RES/'static/assets/css/member.css').read_bytes() and
                 get('/assets/js/member.js')==(root/RES/'static/assets/js/member.js').read_bytes() and
                 b'collection-133.css' in get('/') and b'access-133.css' in get('/dang-nhap') and
+                (not (root/A/'stock-watch.js').is_file() or
+                    (get('/assets/studio/stock-watch.js')==(root/A/'stock-watch.js').read_bytes() and
+                     get('/assets/studio/stock-watch.css')==(root/A/'stock-watch.css').read_bytes())) and
                 get('/assets/studio/receipts.css')==(root/A/'receipts.css').read_bytes()):
-                if (root/JAVA/'service/MensCustomerCare.java').is_file():
+                if (root/JAVA/'service/StockAdvisor.java').is_file():
+                    print('V13.10 OK | Trợ lý AI tồn kho, cảnh báo dưới 10 và chỉnh trực tiếp theo size')
+                elif (root/JAVA/'service/MensCustomerCare.java').is_file():
                     print('V13.9 OK | Tài khoản, hóa đơn, trả hàng 3 ngày và doanh thu khách hàng')
                 else:
                     print('V13.9 | Đã cập nhật tài khoản. Bản nguồn thiếu mô-đun chăm sóc đơn nên chưa có cập nhật doanh thu, trả hàng và hóa đơn.')
@@ -480,7 +494,7 @@ def deploy(root,prev,wanted):
 
 def install(root,changes,live=False):
     prev,wanted=preflight(root) if live else (None,None)
-    backup=Path(tempfile.mkdtemp(prefix='mens-store-139-',dir=Path.home()))
+    backup=Path(tempfile.mkdtemp(prefix='mens-store-1310-',dir=Path.home()))
     before={}
     for key in changes:
         p=root/key
@@ -533,7 +547,7 @@ if __name__=='__main__':
     root=args.app.resolve()
     changes=plan(root)
     import finder
-    print('mens-store V13.9 | Cập nhật tài khoản và bán hàng |', 'V14' if finder.paged_store(root,JAVA) else 'V13',
+    print('mens-store V13.10 | Cập nhật quản trị |', 'V14' if finder.paged_store(root,JAVA) else 'V13',
           '|',len(changes),'tệp cần cập nhật |',root,flush=True)
     if not args.check:
         install(root,changes,args.deploy)
