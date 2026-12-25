@@ -317,7 +317,7 @@ def _generate(root, *, admin_only):
     return changes
 
 def plan(root):
-    import finder, member, sales, inventory_watch, recovery_update
+    import finder, member, sales, inventory_watch, recovery_update, order_sections
     # V14 already has its own admin, AI, contact and security implementation.
     # A search upgrade must never re-apply the V13 overlay to that project.
     if finder.paged_store(root,JAVA):
@@ -329,6 +329,7 @@ def plan(root):
         sales.prepare(root,changes,HERE,JAVA,RES)
         inventory_watch.prepare(root,changes,HERE,JAVA,RES)
         recovery_update.prepare(root,changes,HERE,JAVA,RES)
+        order_sections.prepare(root,changes,HERE,JAVA,RES)
         return changes
     from storefront import restore
     changes=_generate(root,admin_only=True)
@@ -343,6 +344,7 @@ def plan(root):
     sales.prepare(root,changes,HERE,JAVA,RES)
     inventory_watch.prepare(root,changes,HERE,JAVA,RES)
     recovery_update.prepare(root,changes,HERE,JAVA,RES)
+    order_sections.prepare(root,changes,HERE,JAVA,RES)
     return changes
 
 
@@ -415,6 +417,13 @@ def verify_archive(root,archive):
             if path not in ('templates/home.mens.html','templates/login.html') and path.startswith('templates/') and not path.startswith('templates/admin/') and b'/assets/studio/' in jar.read(prefix+path):
                 raise ValueError('Cửa hàng vẫn đang tải giao diện quản trị '+path)
         app=prefix+'com/example/mens_store/'
+        if (root/JAVA/'service/OrderDesk.java').is_file():
+            if app+'service/OrderDesk.class' not in jar.namelist():
+                raise ValueError('Thiếu chức năng phân nhóm đơn hàng.')
+            for path in ('templates/order-sections.html','templates/customer/orders.html','templates/admin/reviews.html',
+                         'templates/admin/order-queue.html','static/assets/css/order-sections.css'):
+                if jar.read(prefix+path)!=(root/RES/path).read_bytes():
+                    raise ValueError('Gói web thiếu '+path)
         for path in ('templates/customer/forgot-password.html','templates/customer/reset-code.html',
                      'templates/customer/reset-password.html','static/assets/css/recovery.css'):
             if jar.read(prefix+path)!=(root/RES/path).read_bytes():
@@ -488,12 +497,14 @@ def deploy(root,prev,wanted):
                 (not (root/A/'stock-watch.js').is_file() or
                     (get('/assets/studio/stock-watch.js')==(root/A/'stock-watch.js').read_bytes() and
                      get('/assets/studio/stock-watch.css')==(root/A/'stock-watch.css').read_bytes())) and
+                (not (root/JAVA/'service/OrderDesk.java').is_file() or
+                    (b'/dang-nhap' in get('/quan-tri/doi-tra') and b'/dang-nhap' in get('/quan-tri/don-da-huy') and
+                     get('/assets/css/order-sections.css')==(root/RES/'static/assets/css/order-sections.css').read_bytes())) and
                 b'recovery.css' in get('/tai-khoan/quen-mat-khau') and
                 get('/assets/css/recovery.css')==(root/RES/'static/assets/css/recovery.css').read_bytes() and
                 get('/assets/studio/receipts.css')==(root/A/'receipts.css').read_bytes()):
-                print('V13.11 OK | Đã cài khôi phục mật khẩu bằng mã email.')
-                if b'disabled' in get('/tai-khoan/quen-mat-khau'):
-                    print('Chưa bật gửi thư. Cấu hình địa chỉ gửi trong Terminal bằng python3 cau-hinh-gmail.py')
+                print('V13.12 OK | Đã tách đơn mua, đơn đã hủy, đổi trả và đánh giá.' if
+                      (root/JAVA/'service/OrderDesk.java').is_file() else 'V13.12 OK | Đã cập nhật bản cơ sở.')
                 return
         except OSError: pass
         time.sleep(2)
@@ -501,7 +512,7 @@ def deploy(root,prev,wanted):
 
 def install(root,changes,live=False):
     prev,wanted=preflight(root) if live else (None,None)
-    backup=Path(tempfile.mkdtemp(prefix='mens-store-1311-',dir=Path.home()))
+    backup=Path(tempfile.mkdtemp(prefix='mens-store-1312-',dir=Path.home()))
     before={}
     for key in changes:
         p=root/key
@@ -554,7 +565,7 @@ if __name__=='__main__':
     root=args.app.resolve()
     changes=plan(root)
     import finder
-    print('mens-store V13.11 | Khôi phục mật khẩu qua email |', 'V14' if finder.paged_store(root,JAVA) else 'V13',
+    print('mens-store V13.12 | Quản lý đơn hàng |', 'V14' if finder.paged_store(root,JAVA) else 'V13',
           '|',len(changes),'tệp cần cập nhật |',root,flush=True)
     if not args.check:
         install(root,changes,args.deploy)

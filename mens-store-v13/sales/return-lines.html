@@ -2,16 +2,16 @@
 <html lang="vi" xmlns:th="http://www.thymeleaf.org">
 <body>
 <div th:fragment="choices" class="ms-return-choices">
-  <strong>Sản phẩm trả hàng</strong>
-  <p class="mens-small">Nhập số lượng cần trả. Giữ số 0 cho món bạn muốn giữ.</p>
+  <strong>Sản phẩm gửi lại</strong>
+  <p class="mens-small">Nhập số lượng cần đổi hoặc trả. Để 0 nếu bạn giữ sản phẩm.</p>
   <label th:each="p : ${@returnItems.choices(careOrder.id())}" style="display:grid;grid-template-columns:minmax(0,1fr) 74px;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid #dde6df">
     <span><b th:text="${p.label()}"></b>
       <small style="display:block;font-weight:400" th:text="${'Đã mua '+p.count()+' · '+#numbers.formatInteger(p.price(),1,'POINT')+' ₫/món'}"></small></span>
-    <input class="input" type="number" inputmode="numeric" value="0" required min="0" step="1" th:name="${'return_'+p.id()}" th:max="${p.count()}" th:attr="aria-label=${'Số lượng trả '+p.label()}">
+    <input class="input" type="number" inputmode="numeric" value="0" required min="0" step="1" th:name="${'return_'+p.id()}" th:max="${p.count()}" th:attr="aria-label=${'Số lượng gửi lại '+p.label()}">
   </label>
 </div>
 <div th:fragment="list(lines)" class="ms-returns">
-  <b>Sản phẩm trả hàng</b>
+  <b>Sản phẩm gửi lại</b>
   <div th:each="item : ${lines}" th:text="${item}"></div>
   <small th:if="${lines==null or lines.isEmpty()}">Phiếu cũ chưa lưu chi tiết từng sản phẩm.</small>
 </div>

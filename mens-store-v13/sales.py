@@ -21,7 +21,8 @@ def prepare(root,changes,here,java,res):
         else:changes[key]=data
     def change(key,marker,*edits):
         s=read(key)
-        if marker in s:return
+        if marker in s or (key in (templates+'admin/mens-customer-care.html',templates+'customer/orders.html')
+                            and 'order-sections :: rows' in s):return
         for old,new in edits:
             if not s.count(old)==1:
                 raise ValueError('Chưa nhận diện được '+key+' tại '+old[:48])

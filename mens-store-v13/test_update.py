@@ -36,6 +36,11 @@ MEMBER_FILES.update(install.T+'customer/'+n+'.html' for n in ('forgot-password',
 MEMBER_FILES.update((install.RES+'static/assets/css/recovery.css',install.RES+'application.properties',
                     'src/test/java/com/example/mens_store/service/PasswordResetServiceTest.java','cau-hinh-gmail.py'))
 
+MEMBER_FILES.update(install.JAVA+n for n in ('service/OrderDesk.java','controller/AdminOrderQueueController.java',
+        'controller/CustomerOrderController.java','controller/MensAdminCareController.java','controller/RefundController.java'))
+MEMBER_FILES.update(install.T+n for n in ('admin/reviews.html','admin/order-queue.html','admin/studio-nav.html','order-sections.html'))
+MEMBER_FILES.add(install.RES+'static/assets/css/order-sections.css')
+
 def fingerprint(app):
     return {str(p.relative_to(app)):hashlib.sha256(p.read_bytes()).hexdigest()
         for p in app.rglob('*') if p.is_file()}
@@ -147,7 +152,28 @@ class UpdateTests(unittest.TestCase):
         self.assertIn('ReturnItems.record(', (self.app/install.JAVA/'service/MensCustomerCare.java').read_text())
         self.assertNotIn('plusDays(7)',(self.app/install.JAVA/'service/MensCustomerCare.java').read_text())
         for f in ('admin/mens-order-detail.html','customer/orders.html','success.html','mens/tracking-detail.html'):
-            self.assertIn('/hoa-don',(tmpl/f).read_text())
+            view=(tmpl/f).read_text()
+            if 'order-sections :: rows' in view:view+=(tmpl/'order-sections.html').read_text()
+            self.assertIn('/hoa-don',view)
+
+    def test_order_sections(self):
+        if not (self.app/install.JAVA/'service/StoreIntelligence.java').is_file():
+            self.skipTest('Bản cơ sở không có V14')
+        with patch.object(Path,'home',return_value=self.home):
+            install.install(self.app,install.plan(self.app))
+        views=self.app/install.T
+        java=self.app/install.JAVA
+        for path in ('/quan-tri/don-da-huy','/quan-tri/doi-tra','/quan-tri/danh-gia'):
+            self.assertEqual(1,(views/'admin/studio-nav.html').read_text().count(path))
+        self.assertIn('desk.forCustomer(accountId(auth)',(java/'controller/CustomerOrderController.java').read_text())
+        self.assertIn('d.tai_khoan_id=:account',(java/'service/OrderDesk.java').read_text())
+        self.assertIn('admin/refund-form :: settle',(views/'admin/mens-customer-care.html').read_text())
+        self.assertIn('name="resolution"',(views/'mens/customer-care.html').read_text())
+        self.assertIn('!hasRequest(o.id(),"EXCHANGE")',(java/'service/MensCustomerCare.java').read_text())
+        self.assertIn("r.kind='RETURN'",(java/'service/RefundService.java').read_text())
+        self.assertIn('danh-gia/',(views/'admin/reviews.html').read_text())
+        self.assertNotIn('danh-gia/',(views/'admin/mens-customer-care.html').read_text())
+        self.assertEqual({},install.plan(self.app))
 
     def test_stock_watch(self):
         if not (self.app/install.JAVA/'service/StoreIntelligence.java').is_file():

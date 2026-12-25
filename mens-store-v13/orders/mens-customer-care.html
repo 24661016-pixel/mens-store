@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{admin/studio-layout :: head(${heading})}"></head>
+<body>
+<div th:replace="~{admin/studio-nav :: shell}"></div>
+<main class="container section oc-admin">
+  <div class="oc-heading"><h1 class="admin-title" th:text="${heading}"></h1>
+    <span th:text="${desk.matches()+(desk.group()=='huy'?' đơn':' yêu cầu')}"></span></div>
+  <div th:replace="~{fragments :: alerts}"></div>
+  <nav th:replace="~{order-sections :: tabs(${desk.group()},${desk.counts()},true)}"></nav>
+  <form class="oc-filter" th:action="@{${base}}" method="get">
+    <label>Tìm đơn hàng<input type="search" name="q" maxlength="64" th:value="${desk.keyword()}" placeholder="Mã đơn, tên hoặc số điện thoại"></label>
+    <label th:if="${desk.group()=='doi-tra'}">Hình thức
+      <select name="loai">
+        <option value="">Tất cả</option>
+        <option value="EXCHANGE" th:selected="${desk.type()=='EXCHANGE'}">Đổi hàng</option>
+        <option value="RETURN" th:selected="${desk.type()=='RETURN'}">Trả hàng</option>
+      </select>
+    </label>
+    <label><span th:text="${desk.group()=='huy'?'Người hủy':'Trạng thái'}"></span>
+      <select name="status">
+        <option value="">Tất cả</option>
+        <option th:each="opt : ${desk.options()}" th:value="${opt.key}" th:selected="${opt.key==desk.filter()}" th:text="${opt.value}"></option>
+      </select>
+    </label>
+    <button type="submit">Lọc đơn</button>
+    <a th:href="@{${base}}">Đặt lại</a>
+  </form>
+  <div th:replace="~{order-sections :: rows(true)}"></div>
+</main>
+<th:block th:remove="all">
+  <th:block th:fragment="actions">
+    <th:block th:if="${r.kind()=='RETURN' and r.status()=='HOAN_THANH'}">
+      <div th:replace="~{admin/refund-form :: settle}"></div>
+    </th:block>
+    <details class="oc-process" th:if="${r.status()=='MOI' or r.status()=='DANG_XU_LY' or r.status()=='CHAP_NHAN' or r.status()=='DA_NHAN_HANG'}">
+      <summary>Xử lý yêu cầu</summary>
+      <form th:action="@{/quan-tri/ho-tro-khach-hang/tra-hang/{id}(id=${r.id()})}" method="post">
+        <label>Bước tiếp theo
+          <select name="status" required>
+            <option value="">Chọn thao tác</option>
+            <option th:if="${r.status()=='MOI'}" value="DANG_XU_LY">Bắt đầu kiểm tra</option>
+            <th:block th:if="${r.status()=='MOI' or r.status()=='DANG_XU_LY'}">
+              <option value="CHAP_NHAN" th:text="${ex?'Chấp nhận đổi hàng':'Chấp nhận trả hàng'}"></option>
+              <option value="TU_CHOI">Từ chối yêu cầu</option>
+            </th:block>
+            <option th:if="${r.status()=='CHAP_NHAN'}" th:value="${ex?'DA_NHAN_HANG':'HOAN_THANH'}">Đã nhận hàng từ khách</option>
+            <option th:if="${ex and r.status()=='DA_NHAN_HANG'}" value="HOAN_THANH">Đã đổi hàng cho khách</option>
+          </select>
+        </label>
+        <label>Phản hồi cho khách<textarea name="adminNote" maxlength="500" rows="2" th:text="${r.adminNote()}" placeholder="Nếu từ chối, ghi lý do từ 10 ký tự"></textarea></label>
+        <small th:text="${ex?'Cửa hàng tự giao hàng thay thế và cập nhật kho.':'Cửa hàng tự kiểm hàng, nhập kho và hoàn tiền. Ghi nhận khoản hoàn sau khi đã trả tiền cho khách.'}"></small>
+        <button type="submit">Lưu cập nhật</button>
+      </form>
+    </details>
+  </th:block>
+</th:block>
+</body>
+</html>

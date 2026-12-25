@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<body>
+<nav th:fragment="tabs(group,counts,staff)" class="oc-tabs" aria-label="Nhóm đơn hàng">
+  <link rel="stylesheet" th:href="@{/assets/css/order-sections.css(v=1312)}">
+  <a th:href="${staff} ? @{/quan-tri/don-hang} : @{/tai-khoan/don-hang}" th:attr="aria-current=${group=='mua'?'page':null}">
+    <i class="bi bi-bag"></i>Đơn mua <b th:text="${counts.purchases()}"></b></a>
+  <a th:href="${staff} ? @{/quan-tri/don-da-huy} : @{/tai-khoan/don-hang(nhom='huy')}" th:attr="aria-current=${group=='huy'?'page':null}">
+    <i class="bi bi-x-circle"></i>Đã hủy <b th:text="${counts.cancelled()}"></b></a>
+  <a th:href="${staff} ? @{/quan-tri/doi-tra} : @{/tai-khoan/don-hang(nhom='doi-tra')}" th:attr="aria-current=${group=='doi-tra'?'page':null}">
+    <i class="bi bi-arrow-repeat"></i>Đổi trả <b th:text="${counts.returns()}"></b></a>
+</nav>
+
+<div th:fragment="rows(staff)" class="oc-list" th:with="cancel=${desk.group()=='huy'},returns=${desk.group()=='doi-tra'}">
+  <div class="oc-empty" th:if="${desk.rows().isEmpty()}">
+    <strong th:text="${desk.keyword()!='' or desk.filter()!='' or desk.type()!='' ? 'Không tìm thấy đơn phù hợp' : (returns ? 'Chưa có yêu cầu đổi trả' : (cancel ? 'Chưa có đơn đã hủy' : 'Chưa có đơn mua'))}"></strong>
+    <a th:unless="${staff}" th:href="@{/san-pham}">Xem sản phẩm →</a>
+  </div>
+  <article th:each="r : ${desk.rows()}" class="oc-card" th:with="lines=${desk.lines()[r.orderId()]},ex=${r.kind()=='EXCHANGE'}">
+    <div class="oc-top">
+      <div>
+        <a class="oc-code" th:href="${staff} ? @{/quan-tri/don-hang/{id}/xu-ly(id=${r.orderId()})} : @{/tai-khoan/don-hang/{code}(code=${r.code()})}" th:text="${r.code()}"></a>
+        <span class="oc-type" th:if="${returns}" th:text="${@orderDesk.kindName(r.kind())}"></span>
+        <span class="oc-time" th:text="${r.at()==null?'Chưa có thời điểm hủy':(cancel?'Hủy lúc ':(returns?'Yêu cầu lúc ':'Đặt lúc '))+#temporals.format(r.at(),'HH:mm · dd/MM/yyyy')}"></span>
+      </div>
+      <strong class="oc-state" th:classappend="${cancel or r.status()=='TU_CHOI'?'oc-red':(r.status()=='MOI'?'oc-amber':'')}"
+          th:text="${cancel?@orderDesk.kindName(r.kind()):(returns?(r.refund()!=null?'Đã hoàn tiền':@orderDesk.statusName(r.kind(),r.status())):orderStatusLabels[r.orderStatus()])}"></strong>
+    </div>
+    <div class="oc-grid" th:classappend="${staff?'oc-staff':(returns or cancel?'oc-member':'oc-regular')}">
+      <div th:if="${staff}">
+        <small>Người nhận</small>
+        <strong th:text="${r.name()}"></strong>
+        <div th:text="${r.phone()}"></div>
+        <small th:text="${'Đặt ngày '+#temporals.format(r.placed(),'dd/MM/yyyy')}"></small>
+      </div>
+      <div>
+        <small th:text="${returns?(ex?'Sản phẩm đổi':'Sản phẩm trả'):'Sản phẩm'}"></small>
+        <strong th:each="line : ${lines}" th:text="${line}"></strong>
+        <span th:if="${lines==null or lines.isEmpty()}" th:text="${returns?'Phiếu cũ chưa lưu chi tiết sản phẩm.':'Chưa có thông tin sản phẩm.'}"></span>
+      </div>
+      <div th:if="${cancel or returns}">
+        <small>Lý do</small>
+        <strong th:text="${@orderDesk.reasonName(r.kind(),r.reason())}"></strong>
+        <div class="oc-copy" th:if="${r.details()!=null}" th:text="${r.details()}"></div>
+      </div>
+      <div>
+        <small>Giá trị đơn</small>
+        <strong th:text="${#numbers.formatInteger(r.total(),1,'POINT')+' ₫'}"></strong>
+        <span th:text="${r.method()=='COD'?'Tiền mặt':(r.method()=='CHUYEN_KHOAN'?'Chuyển khoản':r.method())}"></span>
+        <small th:text="${paymentStatusLabels[r.paymentStatus()]}"></small>
+        <strong th:if="${!staff and r.refund()!=null}" th:text="${'Đã hoàn '+#numbers.formatInteger(r.refund(),1,'POINT')+' ₫'}"></strong>
+      </div>
+    </div>
+    <div class="oc-note" th:if="${returns and r.processed()!=null}">
+      <small th:text="${'Cửa hàng cập nhật lúc '+#temporals.format(r.processed(),'HH:mm · dd/MM/yyyy')}"></small>
+      <div class="oc-copy" th:text="${r.adminNote()}"></div>
+    </div>
+    <div class="oc-bottom" th:if="${staff}">
+      <a class="oc-button" th:href="@{/quan-tri/don-hang/{id}/xu-ly(id=${r.orderId()})}">Xem đơn</a>
+      <th:block th:if="${returns}"><div th:replace="~{admin/mens-customer-care :: actions}"></div></th:block>
+    </div>
+    <div class="oc-bottom" th:unless="${staff}">
+      <a class="oc-button" th:href="@{/tai-khoan/don-hang/{code}(code=${r.code()})}">Xem đơn</a>
+      <a th:if="${!cancel and (returns or r.orderStatus()=='CHO_XAC_NHAN' or r.orderStatus()=='HOAN_TAT')}"
+          th:href="@{/tai-khoan/don-hang/{code}/cham-soc(code=${r.code()})}"
+          th:text="${returns?'Theo dõi yêu cầu':(r.orderStatus()=='CHO_XAC_NHAN'?'Yêu cầu hủy':'Đổi trả / Đánh giá')}"></a>
+      <a th:if="${!cancel and r.paymentStatus()=='DA_THANH_TOAN'}" th:href="@{/tai-khoan/don-hang/{code}/hoa-don(code=${r.code()})}">Xuất hóa đơn</a>
+    </div>
+  </article>
+  <nav class="oc-pages" th:if="${desk.pages()>1}" aria-label="Phân trang">
+    <a th:if="${desk.number()>1}" th:href="${staff} ? @{${base}(page=${desk.number()-1},q=${desk.keyword()},status=${desk.filter()},loai=${desk.type()})} : @{/tai-khoan/don-hang(nhom=${desk.group()},page=${desk.number()-1})}">← Trước</a>
+    <span th:text="${'Trang '+desk.number()+' / '+desk.pages()}"></span>
+    <a th:if="${desk.number()<desk.pages()}" th:href="${staff} ? @{${base}(page=${desk.number()+1},q=${desk.keyword()},status=${desk.filter()},loai=${desk.type()})} : @{/tai-khoan/don-hang(nhom=${desk.group()},page=${desk.number()+1})}">Sau →</a>
+  </nav>
+</div>
+</body>
+</html>

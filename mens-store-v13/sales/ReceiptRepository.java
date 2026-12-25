@@ -147,7 +147,7 @@ public class ReceiptRepository {
             var lines=new HashMap<Long,List<Product>>();
             batch.forEach(o->lines.put(o.id(),o.items()));
             var products=com.example.mens_store.service.ReturnItems.summaries(db,lines.keySet());
-            for(var o:batch)o.returnedItems().addAll(products.getOrDefault(o.id(),List.of()));
+            for(var o:batch)if(o.returnState()!=null)o.returnedItems().addAll(products.getOrDefault(o.id(),List.of()));
             String details="""
                 SELECT l.don_hang_id,l.san_pham_id,l.ten_san_pham, /*RECEIPT_SIZE*/,l.so_luong,l.don_gia
                 FROM chi_tiet_don_hang l

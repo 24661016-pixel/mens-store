@@ -1,0 +1,58 @@
+.oc-customer{max-width:1140px!important;padding-block:clamp(20px,4vw,52px)!important}
+.oc-admin,.oc-customer,.oc-tabs,.oc-list{--oc-ink:#122f29;--oc-teal:#006451;--oc-edge:#dbe6e1;--oc-gray:#516660}
+.oc-heading,.oc-top,.oc-bottom,.oc-pages,.oc-tabs,.oc-filter,.oc-top>div{display:flex;align-items:center;flex-wrap:wrap;gap:12px}
+.oc-heading,.oc-top{justify-content:space-between}
+.oc-heading h1{font-size:clamp(24px,3vw,34px)!important;letter-spacing:-.04em;margin:0!important;color:var(--oc-ink)}
+.oc-heading>a,.oc-heading>span,.oc-filter a,.oc-list a{color:var(--oc-teal)!important;font-weight:700;font-size:14px;text-decoration:none}
+.oc-tabs{gap:6px;margin:20px 0;padding:5px;border:1px solid var(--oc-edge);background:#fff;border-radius:14px;width:fit-content;max-width:100%}
+.oc-tabs a{display:flex!important;align-items:center;justify-content:center;gap:8px;padding:11px 17px!important;color:#3e5650!important;border-radius:10px;font-size:14px!important;font-weight:700;text-decoration:none}
+.oc-tabs b{font-size:12px;background:#e6f1ec;color:#065844;padding:2px 7px;border-radius:20px}
+.oc-tabs a:hover,.oc-button:hover{background:#eaf6f0!important}
+.oc-tabs a[aria-current],.oc-filter button,.oc-process summary,.oc-process button,.oc-bottom .refund-entry summary,.oc-bottom .refund-entry button{
+  background:var(--oc-teal)!important;color:#fff!important;border:0!important;border-radius:10px;padding:11px 16px;cursor:pointer;font:inherit;font-size:14px;font-weight:700}
+.oc-tabs a[aria-current] b{background:#fff;color:#006451}
+.oc-filter{align-items:end;gap:12px 16px;margin-bottom:18px}
+.oc-filter label,.oc-process label{display:grid;gap:6px;font-size:13px;font-weight:700;color:var(--oc-ink);margin:0}
+.oc-filter label:first-child{flex:1 1 220px}
+.oc-filter label{max-width:100%}
+.oc-filter input,.oc-filter select,.oc-process select,.oc-process textarea{color:#142d27!important;background:white!important;border:1px solid #becfc8!important;border-radius:10px;width:100%;min-width:0;height:44px;padding:8px 12px;font:inherit;font-weight:500;font-size:14px;box-sizing:border-box}
+.oc-filter button{height:44px}.oc-filter>a{line-height:44px}.oc-process textarea{height:auto;resize:vertical}
+.oc-list{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;color:var(--oc-ink);line-height:1.55;font-size:14px}
+.oc-card,.oc-empty{background:#fff;border-radius:16px;border:1px solid var(--oc-edge);overflow-wrap:anywhere;box-shadow:0 2px 5px #153c2b04}
+.oc-empty{display:grid;gap:12px;padding:50px 10px;text-align:center}
+.oc-top{background:#f5f9f7;border-bottom:1px solid var(--oc-edge);padding:14px 20px;border-radius:16px 16px 0 0}
+.oc-list .oc-code{font-size:16px;font-weight:800;letter-spacing:.01em}
+.oc-list .oc-code:hover,.oc-filter a:hover,.oc-bottom a:hover{text-decoration:underline}
+.oc-time,.oc-card small{display:block;color:var(--oc-gray)!important;font-size:13px!important;line-height:1.55}
+.oc-state,.oc-type{border-radius:30px;padding:5px 12px;background:#daf5e9;color:#005944;font-size:13px;font-weight:700}
+.oc-type{background:#e4edff;color:#264f85}
+.oc-red{color:#982f27;background:#ffebe8}.oc-amber{color:#82500e;background:#fff0cb}
+.oc-grid{display:grid;gap:20px;padding:18px 20px 10px}
+.oc-staff{grid-template-columns:1fr 1.55fr 1.35fr 1fr}.oc-member{grid-template-columns:1.35fr 1fr .75fr}.oc-regular{grid-template-columns:2fr 1fr}
+.oc-grid strong{display:block;margin-block:4px}
+.oc-note{margin:8px 20px;background:#f3f8f5;border-left:3px solid #5ca48b;padding:9px 14px;border-radius:4px}
+.oc-copy{white-space:pre-wrap}
+.oc-bottom{padding:8px 20px 16px;justify-content:flex-end;gap:14px}
+.oc-button{padding:8px 14px;border-radius:10px;border:1px solid #bad7cc;background:white}
+.oc-process[open],.oc-bottom .refund-entry:has(details[open]){flex-basis:100%}
+.oc-process[open] summary{width:fit-content}
+.oc-process form{display:grid;gap:12px;max-width:620px;margin-top:12px}
+.oc-process button,.oc-filter button,.oc-process summary{transition:background .16s}
+.oc-process button:hover,.oc-filter button:hover,.oc-process summary:hover{background:#004c40!important}
+.oc-pages{justify-content:center;padding-block:12px}
+@media(max-width:980px){.oc-staff{grid-template-columns:1fr 1fr}}
+@media(max-width:670px){
+ .oc-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;gap:3px;box-sizing:border-box}
+ .oc-tabs a{font-size:12px!important;padding:10px 2px!important;gap:4px;flex-wrap:wrap}
+ .oc-tabs a i{display:none}.oc-tabs b{font-size:11px;padding:2px 5px}
+ .oc-filter label{flex:1 1 100%!important;min-width:0}
+ .oc-filter button{flex:1}.oc-grid{grid-template-columns:minmax(0,1fr);gap:11px}
+ .oc-grid,.oc-top,.oc-bottom{padding:13px 15px}.oc-top>div{gap:6px}.oc-time{width:100%}
+ .oc-bottom{justify-content:flex-start;gap:10px}.oc-note{margin:6px 15px}
+ .oc-bottom>*{max-width:100%;min-width:0}
+}
+.mens-care-page .oc-care{grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr))}
+.mens-care-page .oc-button{display:inline-block;color:#006451!important;font-weight:700;margin-bottom:18px}
+.mens-care-page .oc-care form button{background:#006451!important;color:#fff!important;border-color:#006451!important}
+.mens-care-page .oc-care .panel:only-child{max-width:680px;width:100%;box-sizing:border-box}
+.mens-care-page .mens-request{overflow-wrap:anywhere}

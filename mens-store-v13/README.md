@@ -1,4 +1,15 @@
-# mens-store V13.11 · Khôi phục mật khẩu bằng mã email
+# mens-store V13.12 · Đơn đã hủy và đổi trả
+
+Ở bản cuối kỳ V14, **Quản trị → Đơn hàng** và **Tài khoản → Đơn hàng của tôi** có ba nhóm riêng. Mỗi đơn thuộc một nhóm. Trang tổng quan và báo cáo vẫn tính theo trạng thái giao hàng và các khoản hoàn thực tế.
+
+- **Đơn mua** gồm các đơn chưa bị hủy và chưa có yêu cầu đổi trả.
+- **Đơn đã hủy** hiển thị sản phẩm, lý do và thời điểm hủy. Chọn **Người hủy → Khách đã hủy** để xem riêng đơn có phiếu hủy từ khách. Đơn thiếu phiếu vẫn tra cứu được, không suy đoán người hủy.
+- **Đổi trả** giữ cả yêu cầu đã hoàn tất và đã từ chối. Quản trị viên có thể tìm theo mã đơn, tên hoặc số điện thoại người nhận, lọc hình thức và trạng thái, mở **Xử lý yêu cầu** để phản hồi.
+- **Đánh giá** có trang duyệt riêng trong quản trị.
+
+Trong vòng 3 ngày từ lúc giao thành công, khách có thể chọn đổi hoặc trả một lần cho mỗi đơn, nhập số lượng từng sản phẩm và mô tả nhu cầu. Để đổi hàng, hãy ghi mẫu và size mong muốn. Khách mua không đăng nhập dùng liên kết tra cứu riêng của đơn.
+
+Sau khi duyệt, cửa hàng xác nhận đã nhận hàng rồi xác nhận đã đổi hàng hoặc ghi nhận khoản tiền đã thực hoàn cho khách. Việc giao hàng thay thế, điều chỉnh tồn kho và gửi tiền do cửa hàng thực hiện riêng. Chức năng ghi nhận hoàn tiền chỉ áp dụng cho phiếu trả hàng đủ điều kiện. Phần đổi trả không thay đổi cách xử lý tồn kho khi hủy đơn.
 
 Bộ cài dùng được cho cả mã V13 và bản cuối kỳ V14. Với cửa hàng V14, bản cập nhật giữ phần lọc giá, phân trang, quản trị, AI, liên hệ và các tính năng đã có. Hướng dẫn khôi phục V13 cũ bên dưới chỉ áp dụng cho cửa hàng V13.
 

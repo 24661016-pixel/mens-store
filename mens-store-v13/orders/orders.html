@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Đơn hàng của tôi')}"></head>
+<body>
+<header th:replace="~{fragments :: header}"></header>
+<main class="container section oc-customer">
+  <div class="oc-heading"><h1>Đơn hàng của tôi</h1><a th:href="@{/tai-khoan}">Tài khoản</a></div>
+  <nav th:replace="~{order-sections :: tabs(${desk.group()},${desk.counts()},false)}"></nav>
+  <div th:replace="~{order-sections :: rows(false)}"></div>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>
