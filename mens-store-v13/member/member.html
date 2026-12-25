@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="page(title)">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title th:text="${title + ' · MENS STORE'}">MENS STORE</title>
+  <th:block th:fragment="assets">
+    <link rel="stylesheet" th:href="@{/assets/css/member.css(v=138)}">
+    <script defer th:src="@{/assets/js/member.js(v=138)}"></script>
+  </th:block>
+</head>
+<body>
+<svg th:fragment="icon(key)" class="mc-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <path th:if="${key=='shirt'}" d="M8 3 2 6l2 5 3-1v11h10V10l3 1 2-5-6-3a4 4 0 0 1-8 0Z"/>
+  <path th:if="${key=='box'}" d="m3 7 9-5 9 5v10l-9 5-9-5Zm0 0 9 5 9-5M12 12v10M7.5 4.5l9 5V13"/>
+  <path th:if="${key=='bag'}" d="M5 7h14l1 14H4ZM9 10V6a3 3 0 0 1 6 0v4"/>
+  <path th:if="${key=='user'}" d="M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0ZM4 21a8 7 0 0 1 16 0"/>
+  <path th:if="${key=='down'}" d="m6 9 6 6 6-6"/>
+  <path th:if="${key=='logout'}" d="M10 3H4v18h6m-1-9h12m-5-5 5 5-5 5"/>
+  <path th:if="${key=='gift'}" d="M3 8h18v4H3zM5 12v9h14v-9m-7-4v13m0-13C2 8 5 0 9 4l3 4c10 0 7-8 3-4Z"/>
+  <path th:if="${key=='pen'}" d="m4 16 13-13 4 4-13 13-5 1 1-5Zm10-10 4 4"/>
+  <path th:if="${key=='photo'}" d="M3 7h4l2-3h6l2 3h4v13H3ZM16 13a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z"/>
+  <path th:if="${key=='email'}" d="M3 5h18v14H3zm0 1 9 7 9-7"/>
+  <path th:if="${key=='phone'}" d="M5 3h4l2 5-3 2a17 17 0 0 0 6 6l2-3 5 2v4a2 2 0 0 1-2 2C10 20 4 14 3 5a2 2 0 0 1 2-2Z"/>
+  <path th:if="${key=='calendar'}" d="M3 5h18v16H3zM7 3v4m10-4v4M3 10h18M8 15h.1M12 15h.1M16 15h.1"/>
+  <path th:if="${key=='address'}" d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Zm-5 0a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z"/>
+  <path th:if="${key=='lock'}" d="M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/>
+  <path th:if="${key=='right'}" d="m9 5 7 7-7 7"/>
+</svg>
+
+<span th:fragment="avatar" class="mc-avatar" aria-hidden="true">
+  <svg th:replace="~{member :: icon('user')}"></svg>
+  <!--AVATAR-->
+</span>
+
+<div class="mc-tools" th:fragment="tools(onHome)" aria-label="Mua sắm và tài khoản" role="group">
+  <a class="mc-shortcut" th:href="@{/san-pham}" title="Xem sản phẩm" aria-label="Sản phẩm">
+    <svg th:replace="~{member :: icon('shirt')}"></svg><span>Sản phẩm</span>
+  </a>
+  <a class="mc-shortcut" th:href="@{/tai-khoan/don-hang}" title="Theo dõi đơn hàng" aria-label="Đơn hàng của tôi">
+    <svg th:replace="~{member :: icon('box')}"></svg><span>Đơn hàng</span>
+  </a>
+  <a class="mc-shortcut mc-bag" th:href="@{/gio-hang}" th:id="${onHome ? 'openCartButton' : null}"
+     th:attr="data-bs-toggle=${onHome ? 'offcanvas' : null},data-bs-target=${onHome ? '#cartOffcanvas' : null}"
+     title="Giỏ hàng" aria-label="Giỏ hàng">
+    <svg th:replace="~{member :: icon('bag')}"></svg><span>Giỏ hàng</span>
+    <b th:id="${onHome ? 'cartCountBadge' : null}" th:text="${cartCount}" aria-live="polite">0</b>
+  </a>
+  <details class="mc-account">
+    <summary aria-label="Tài khoản của tôi" title="Tài khoản của tôi">
+      <span th:replace="~{member :: avatar}"></span>
+      <svg th:replace="~{member :: icon('down')}"></svg>
+    </summary>
+    <div class="mc-dropdown">
+      <a th:href="@{/tai-khoan}"><svg th:replace="~{member :: icon('user')}"></svg>Hồ sơ của tôi</a>
+      <!--REWARDS-->
+      <form th:action="@{/dang-xuat}" method="post">
+        <button type="submit"><svg th:replace="~{member :: icon('logout')}"></svg>Đăng xuất</button>
+      </form>
+    </div>
+  </details>
+</div>
+
+<div th:fragment="bar" class="mc-bar">
+  <div class="mc-inner">
+    <a class="mc-logo" th:href="@{/}" aria-label="Trang chủ MENS STORE">MENS <span>STORE.</span></a>
+    <div th:if="${customerLoggedIn}" th:remove="tag"><div th:replace="~{member :: tools(false)}"></div></div>
+    <a th:unless="${customerLoggedIn}" class="mc-home" th:href="@{/}">Về trang chủ</a>
+  </div>
+</div>
+</body>
+</html>

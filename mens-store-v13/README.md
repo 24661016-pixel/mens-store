@@ -1,6 +1,13 @@
-# mens-store V13.7.1 · Tìm kiếm sản phẩm
+# mens-store V13.8 · Đăng nhập và hồ sơ khách hàng
 
-Bộ cài hỗ trợ cả mã V13 và mã cuối kỳ V14. Trên V14, bản vá chỉ thay đổi phần tìm kiếm, giữ nguyên menu dùng chung, lọc giá, phân trang, sản phẩm liên quan và các chức năng quản trị. Các hướng dẫn khôi phục V13 cũ bên dưới chỉ áp dụng cho cửa hàng V13.
+Bộ cài dùng được cho cả mã V13 và bản cuối kỳ V14. Với cửa hàng V14, bản cập nhật giữ phần lọc giá, phân trang, quản trị, AI, liên hệ và các tính năng đã có. Hướng dẫn khôi phục V13 cũ bên dưới chỉ áp dụng cho cửa hàng V13.
+
+## Mua hàng sau khi đăng nhập
+
+- Đăng nhập từ trang chủ hoặc `/tai-khoan/dang-nhap` đều đưa khách về `/`. Nếu đã đăng nhập, mở lại trang đăng nhập khách cũng trở về trang chủ. Tài khoản có quyền quản trị vẫn vào `/quan-tri` sau khi đăng nhập.
+- Ở góc trên bên phải, chọn **Sản phẩm** để xem bộ sưu tập, **Đơn hàng** để theo dõi đơn đã mua hoặc **Giỏ hàng** để mở giỏ. Trên điện thoại, ba nút có biểu tượng áo, hộp hàng và túi mua sắm.
+- Chọn ảnh đại diện để mở **Hồ sơ của tôi**, **Điểm thưởng** hoặc **Đăng xuất**. Điểm thưởng và đổi ảnh hiện khi cửa hàng đã cài chức năng tương ứng.
+- Trong **Hồ sơ của tôi**, chọn biểu tượng máy ảnh để đổi ảnh, **Chỉnh sửa** để cập nhật thông tin hoặc **Đổi mật khẩu** để đổi mật khẩu. Bản cũ chưa có chức năng chỉnh sửa sẽ chỉ hiện những thao tác đã hỗ trợ.
 
 ## Tìm nhanh trên Trang chủ và Bộ sưu tập
 
@@ -63,15 +70,15 @@ git fetch origin main &&
 git show FETCH_HEAD:mens-store-v13/run.sh | bash
 ```
 
-Chờ **V13.7.1 OK**, mở cổng **8080** rồi tải lại bằng **Ctrl + F5**. Tại trang chủ, thử tìm `ao thun`, nhấn Enter và kiểm tra kết quả trong Bộ sưu tập. Nếu bộ cài dừng trước khi thay đổi, xem thông báo về phiên bản hoặc tệp cấu hình. Không xóa volume MySQL.
+Chờ **V13.8 OK**, mở cổng **8080** rồi tải lại bằng **Ctrl + F5**. Đăng nhập bằng tài khoản khách. Kiểm tra trang chủ, menu ảnh đại diện, đơn hàng và giỏ hàng. Nếu bộ cài dừng trước khi thay đổi, xem thông báo về phiên bản hoặc tệp cấu hình. Không xóa volume MySQL.
 
-- Có thể cài sau V13.2, V13.3, V13.4, V13.5, V13.6, V13.7 hoặc trên V14. Nếu lần cài V13.7 dừng tại `finder.py`, chạy lại ba lệnh trên. Không cần chuyển nhánh hay đặt lại mã nguồn.
+- Có thể cài sau V13.2, V13.3, V13.4, V13.5, V13.6, V13.7, V13.7.1 hoặc trên V14. Nếu lần cài V13.7 dừng tại `finder.py`, chạy lại ba lệnh trên. Không cần chuyển nhánh hay đặt lại mã nguồn.
 - Nếu đã cài V13 hoặc V13.1, bộ cài tìm bản sao lưu trong `$HOME/mens-store-v13-*` và so sánh nội dung từng tệp. Nó khôi phục các trang và tài nguyên gốc, bao gồm ShopController. Tệp do V13 tạo riêng cho cửa hàng chỉ được gỡ khi nội dung còn nguyên và có trong danh sách đã tạo. Thiếu bản sao lưu hoặc phát hiện xung đột thì dừng trước khi ghi. Không dùng bản ZIP mặc định để thay cửa hàng đã được tùy chỉnh.
 - Những mẫu giao diện và ảnh V13 trước đây còn trong thư mục Git để đối chiếu khi khôi phục. Không sao chép nguyên thư mục này vào ứng dụng. V13.4 thêm CSS và JavaScript riêng cho trang chủ và đăng nhập. V13.7 thêm tìm kiếm trên trang chủ và trang danh sách sản phẩm. Các trang mua sắm khác giữ giao diện gốc.
-- Bộ cài lấy đúng thư mục V13 từ Git, kiểm tra cấu hình Vietcombank hiện tại và sao lưu các tệp nguồn sắp sửa trong thư mục `$HOME/mens-store-1371-*`. Nó giữ nguyên tệp `.env`, cấu hình Compose, tài khoản nhận tiền và cách tạo VietQR đang dùng.
+- Bộ cài lấy đúng thư mục V13 từ Git, kiểm tra cấu hình Vietcombank hiện tại và sao lưu các tệp nguồn sắp sửa trong thư mục `$HOME/mens-store-138-*`. Nó giữ nguyên tệp `.env`, cấu hình Compose, tài khoản nhận tiền và cách tạo VietQR đang dùng.
 - Nếu cần, bộ cài khởi động dịch vụ cơ sở dữ liệu. Nó build và tạo lại dịch vụ web. Web có thể gián đoạn ngắn và người dùng có thể cần đăng nhập lại. Nếu build hay kiểm tra web lỗi, bộ cài khôi phục mã nguồn và thử phục hồi image web trước đó.
 - Khi khởi động, ứng dụng tạo thêm các bảng `ms_contact`, `ms_admin_grant`, `ms_order_refunds`, `ms_purchases` và `ms_purchase_items` nếu chưa có. Bản sao nguồn không chứa bản sao MySQL. Các bảng trên có thể còn lại sau khi khôi phục nguồn. Cài đặt không tự tạo phiếu hay thay đổi số lượng tồn.
-- Thông báo **V13.7.1 OK** xác nhận cấu hình nhận tiền, kiểm tra lớp đăng nhập, bộ điều khiển và giao diện Doanh thu trong tệp JAR của container, kiểm tra tài nguyên mới qua HTTP và yêu cầu đăng nhập khi mở báo cáo bằng phiên khách. Đăng nhập Admin để kiểm tra số liệu thật. Nếu web không khởi động, từ thư mục ứng dụng chạy `docker compose logs --tail=80 web`. Che thông tin cá nhân và thông tin đăng nhập trước khi chia sẻ log.
+- Thông báo **V13.8 OK** xác nhận cấu hình nhận tiền, kiểm tra lớp đăng nhập, bộ điều khiển và giao diện Doanh thu trong tệp JAR của container, kiểm tra tài nguyên mới qua HTTP và yêu cầu đăng nhập khi mở báo cáo bằng phiên khách. Đăng nhập Admin để kiểm tra số liệu thật. Nếu web không khởi động, từ thư mục ứng dụng chạy `docker compose logs --tail=80 web`. Che thông tin cá nhân và thông tin đăng nhập trước khi chia sẻ log.
 
 ## Đọc báo cáo
 
@@ -128,7 +135,7 @@ Các bổ sung phía khách của V13 như phân trang mới, sản phẩm liên
 | Trang khách | Giữ ảnh, mẫu dùng chung và tính năng của cửa hàng. Trang chủ và đăng nhập có CSS riêng. |
 | Danh sách và chi tiết | Tìm theo tên, mã, danh mục và mô tả. Có gợi ý nhanh, lọc danh mục và sắp xếp. Tìm theo giá và phân trang mới dùng riêng ở Admin. |
 | Giỏ, đặt hàng và lịch sử | Giỏ hiện có dùng phiên hoặc tài khoản. Thêm, sửa, xóa và tính tổng. `OrderService` lưu đơn và chi tiết trong giao dịch, trạng thái đầu `CHO_XAC_NHAN`. Kiểm tra đặt hàng, lịch sử và trạng thái sau khi Admin xử lý. |
-| Tài khoản và quyền | Giữ hồ sơ ban đầu của khách. SecurityConfig, CustomerPrincipal và MemberSettings hỗ trợ quản trị viên cấp hoặc thu hồi quyền. |
+| Tài khoản và quyền | Hồ sơ chỉ mở khi khách chọn xem thông tin. SecurityConfig, CustomerPrincipal và MemberSettings hỗ trợ quản trị viên cấp hoặc thu hồi quyền. |
 | Liên hệ và phản hồi | Quản trị viên có thể xem, xử lý và ẩn liên hệ đã lưu. Không thêm biểu mẫu liên hệ mới của V13 vào trang khách. |
 | Giao diện Admin và thống kê | `admin/studio-nav.html` chứa thanh bên và thanh trên. Tổng quan giữ bốn thẻ gồm sản phẩm, đơn, tài khoản và doanh thu theo đề bài. `SalesJpaRepository` dùng COUNT, SUM, GROUP BY, Chart.js hiển thị 6 tháng đã kết thúc. Số tài khoản là liên kết tới quản lý khách hàng. |
 | Danh mục, sản phẩm và kho | `AdminCategoryController`, `AdminController`. Tạo, sửa, tìm, lọc, phân trang, kiểm tra dữ liệu, tải ảnh MultipartFile, xác nhận trước khi ẩn hoặc xóa. Chỉ xóa danh mục trống. Sản phẩm ngừng kinh doanh dùng xóa mềm. Giữ quy trình tồn theo size trên bản đã cài tính năng này. |
@@ -155,6 +162,8 @@ Các bổ sung phía khách của V13 như phân trang mới, sản phẩm liên
 ### Kiểm tra bộ cài
 
 Khi có thư mục gói cập nhật tại máy, dùng `python3 install.py /duong/dan/ung-dung --check` để xem số tệp cần đổi và `python3 test_update.py /duong/dan/ung-dung` để thử cài hai lần, kiểm tra khôi phục trên bản sao. Tùy chọn `--apply` chỉ sửa nguồn. Tùy chọn `--deploy` kiểm tra cấu hình và chạy Compose. Sau khi áp dụng, chạy `./mvnw test` từ thư mục ứng dụng.
+
+Đã chạy bản V13.8 trên mã V14 với Java 21 và MariaDB thử nghiệm. Cả 37 kiểm thử Maven đã đạt. Đã kiểm tra bằng Chromium việc đăng ký, đăng nhập từ hai giao diện, chuyển về trang chủ, mở hồ sơ, xem đơn, xem điểm, mở giỏ hàng, đăng xuất và đăng nhập quản trị. Đã thử các chiều rộng từ 320 đến 1.440 pixel. Chưa triển khai trực tiếp vào Codespaces.
 
 Đã kiểm thử V13.7.1 trên mã nguồn nhánh `cuoi-ky-v14` tại `87dc3f5`. Maven với Java 21 chạy đạt 37 kiểm thử. Đã chạy ứng dụng với MariaDB thử nghiệm và kiểm tra trên Chromium các trường hợp tìm có dấu, không dấu, theo mã, lọc giá, chuyển trang, xem chi tiết và gửi biểu mẫu khi tắt JavaScript. Bộ cài được kiểm tra trên bản sao, bao gồm cài lại và khôi phục khi giả lập lỗi triển khai. Chưa xác minh trực tiếp Docker trong Codespaces.
 

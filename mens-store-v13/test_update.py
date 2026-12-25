@@ -8,6 +8,9 @@ import finder as lookup
 import re
 
 APP=Path(sys.argv.pop(1)).resolve()
+MEMBER_FILES={install.T+n for n in ('fragments.html','home.mens.html','customer/profile.html','customer/login.html','member.html')}
+MEMBER_FILES.update(install.RES+'static/assets/'+n for n in ('js/member.js','css/member.css'))
+MEMBER_FILES.update(install.JAVA+n for n in ('config/SecurityConfig.java','controller/CustomerAccountController.java'))
 def fingerprint(app):
     return {str(p.relative_to(app)):hashlib.sha256(p.read_bytes()).hexdigest()
         for p in app.rglob('*') if p.is_file()}
@@ -30,7 +33,7 @@ class UpdateTests(unittest.TestCase):
         finder={install.T+'products.html',install.T+'product-search.html',
                 install.RES+'static/assets/js/product-search.js',install.RES+'static/assets/css/product-search.css',
                 install.RES+'static/assets/js/home-store.js',install.JAVA+'controller/ShopController.java'}
-        if self.paged:finder.add(install.T+'fragments.html')
+        finder.update(MEMBER_FILES)
         return {k:v for k,v in paths.items() if k not in finder and (
                 (k.startswith(install.T) and not k.startswith(install.T+'admin/') and k not in (install.T+'login.html',install.T+'home.mens.html'))
                 or (k.startswith(install.RES+'static/') and not k.startswith(install.A))
@@ -68,6 +71,39 @@ class UpdateTests(unittest.TestCase):
             self.assertEqual((assets/ext/file).read_bytes(),(install.HERE/'search'/file).read_bytes())
         self.assertEqual(1,(assets/'js/home-store.js').read_text().count('matchesProduct?.('))
 
+    def test_customer_landing_and_shortcuts(self):
+        changes=install.plan(self.app)
+        with patch.object(Path,'home',return_value=self.home):
+            install.install(self.app,changes)
+        sec=(self.app/install.JAVA/'config/SecurityConfig.java').read_text()
+        self.assertIn('admin ? "/quan-tri" : "/"',sec)
+        self.assertIn('logoutUrl("/dang-xuat")',sec)
+        controller=(self.app/install.JAVA/'controller/CustomerAccountController.java').read_text()
+        self.assertIn('isCustomer(authentication) ? "redirect:/" : "customer/login"',controller)
+        tmpl=self.app/install.T
+        shared=(tmpl/'member.html').read_text()
+        for path in ('/san-pham','/tai-khoan/don-hang','/gio-hang','/tai-khoan','/dang-xuat'):
+            self.assertIn('@{'+path+'}',shared)
+        self.assertIn('th:action="@{/dang-xuat}" method="post"',shared)
+        self.assertIn('cartCountBadge',shared)
+        home=(tmpl/'home.mens.html').read_text()
+        self.assertNotIn('role="tablist"',home)
+        self.assertIn('data-account-view="register"',home)
+        self.assertEqual(1,(home+(tmpl/'fragments.html').read_text()).count('member :: tools(true)'))
+        profile=(tmpl/'customer/profile.html').read_text()
+        self.assertNotIn('/gio-hang',profile)
+        self.assertNotIn('/don-hang',profile)
+        if self.paged:
+            self.assertIn('/tai-khoan/chinh-sua',profile)
+            self.assertIn('/tai-khoan/doi-mat-khau',profile)
+            self.assertIn('/tai-khoan/anh-dai-dien',profile)
+            for name in ('config/SecurityConfig.java','controller/CustomerAccountController.java'):
+                path=install.JAVA+name
+                original=(APP/path).read_text()
+                expected=original.replace('admin ? "/quan-tri" : "/tai-khoan"','admin ? "/quan-tri" : "/"').replace(
+                  'isCustomer(authentication) ? "redirect:/tai-khoan" : "customer/login"', 'isCustomer(authentication) ? "redirect:/" : "customer/login"')
+                self.assertEqual(expected,(self.app/path).read_text())
+
     def test_install_twice(self):
         original=self.shop()
         with patch.object(Path,'home',return_value=self.home):
@@ -80,6 +116,7 @@ class UpdateTests(unittest.TestCase):
             allowed.update(install.RES+'static/assets/'+n for n in ('js/home-store.js','js/product-search.js','css/product-search.css'))
             allowed.update([install.JAVA+'controller/ShopController.java',install.JAVA+'service/ProductSearch.java',
                             'src/test/java/com/example/mens_store/service/ProductSearchTest.java'])
+            allowed.update(MEMBER_FILES)
             self.assertFalse({k for k in self.before.keys()|after.keys() if self.before.get(k)!=after.get(k)}-allowed)
         for path,digest in self.before.items():
             if path in ('.env','compose.yaml') or path.endswith(('VietQrLocalRenderer.java','BankTransferService.java','MensTransferMemo.java','OrderService.java')):

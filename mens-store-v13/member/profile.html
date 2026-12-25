@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{member :: page('Hồ sơ của tôi')}"></head>
+<body class="mc-page">
+<header><div th:replace="~{member :: bar}"></div></header>
+<main class="mc-profile">
+  <div class="mc-heading">
+    <h1>Hồ sơ của tôi</h1>
+    <!--EDIT-->
+  </div>
+  <p class="mc-notice" role="status" th:if="${message}" th:text="${message}"></p>
+  <p class="mc-notice mc-error" role="alert" th:if="${error}" th:text="${error}"></p>
+  <section class="mc-card" aria-label="Thông tin cá nhân">
+    <div class="mc-person">
+      <div class="mc-photo">
+        <span th:replace="~{member :: avatar}"></span>
+        <!--PHOTO-->
+      </div>
+      <div><h2 th:text="${fullName}">Khách hàng</h2>
+        <p th:if="${createdAt != null}" th:text="${'Thành viên từ ' + #temporals.format(createdAt,'MM/yyyy')}"></p>
+      </div>
+    </div>
+    <dl class="mc-info">
+      <div><dt><svg th:replace="~{member :: icon('email')}"></svg>Email</dt>
+        <dd th:text="${#strings.isEmpty(email) or #strings.endsWith(email, '@mensstore.local') ? 'Chưa cập nhật' : email}"></dd></div>
+      <div><dt><svg th:replace="~{member :: icon('phone')}"></svg>Số điện thoại</dt>
+        <dd th:text="${#strings.isEmpty(phone) ? 'Chưa cập nhật' : phone}"></dd></div>
+      <div><dt><svg th:replace="~{member :: icon('calendar')}"></svg>Ngày sinh</dt>
+        <dd th:text="${birthday == null ? 'Chưa cập nhật' : #temporals.format(birthday,'dd/MM/yyyy')}"></dd></div>
+      <div><dt><svg th:replace="~{member :: icon('address')}"></svg>Địa chỉ</dt>
+        <dd th:text="${#strings.isEmpty(address) ? 'Chưa cập nhật' : address}"></dd></div>
+    </dl>
+    <!--PASSWORD-->
+  </section>
+</main>
+</body>
+</html>
