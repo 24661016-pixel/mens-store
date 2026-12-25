@@ -1,7 +1,7 @@
 """Integration test for a packaged store. Creates only a temporary loopback test app and an isolated MySQL container."""
 from contextlib import contextmanager
 from pathlib import Path
-import html, http.cookiejar, json, os, re, secrets, socket, subprocess as sp, sys, time, tempfile
+import html, json, os, re, secrets, socket, subprocess as sp, sys, time, tempfile
 import urllib.request as http
 from urllib.error import HTTPError
 from urllib.parse import urlencode
@@ -52,13 +52,13 @@ def server(work, env):
         proc.wait(timeout=25)
 
 def client():
-    return http.build_opener(http.ProxyHandler({}),http.HTTPCookieProcessor(http.cookiejar.CookieJar()))
+    return http.build_opener(http.ProxyHandler({}),http.HTTPCookieProcessor())
 def get(c,path,data=None,status=200):
     try:
-        resp=c.open(base+path, None if data is None else urlencode(data).encode(),timeout=18)
+        resp=c.open(http.Request(base+path,headers={"Accept":"application/json" if path.startswith("/api/") else "text/html"}), None if data is None else urlencode(data).encode(),timeout=18)
     except HTTPError as e:resp=e
     text=resp.read().decode()
-    assert resp.status==status,(path,resp.status,status)
+    assert resp.status==status,(path,resp.status,status);print(path,resp.status,flush=True)
     return text
 def send(c,path,form=None,**data):
     doc=get(c,form or path)

@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Giỏ hàng của tôi')}"></head>
+<body>
+<header th:replace="~{fragments :: header}"></header>
+<div th:replace="~{fragments :: alerts}"></div>
+<section class="page-heading">
+  <div class="container">
+    <span class="eyebrow">MENS STORE / GIỎ HÀNG</span>
+    <h1>Giỏ hàng của bạn</h1>
+    <p>Xem lại áo, quần và phụ kiện trước khi hoàn thiện đơn hàng.</p>
+  </div>
+</section>
+<main class="container section">
+  <div th:if="${items.isEmpty()}" class="empty">
+    <span class="eyebrow">BẮT ĐẦU TỪ MỘT MÓN ĐỒ BẠN THÍCH</span>
+    <h2>Giỏ hàng của bạn đang trống</h2>
+    <p>Tìm một chiếc áo dễ phối, chiếc quần hợp phom hoặc phụ kiện cho bộ đồ tiếp theo.</p>
+    <a class="btn btn-orange" th:href="@{/san-pham}">Khám phá trang phục nam</a>
+  </div>
+  <div th:unless="${items.isEmpty()}" class="checkout-layout" id="savedCartList">
+    <section class="panel">
+      <h2>Sản phẩm đã lưu vào giỏ</h2>
+      <p class="note">Bấm ảnh hoặc tên để xem chi tiết. Bạn có thể mua riêng từng sản phẩm, hoặc lưu lại để xem sau.</p>
+      <div class="cart-row" th:each="item : ${items}">
+        <a class="saved-cart-photo" th:if="${visibleCartProductIds.contains(item.product().id())}" th:href="@{/san-pham/{id}(id=${item.product().id()})}">
+          <img th:src="${#strings.startsWith(item.product().image(), '/') ? item.product().image() : '/' + item.product().image()}" th:alt="${item.product().name()}">
+        </a>
+        <div class="saved-cart-photo" th:unless="${visibleCartProductIds.contains(item.product().id())}">
+          <img th:src="${#strings.startsWith(item.product().image(), '/') ? item.product().image() : '/' + item.product().image()}" th:alt="${item.product().name()}">
+        </div>
+        <div>
+          <a class="product-name" th:if="${visibleCartProductIds.contains(item.product().id())}" th:href="@{/san-pham/{id}(id=${item.product().id()})}"
+             th:text="${item.product().name()}">Trang phục MENS STORE</a>
+          <strong th:unless="${visibleCartProductIds.contains(item.product().id())}" th:text="${item.product().name()}"></strong>
+          <small class="ms-cart-size" th:text="${'Size: ' + item.sizeLabel()}">Size: M</small>
+          <form class="ms-cart-size-form" method="post" th:if="${visibleCartProductIds.contains(item.product().id())}" th:action="@{/gio-hang/chon-size}">
+            <input type="hidden" name="id" th:value="${item.product().id()}">
+            <input type="hidden" name="oldSize" th:value="${item.size()}">
+            <select name="newSize" class="input" aria-label="Chọn size sản phẩm" required>
+              <option value="" th:selected="${!item.sizeValid()}" disabled>Chọn size</option>
+              <option th:each="size : ${item.sizeOptions()}" th:value="${size}" th:selected="${size == item.size()}" th:text="${size == 'DEFAULT' ? 'Theo mẫu' : size}"></option>
+            </select>
+            <button class="btn btn-small" type="submit" th:text="${item.sizeValid() ? 'Đổi size' : 'Lưu size'}">Lưu size</button>
+          </form>
+          <small class="stock-no" th:unless="${visibleCartProductIds.contains(item.product().id())}">Đã ngừng bán</small>
+          <small class="stock-no" th:if="${visibleCartProductIds.contains(item.product().id()) and item.product().stock() < item.quantity()}">Số lượng lưu vượt tồn kho hiện tại</small>
+          <a class="btn btn-small btn-orange saved-buy" th:if="${visibleCartProductIds.contains(item.product().id()) and item.sizeValid() and item.quantity() > 0 and item.quantity() <= item.product().stock() and item.product().price() > 0}" th:href="@{/dat-hang/mua-ngay(id=${item.product().id()},quantity=${item.quantity()},size=${item.size()})}">Mua ngay mẫu này</a>
+          <small th:text="${'Đơn giá: ' + #numbers.formatInteger(item.product().price(),3,'POINT') + '₫'}">Đơn giá</small>
+          <small class="ms-stock ms-stock-cart" th:if="${visibleCartProductIds.contains(item.product().id())}" th:classappend="${item.product().stock() <= 0 ? 'ms-stock-out' : (item.product().stock() <= 10 ? 'ms-stock-low' : 'ms-stock-ok')}" th:text="${item.product().stock() <= 0 ? 'Hết hàng' : (item.product().stock() <= 10 ? 'Sắp hết – chỉ còn ' + item.product().stock() + ' sản phẩm' : 'Còn ' + item.product().stock() + ' sản phẩm trong kho')}">Tồn kho</small>
+          <p class="price" th:text="${#numbers.formatInteger(item.subtotal(),3,'POINT') + '₫'}">Thành tiền</p>
+        </div>
+        <div class="cart-actions">
+          <form th:action="@{/gio-hang/cap-nhat}" method="post">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+            <input type="hidden" name="id" th:value="${item.product().id()}">
+            <input type="hidden" name="size" th:value="${item.size()}">
+            <input class="input qty" type="number" min="0" max="99"
+                   th:max="${T(java.lang.Math).min(99,item.product().stock())}"
+                   name="quantity" th:value="${item.quantity()}"
+                   th:aria-label="${'Số lượng ' + item.product().name()}">
+            <button class="btn btn-small" type="submit">Cập nhật</button>
+          </form>
+          <form th:action="@{/gio-hang/xoa}" method="post">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+            <input type="hidden" name="id" th:value="${item.product().id()}">
+            <input type="hidden" name="size" th:value="${item.size()}">
+            <button class="delete" type="submit">Bỏ khỏi giỏ</button>
+          </form>
+        </div>
+      </div>
+      <p><a class="link" th:href="@{/san-pham}">← Chọn thêm trang phục</a></p>
+      <p class="note">Mỗi size là một dòng riêng. Bạn có thể đổi size đã lưu mà không cần nhập tay.</p>
+    </section>
+    <aside class="panel order-box">
+      <h2>Tạm tính giỏ hàng</h2>
+      <div class="summary-line">
+        <span>Tiền sản phẩm</span>
+        <strong th:text="${#numbers.formatInteger(total,3,'POINT') + '₫'}">0₫</strong>
+      </div>
+      <div class="summary-line"><span>Phí giao hàng của đơn này</span><b>0₫</b></div>
+      <div class="summary-line final">
+        <span>Tổng cộng</span>
+        <strong th:text="${#numbers.formatInteger(total,3,'POINT') + '₫'}">0₫</strong>
+      </div>
+      <a class="btn btn-outline block" th:href="@{/san-pham}">Tiếp tục mua sắm</a>
+      <p class="note">Đây là danh sách đã lưu, không phải đơn hàng. Mua riêng một mẫu bằng nút Mua ngay; các món trong giỏ vẫn được giữ nguyên.</p>
+    </aside>
+  </div>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+
+<!-- MENS_CART_PICKER_V1 -->
+<link rel="stylesheet" th:href="@{/assets/css/mens-cart-picker.css}">
+<script th:src="@{/assets/js/mens-cart-picker.js}" defer></script>
+<!-- MENS_CART_LIVE_STOCK_V2 -->
+<link rel="stylesheet" th:href="@{/assets/css/mens-cart-live-stock.css}">
+<script th:src="@{/assets/js/mens-cart-live-stock.js}" defer></script>
+</body>
+</html>

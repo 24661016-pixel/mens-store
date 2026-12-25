@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{admin/studio-layout :: head('Quản lý khách hàng')}"></head>
+<body>
+<div th:replace="~{admin/studio-nav :: shell}"></div>
+<main class="container section members">
+  <div class="ms-row">
+    <h1>Quản lý khách hàng</h1>
+    <a class="btn btn-dark" th:href="@{/quan-tri/tai-khoan/them}"><i class="bi bi-plus-lg"></i> Tạo hồ sơ</a>
+  </div>
+  <div th:replace="~{fragments :: alerts}"></div>
+ <form method="get" class="ms-month" th:action="@{/quan-tri/tai-khoan}">
+   <input type="hidden" name="q" th:value="${q}">
+   <label for="member-month">Thống kê tháng</label>
+   <input id="member-month" class="input" type="month" name="month" min="2000-01" max="2100-12" th:value="${memberMonth}" required>
+   <button class="btn btn-dark">Xem</button>
+ </form>
+ <div class="ops-tiles">
+   <article><span>Đã đăng ký</span><b th:text="${totalAccounts}"></b></article>
+   <div><span>Đang hoạt động</span><b th:text="${activeAccounts}"></b></div>
+   <div><span>Đăng ký trong tháng</span><b th:text="${memberStats.newInPeriod()}"></b></div>
+   <div><span>Sinh nhật trong tháng</span><b th:text="${memberStats.birthdaysInMonth()}"></b></div>
+ </div>
+ <details class="panel member-fold"><summary>10 khách mua nhiều nhất trong tháng</summary>
+   <div class="tablewrap"><table><thead><tr><th>Họ tên</th><th>Đơn hoàn tất</th><th>Số lượng</th><th>Tiền hàng trước giảm</th></tr></thead>
+   <tbody><tr th:each="b : ${bestBuyers}"><td><a class="link" th:href="@{/quan-tri/tai-khoan/{id}/sua(id=${b.id()})}" th:text="${b.name()}"></a></td>
+     <td th:text="${b.orders()}"></td><td th:text="${b.quantity()}"></td><td th:text="${#numbers.formatInteger(b.spent(),1,'POINT')+' ₫'}"></td>
+   </tr><tr th:if="${bestBuyers.isEmpty()}"><td colspan="4">Chưa có đơn hoàn tất gắn với tài khoản trong tháng.</td></tr></tbody></table></div>
+ </details>
+ <details class="panel member-fold"><summary>Sinh nhật khách hàng trong tháng</summary>
+   <div class="tablewrap"><table><thead><tr><th>Họ tên</th><th>Điện thoại</th><th>Ngày sinh</th></tr></thead>
+   <tbody><tr th:each="b : ${birthdays}"><td th:text="${b.name()}"></td><td th:text="${b.phone()}"></td><td th:text="${#temporals.format(b.birthDate(),'dd/MM/yyyy')}"></td></tr>
+   <tr th:if="${birthdays.isEmpty()}"><td colspan="3">Chưa có sinh nhật trong tháng.</td></tr></tbody></table></div>
+ </details>
+  <section class="panel">
+    <h2>Hồ sơ khách hàng</h2>
+    <form class="member-search" method="get" th:action="@{/quan-tri/tai-khoan}">
+      <input type="hidden" name="month" th:value="${memberMonth}">
+      <input class="input" type="search" name="q" maxlength="100" th:value="${q}" placeholder="Tên, email hoặc số điện thoại" aria-label="Tìm hồ sơ khách hàng">
+      <button class="btn btn-dark" type="submit"><i class="bi bi-search"></i> Tìm</button>
+      <a class="link" th:if="${!#strings.isEmpty(q)}" th:href="@{/quan-tri/tai-khoan(month=${memberMonth})}">Xóa bộ lọc</a>
+    </form>
+    <article th:each="a : ${accounts}" class="member-card">
+      <div>
+        <a class="member-name" th:href="@{/quan-tri/tai-khoan/{id}/sua(id=${a.id()})}" th:text="${a.fullName()}"></a>
+        <small th:text="${'#'+a.id()+' · Đăng ký '+#temporals.format(a.createdAt(),'dd/MM/yyyy')}"></small>
+        <span class="member-state" th:classappend="${!a.active()?'off':''}" th:text="${a.active()?'Đang hoạt động':'Đã khóa'}"></span>
+      </div>
+      <div>
+        <span th:text="${a.phone()}"></span>
+        <small th:text="${a.email()}"></small>
+        <details><summary>Địa chỉ và ngày sinh</summary>
+          <p th:text="${a.address() ?: 'Chưa cập nhật địa chỉ'}"></p>
+          <p th:text="${a.birthDate()==null?'Chưa cập nhật ngày sinh':'Ngày sinh '+#temporals.format(a.birthDate(),'dd/MM/yyyy')}"></p>
+        </details>
+      </div>
+      <div class="member-actions">
+        <a class="link" th:href="@{/quan-tri/tai-khoan/{id}/sua(id=${a.id()})}">Sửa hồ sơ</a>
+        <form method="post" th:action="@{/quan-tri/tai-khoan/{id}/trang-thai(id=${a.id()})}"
+              th:attr="data-confirm=${a.active()?'Khóa đăng nhập của tài khoản này?':'Cho phép tài khoản này đăng nhập lại?'}">
+          <input type="hidden" name="active" th:value="${!a.active()}">
+          <button class="btn btn-small" type="submit" th:text="${a.active()?'Khóa đăng nhập':'Mở khóa'}"></button>
+        </form>
+        <div th:replace="~{admin/studio-nav :: role(${a})}"></div>
+      </div>
+    </article>
+    <p class="muted" th:if="${accounts.isEmpty()}">Không tìm thấy khách hàng phù hợp.</p>
+    <p class="muted" th:if="${#lists.size(accounts)>=200}">Đang hiển thị 200 hồ sơ mới nhất. Nhập từ khóa để thu hẹp kết quả.</p>
+  </section>
+</main>
+</body></html>

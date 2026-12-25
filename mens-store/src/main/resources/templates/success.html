@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Chi tiết đơn hàng')}"></head>
+<body>
+<header th:replace="~{fragments :: header}"></header>
+<main class="container section">
+  <div class="section-title">
+    <div>
+      <span class="eyebrow">mens-store / ĐƠN HÀNG CỦA BẠN</span>
+      <h1 th:text="${order.code()}">Mã đơn hàng</h1>
+      <p th:text="${'Đặt lúc ' + #temporals.format(order.createdAt(), 'dd/MM/yyyy HH:mm')}"></p>
+      <p class="muted">Xem những món đồ đã đặt, thông tin nhận hàng và trạng thái thanh toán tại đây.</p>
+    </div>
+    <a class="link" th:unless="${guestReceipt == true}" th:href="@{/tai-khoan/don-hang}">Xem tất cả đơn hàng</a>
+    <a class="link" th:if="${guestReceipt == true}" th:href="@{/san-pham}">Tiếp tục mua sắm</a>
+  </div>
+  <div class="checkout-layout">
+    <section class="panel">
+      <h2>Đặt hàng thành công</h2>
+      <p class="ms-guest-banner" th:if="${guestReceipt == true}">Đơn của khách không cần tài khoản. Hãy lưu mã đơn phía trên để liên hệ mens-store. Trang này chỉ xem được trong phiên trình duyệt đã đặt hàng.</p>
+      <p>
+        <strong>Trạng thái đơn: </strong>
+        <span class="badge" th:text="${orderStatusLabels[order.status()] ?: 'Đang cập nhật'}">Đang cập nhật</span>
+      </p>
+      <p>
+        <strong>Phương thức thanh toán: </strong>
+        <span th:text="${paymentMethodLabels[order.paymentMethod()] ?: 'Đang cập nhật'}">Đang cập nhật</span>
+      </p>
+      <p>
+        <strong>Thanh toán: </strong>
+        <span th:text="${paymentStatusLabels[order.paymentStatus()] ?: 'Đang cập nhật'}">Đang cập nhật</span>
+      </p>
+      <p class="note" th:if="${order.paidAt() != null}"
+         th:text="${'Cửa hàng xác nhận thanh toán lúc ' + #temporals.format(order.paidAt(), 'dd/MM/yyyy HH:mm')}"></p>
+      <h3>Thông tin nhận hàng</h3>
+      <dl class="details">
+        <dt>Người nhận</dt><dd th:text="${order.customerName()}"></dd>
+        <dt>Điện thoại</dt><dd th:text="${order.phone()}"></dd>
+        <dt>Địa chỉ</dt><dd th:text="${order.address()}"></dd>
+        <dt>Ghi chú cho cửa hàng</dt><dd th:text="${#strings.isEmpty(order.note()) ? 'Bạn không để lại ghi chú cho đơn này.' : order.note()}"></dd>
+      </dl>
+      <h3>Trang phục và phụ kiện đã đặt</h3>
+      <div class="tablewrap">
+        <table>
+          <thead>
+          <tr><th>Tên mẫu</th><th>Size</th><th>Số lượng</th><th>Đơn giá lúc đặt</th><th>Thành tiền</th></tr>
+          </thead>
+          <tbody>
+          <tr th:each="line : ${lines}">
+            <td th:text="${line.productName()}"></td>
+            <td th:text="${line.sizeLabel()}"></td>
+            <td th:text="${line.quantity()}"></td>
+            <td th:text="${#numbers.formatInteger(line.price(),1,'POINT') + ' ₫'}"></td>
+            <td th:text="${#numbers.formatInteger(line.subtotal(),1,'POINT') + ' ₫'}"></td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="summary-line final">
+        <strong>Tổng tiền đơn hàng</strong>
+        <strong th:text="${#numbers.formatInteger(order.total(),1,'POINT') + ' ₫'}"></strong>
+      </div>
+      <a class="btn btn-orange" th:href="@{/san-pham}">Khám phá thêm trang phục</a>
+    </section>
+    <aside class="panel order-box">
+      <div th:if="${waitingForTransfer and transferConfigured}">
+        <h2>Chuyển khoản cho <span style="text-transform:none">mens-store</span></h2>
+        <p>Quét mã bằng ứng dụng ngân hàng. Kiểm tra chủ tài khoản, số tiền và nội dung trước khi xác nhận.</p>
+        <img id="mensQrImage" th:src="${qrUrl}"
+             th:attr="data-compact-src=${compactQrUrl},data-order-code=${order.code()}" alt="Mã QR chuyển khoản cho đơn hàng mens-store"
+             referrerpolicy="no-referrer"
+             style="display:block;width:100%;max-width:320px;height:auto;margin:auto"
+             onerror="this.hidden=true;document.getElementById('qrUnavailable').hidden=false">
+        <button id="mensQrSwitch" hidden type="button" class="btn btn-small" style="display:none;max-width:100%;white-space:normal">Không quét được? Dùng QR theo mã đơn</button>
+        <p id="qrUnavailable" hidden>Chưa tải được mã QR. Bạn có thể tải lại trang hoặc nhập đúng thông tin chuyển khoản bên dưới.</p>
+        <p><strong>Ngân hàng:</strong> <span th:text="${bankName}"></span></p>
+        <p>
+          <strong>Số tài khoản:</strong> <span id="transferAccount" th:text="${bankAccount}"></span>
+          <button type="button" class="btn btn-small" data-copy="transferAccount" aria-label="Sao chép số tài khoản">Sao chép</button>
+        </p>
+        <p><strong>Chủ tài khoản:</strong> <span th:text="${bankAccountName}"></span></p>
+        <p><strong>Số tiền:</strong> <span th:text="${#numbers.formatInteger(order.total(),1,'POINT') + ' ₫'}"></span></p>
+        <p>
+          <strong>Nội dung chuyển khoản:</strong> <span id="transferContent" aria-live="polite" style="overflow-wrap:anywhere" th:text="${transferContent}"></span>
+          <button type="button" class="btn btn-small" data-copy="transferContent" aria-label="Sao chép nội dung chuyển khoản">Sao chép</button>
+        </p>
+        <p class="note">Giữ nguyên nội dung hiển thị. Cửa hàng sẽ xác nhận sau khi nhận tiền. Nếu đã chuyển, vui lòng không thanh toán lại.</p>
+        <p id="copyStatus" role="status" class="note"></p>
+      </div>
+      <div th:if="${waitingForTransfer and !transferConfigured}">
+        <h2>Thông tin chuyển khoản đang chờ cập nhật</h2>
+        <p>Ngân hàng nhận tiền chưa sẵn sàng. Vui lòng trao đổi với mens-store trước khi chuyển khoản cho đơn này.</p>
+      </div>
+      <div th:if="${order.paymentMethod() == 'COD' and order.status() != 'DA_HUY' and order.paymentStatus() != 'DA_THANH_TOAN'}">
+        <h2>Thanh toán khi nhận hàng</h2>
+        <p>Bạn đã chọn COD. Thanh toán cho nhân viên giao hàng khi nhận đơn trang phục của mình.</p>
+        <p class="note">Theo dõi tiến trình xử lý trong phần trạng thái đơn hàng.</p>
+      </div>
+      <div th:if="${order.paymentStatus() == 'DA_THANH_TOAN'}">
+        <h2>mens-store đã ghi nhận thanh toán</h2>
+        <p>Khoản thanh toán cho đơn này đã được xác nhận. Bạn không cần chuyển tiền thêm lần nữa.</p>
+      </div>
+      <div th:if="${order.status() == 'DA_HUY'}">
+        <h2>Đơn hàng đã hủy</h2>
+        <p>Vui lòng không chuyển tiền cho đơn này. Nếu đã chuyển khoản, trao đổi với mens-store và cung cấp mã đơn để cửa hàng đối chiếu.</p>
+      </div>
+    </aside>
+  </div>
+  <!-- MENS_COMMERCE_ADDON_V1_RECEIPT -->
+  <section class="panel mens-guest-track" th:if="${order != null}">
+    <h2>Theo dõi vận chuyển</h2>
+    <p class="note">Lưu liên kết riêng này để xem các mốc xử lý, ngày giờ giao hàng và thời gian dự kiến. Không chia sẻ liên kết cho người khác.</p>
+    <a class="mens-short-link" th:href="@{/theo-doi/{code}/{key}(code=${order.code()},key=${@mensCommerce.trackingToken(order.code())})}">Xem tiến trình đơn hàng →</a>
+    <p class="note">Mã tra cứu riêng: <code th:text="${@mensCommerce.trackingToken(order.code())}"></code></p>
+    <p th:if="${customerLoggedIn}"><a class="link" th:href="@{/tai-khoan/diem-thuong}">Xem điểm thưởng của tôi</a></p>
+  </section>
+  <!-- MENS_CARE_V1_RECEIPT_LINK -->
+  <section class="panel mens-care-cta" th:if="${order != null}">
+    <h2>Hỗ trợ đơn hàng</h2>
+    <p class="muted">Hủy khi còn chờ xác nhận, yêu cầu trả hàng sau khi nhận, hoặc gửi đánh giá sản phẩm.</p>
+    <a class="btn btn-outline" th:href="@{/tai-khoan/don-hang/{code}/cham-soc(code=${order.code()})}">Quản lý yêu cầu đơn hàng</a>
+  </section>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+<script>
+document.querySelectorAll('[data-copy]').forEach(button => {
+  button.addEventListener('click', async () => {
+    const value = document.getElementById(button.dataset.copy)?.textContent || '';
+    const status = document.getElementById('copyStatus');
+    try {
+      await navigator.clipboard.writeText(value);
+      status.textContent = 'Đã sao chép thông tin chuyển khoản.';
+    } catch (_) {
+      status.textContent = 'Bạn có thể chọn thông tin và sao chép thủ công.';
+    }
+  });
+});
+</script>
+<script defer th:src="@{/assets/js/mens-qr-v12.js}"></script>
+</body>
+</html>

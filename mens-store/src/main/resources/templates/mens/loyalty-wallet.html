@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Điểm thưởng của tôi')}"></head>
+<body>
+<header th:replace="~{fragments :: header}"></header>
+<main class="container section mens-compact">
+  <div class="mens-kicker">MENS STORE / THÀNH VIÊN</div>
+  <h1>Ví điểm thưởng</h1>
+  <section class="panel mens-wallet">
+    <span>Điểm có thể sử dụng</span>
+    <strong th:text="${#numbers.formatInteger(pointsBalance,1,'POINT')}">0</strong>
+    <p>1 điểm = 500đ giảm giá · Sử dụng tối đa 20% giá trị đơn.</p>
+  </section>
+  <section class="mens-policy">
+    <h2>Cách tích điểm</h2>
+    <p>Mỗi 20.000đ thực trả của đơn đã giao và thanh toán thành công được cộng 1 điểm. Đơn hủy không được tích điểm; điểm đã dùng cho đơn hủy được hoàn lại.</p>
+    <p>Chọn số điểm muốn sử dụng tại bước thanh toán của đơn tiếp theo.</p>
+  </section>
+  <h2 class="mens-section-head">Lịch sử điểm</h2>
+  <div class="panel mens-history">
+    <p th:if="${pointEvents.isEmpty()}" class="muted">Bạn chưa có giao dịch điểm nào.</p>
+    <div class="mens-point-row" th:each="e : ${pointEvents}">
+      <div><b th:text="${e.eventType() == 'TICH_DIEM' ? 'Tích điểm sau giao hàng' : (e.eventType() == 'SU_DUNG' ? 'Dùng điểm giảm giá' : 'Hoàn điểm đơn hủy')}"></b>
+        <small th:text="${#temporals.format(e.time(),'dd/MM/yyyy HH:mm')}"></small></div>
+      <strong th:classappend="${e.delta() > 0 ? ' mens-positive' : ''}" th:text="${(e.delta() > 0 ? '+' : '') + e.delta() + ' điểm'}"></strong>
+    </div>
+  </div>
+  <a class="link" th:href="@{/tai-khoan/don-hang}">Xem đơn hàng của tôi</a>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

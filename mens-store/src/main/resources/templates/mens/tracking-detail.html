@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Theo dõi vận chuyển')}"></head>
+<body>
+<header th:replace="~{fragments :: header}"></header>
+<main class="container section mens-compact">
+  <div class="mens-kicker">MENS STORE / THEO DÕI ĐƠN</div>
+  <h1>Đơn hàng <span th:text="${shipment.code()}">MS...</span></h1>
+  <div class="panel mens-tracking-summary">
+    <div><span class="muted">Trạng thái hiện tại</span><h2 th:text="${shipment.state()}">Đang chuẩn bị hàng</h2></div>
+    <div><span class="muted">Ngày đặt</span><strong th:text="${#temporals.format(shipment.orderedAt(),'dd/MM/yyyy HH:mm')}"></strong></div>
+    <div><span class="muted">Dự kiến giao</span><strong th:text="${shipment.eta() != null ? #temporals.format(shipment.eta(),'dd/MM/yyyy HH:mm') : 'Đang cập nhật'}"></strong></div>
+    <div th:if="${shipment.carrier() != null and !shipment.carrier().isBlank()}"><span class="muted">Đơn vị vận chuyển</span><strong th:text="${shipment.carrier()}"></strong></div>
+    <div th:if="${shipment.carrierTracking() != null and !shipment.carrierTracking().isBlank()}"><span class="muted">Mã vận đơn</span><strong th:text="${shipment.carrierTracking()}"></strong></div>
+  </div>
+  <h2 class="mens-section-head">Tiến trình giao hàng</h2>
+  <ol class="mens-timeline">
+    <li th:each="e : ${shipment.events()}">
+      <span class="mens-dot"></span>
+      <div class="mens-event"><strong th:text="${e.label()}"></strong>
+        <time th:text="${#temporals.format(e.time(),'dd/MM/yyyy HH:mm')}"></time>
+        <p class="muted" th:if="${e.note() != null}" th:text="${e.note()}"></p>
+      </div>
+    </li>
+  </ol>
+  <p class="note">Thời gian giao chỉ là dự kiến của cửa hàng. Các mốc được ghi nhận khi quản trị cập nhật; chưa có đồng bộ thời gian thực với hãng vận chuyển.</p>
+  <a class="link" th:href="@{/san-pham}">← Tiếp tục mua sắm</a>
+  <!-- MENS_CARE_V1_TRACK -->
+  <a class="btn btn-outline" th:href="@{/theo-doi/{code}/{key}/cham-soc(code=${shipment.code()},key=${trackingKey})}">Hủy đơn / Trả hàng / Đánh giá</a>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

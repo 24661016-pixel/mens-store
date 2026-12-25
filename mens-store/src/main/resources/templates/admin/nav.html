@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<body>
+<nav th:fragment="adminnav" class="adminnav" aria-label="Khu vực quản lý cửa hàng MENS STORE">
+  <a th:href="@{/quan-tri}">Tổng quan / Đơn hàng</a>
+  <a th:href="@{/quan-tri/don-hang}">Quản lý đơn hàng</a>
+  <a th:href="@{/quan-tri/san-pham}">Quản lý sản phẩm</a>
+  <a th:href="@{/quan-tri/danh-muc}">Quản lý danh mục</a>
+  <a th:href="@{/quan-tri/tai-khoan}">Quản lý khách hàng</a>
+  <a th:href="@{/quan-tri/binh-luan}">Hỏi đáp sản phẩm</a>
+  <a th:href="@{/quan-tri/khuyen-mai}">Kế hoạch ưu đãi</a>
+  <a th:href="@{/quan-tri/ai}">Trợ lý cửa hàng</a>
+  <a th:href="@{/quan-tri/ho-tro-khach-hang}">Đánh giá &amp; trả hàng</a>
+  <form th:action="@{/dang-xuat}" method="post">
+    <button class="btn btn-small" type="submit">Đăng xuất quản trị</button>
+  </form>
+  <!-- MENS_AUTO_SHIPPING_V1_NAV -->
+  <a th:href="@{/quan-tri/cau-hinh-van-chuyen}">Vận chuyển tự động</a>
+</nav>
+</body>
+</html>

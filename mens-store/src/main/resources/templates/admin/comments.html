@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{admin/studio-layout :: head('Hỏi đáp về trang phục')}">  <!-- MENS-ADMIN-CLEAN-UI-V1 -->
+  
+  
+</head>
+<body>
+<div th:replace="~{admin/studio-nav :: shell}"></div>
+
+<main class="container section">
+  <span class="eyebrow">MENS STORE / HỎI ĐÁP SẢN PHẨM</span>
+  <h1>Duyệt câu hỏi và nhận xét của khách</h1>
+  
+  <div th:replace="~{fragments :: alerts}"></div>
+  <p class="note">Bình luận mới ở trạng thái chờ duyệt. Chọn “Hiển thị” để đưa nội dung lên trang sản phẩm. Nhận xét chưa hài lòng về trang phục vẫn là phản hồi hợp lệ, không tự coi là nội dung rác.</p>
+  <p class="note">Khi bạn bấm kiểm tra bằng AI, bình luận chỉ bị chuyển sang nội dung rác nếu kết quả xác định spam với độ tin cậy từ 90%. Bản ghi được giữ để xem lại và đổi trạng thái khi cần.</p>
+  <p class="alert" th:unless="${aiConfigured}">Kiểm tra bằng AI chưa sẵn sàng. Bạn vẫn có thể đọc, duyệt hoặc ẩn bình luận thủ công.</p>
+  <article class="panel" th:each="c : ${comments}" style="margin-bottom:18px">
+    <h3 th:text="${c.productName()}">Sản phẩm khách đang quan tâm</h3>
+    <p><b th:text="${c.author()}"></b> · <span th:text="${#temporals.format(c.createdAt(),'dd/MM/yyyy HH:mm')}"></span></p>
+    <p class="note">Trạng thái hiện tại: <span th:text="${commentStatusLabels[c.status()]}">Chờ duyệt</span></p>
+    <form method="post" th:action="@{/quan-tri/binh-luan/{id}/luu(id=${c.id()})}">
+      <label>Nội dung câu hỏi hoặc nhận xét
+        <textarea class="input" name="content" maxlength="1000" rows="3" required th:text="${c.content()}"></textarea>
+      </label>
+      <label>Cách hiển thị trên cửa hàng
+        <select name="status" class="input">
+          <option th:each="s : ${ {'CHO_DUYET','HIEN_THI','SPAM','AN'} }" th:value="${s}" th:text="${commentStatusLabels[s]}" th:selected="${s == c.status()}"></option>
+        </select>
+      </label>
+      <button class="btn btn-dark" type="submit">Lưu nội dung và trạng thái</button>
+    </form>
+    <div class="button-row">
+      <form method="post" th:action="@{/quan-tri/binh-luan/{id}/ai(id=${c.id()})}">
+        <button class="btn btn-outline" type="submit" th:disabled="${!aiConfigured}">Kiểm tra nội dung rác bằng AI</button>
+      </form>
+      <form method="post" th:action="@{/quan-tri/binh-luan/{id}/xoa(id=${c.id()})}">
+        <button class="btn btn-outline" type="submit">Ẩn khỏi trang sản phẩm</button>
+      </form>
+    </div>
+  </article>
+  <p class="empty" th:if="${comments.isEmpty()}">Chưa có câu hỏi hoặc nhận xét. Khi khách đăng nhập và gửi bình luận ở trang chi tiết trang phục, nội dung sẽ xuất hiện tại đây để duyệt.</p>
+</main>
+
+</body>
+</html>
+<!-- MS_STUDIO_V13 -->

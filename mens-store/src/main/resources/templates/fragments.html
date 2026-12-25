@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#202326">
+    <meta name="description" content="MENS STORE — Áo thun, sơ mi, polo, quần nam, áo khoác và phụ kiện cho phong cách mỗi ngày.">
+    <title th:text="${title} + ' | MENS STORE'">MENS STORE · Thời trang nam</title>
+    <link rel="stylesheet" th:href="@{/assets/css/style.css}">
+    <link rel="stylesheet" th:href="@{/assets/css/size-guide.css}">
+    <link rel="stylesheet" th:href="@{/assets/css/size-picker.css}">
+    <link rel="stylesheet" th:href="@{/assets/css/purchase-flow.css}">
+  <link rel="stylesheet" th:href="@{/assets/css/admin-center.css}">
+    <link rel="stylesheet" th:href="@{/assets/css/direct-buy.css}">
+    <link rel="stylesheet" th:href="@{/assets/css/stock-display.css}">
+    <link rel="stylesheet" th:href="@{/assets/css/buy-now-size-table.css}">
+    <link rel="stylesheet" th:href="@{/assets/css/size-in-purchase-panel.css}">
+    <link rel="stylesheet" th:href="@{/assets/css/mens-commerce.css}">
+    <link rel="stylesheet" th:href="@{/assets/css/mens-care.css}">
+    <link rel="stylesheet" th:href="@{/assets/css/storefront14.css}">
+</head>
+<body>
+<header th:fragment="header" class="store-header">
+    <div class="topbar">MENS STORE · THỜI TRANG NAM · Đơn giản. Dễ mặc. Dễ phối.</div>
+    <div class="container nav">
+        <a class="logo" th:href="@{/}" aria-label="MENS STORE — Trang chủ">
+            <span class="logo-symbol" aria-hidden="true">M</span> MENS <span>STORE</span>
+            <small>THỜI TRANG NAM</small>
+        </a>
+        <nav class="links" aria-label="Khám phá MENS STORE">
+            <a th:href="@{/}">Trang chủ</a>
+            <a th:href="@{/san-pham}">Bộ sưu tập</a>
+            <a th:each="c : ${categories}" th:if="${c.code() == 'AO_THUN' or c.code() == 'SO_MI'}" th:href="@{/san-pham(danh_muc=${c.id()})}" th:text="${c.name()}">Danh mục</a>
+            <a th:href="@{/quan-tri}">Quản trị</a>
+            <a th:href="@{/lien-he}">Liên hệ</a>
+        </nav>
+        <div class="account-links">
+        <!-- MENS_COMMERCE_ADDON_V1_NAV -->
+        <a th:href="@{/theo-doi}">Tra cứu đơn hàng</a>
+        <a th:if="${customerLoggedIn}" th:href="@{/tai-khoan/diem-thuong}">Điểm thưởng</a>
+
+            <a th:if="${!customerLoggedIn and !adminLoggedIn}" th:href="@{/tai-khoan/dang-nhap}">Đăng nhập</a>
+            <a th:if="${!customerLoggedIn and !adminLoggedIn}" th:href="@{/tai-khoan/dang-ky}">Đăng ký</a>
+            <a class="mens-account-with-avatar" th:if="${customerLoggedIn}" th:href="@{/tai-khoan}">
+                <!-- MENS_NAV_AVATAR_V1 -->
+                <span class="mens-nav-avatar" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-4 3-6 7-6s7 2 7 6"/></svg>
+                    <img th:src="@{/tai-khoan/anh-dai-dien.png}" alt="" width="28" height="28" onerror="this.style.display='none'">
+                </span>
+                <span>Tài khoản của tôi</span>
+            </a>
+            <a th:if="${adminLoggedIn}" th:href="@{/quan-tri}">Quản trị viên</a>
+            <form th:if="${customerLoggedIn or adminLoggedIn}" th:action="@{/dang-xuat}" method="post">
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                <button type="submit">Đăng xuất</button>
+            </form>
+        </div>
+        <a class="cartpill" th:href="@{/gio-hang}" aria-label="Mở giỏ hàng MENS STORE">Giỏ hàng <b th:text="${cartCount}">0</b></a>
+    </div>
+</header>
+
+<div th:fragment="alerts" class="container alerts">
+    <div class="alert bad" role="status" th:if="${param['phien-het-han'] != null}">Phiên tài khoản trước đã kết thúc. Bạn có thể tiếp tục mua hàng không cần đăng nhập. Hãy chọn lại sản phẩm.</div>
+    <div th:if="${message}" class="alert good" role="status" th:text="${message}">Đã cập nhật thông tin MENS STORE.</div>
+    <div th:if="${error}" class="alert bad" role="alert" th:text="${error}">Vui lòng kiểm tra lại thông tin.</div>
+</div>
+
+<article th:fragment="card(p)" class="product-card">
+    <a class="product-pic" th:href="@{/san-pham/{id}(id=${p.id()})}">
+        <img th:src="${#strings.startsWith(p.image(), '/') ? p.image() : '/' + p.image()}" th:alt="${p.name()}" loading="lazy">
+        <span th:if="${p.featured()}" class="featured-tag">MENS STORE CHỌN</span>
+    </a>
+    <div class="product-text">
+        <p class="category-label" th:text="${p.categoryName()}">Danh mục thời trang</p>
+        <a class="product-name" th:href="@{/san-pham/{id}(id=${p.id()})}" th:text="${p.name()}">Trang phục MENS STORE</a>
+        <p class="description" th:text="${p.description()}">Khám phá chất liệu, phom dáng và gợi ý phối đồ.</p>
+        <div class="product-bottom">
+            <strong class="price" th:text="${#numbers.formatInteger(p.price(),1,'POINT') + ' ₫'}">0 ₫</strong>
+            <small class="ms-stock" th:classappend="${p.stock() <= 0 ? 'ms-stock-out' : (p.stock() <= 10 ? 'ms-stock-low' : 'ms-stock-ok')}" th:text="${p.stock() <= 0 ? 'Hết hàng' : (p.stock() <= 10 ? 'Sắp hết – chỉ còn ' + p.stock() + ' sản phẩm' : 'Còn ' + p.stock() + ' sản phẩm trong kho')}">Tồn kho</small>
+        </div>
+        <a class="btn btn-dark block" th:if="${p.stock() > 0}" th:href="@{/san-pham/{id}(id=${p.id()})}">Mua ngay</a>
+        <button type="button" class="btn btn-dark block" th:unless="${p.stock() > 0}" disabled>Tạm hết hàng</button>
+    </div>
+</article>
+
+<footer th:fragment="footer" class="footer">
+    <div class="container footer-flex">
+        <div>
+            <a th:href="@{/}" class="footer-logo">MENS <span>STORE</span></a>
+            <p>Đồ nam cho ngày đi học, đi làm và cuối tuần. Kết hợp áo, quần và phụ kiện để tạo phong cách của riêng bạn.</p>
+        </div>
+        <div>
+            <b>Khám phá tủ đồ</b>
+            <p><a th:href="@{/san-pham}">Toàn bộ bộ sưu tập</a></p>
+            <p th:each="c : ${categories}" th:if="${c.code() == 'AO_KHOAC' or c.code() == 'PHU_KIEN'}"><a th:href="@{/san-pham(danh_muc=${c.id()})}" th:text="${c.name()}">Danh mục</a></p>
+        </div>
+        <div>
+            <b>Mua sắm cùng MENS STORE</b>
+            <p><a th:href="@{/#size-guide}">Hướng dẫn chọn phom và kích cỡ</a></p>
+            <p><a th:href="@{/tai-khoan/don-hang}">Theo dõi đơn hàng của tôi</a></p>
+            <p><a th:href="@{/tra-cuu-don}">Tra cứu không cần đăng nhập</a></p>
+            <p><a th:href="@{/tro-ly}">Trợ lý phối đồ</a></p>
+        </div>
+    </div>
+    <div class="container footer-bottom"><a th:replace="~{fragments :: support}"></a>
+        <span th:text="${'© ' + #temporals.format(todayInVietnam, 'yyyy') + ' MENS STORE.'}">MENS STORE</span>
+        <span>THỜI TRANG NAM · VIỆT NAM</span>
+    </div>
+</footer>
+<a th:fragment="support" th:href="@{/lien-he}">Liên hệ cửa hàng</a>
+<nav th:fragment="homeHeader" class="navbar navbar-expand-lg navbar-dark navbar-custom">
+    <div class="container">
+        <a class="navbar-brand brand" th:href="@{/}">MENS <span>STORE.</span></a>
+
+        <button class="navbar-toggler border-0" type="button"
+                data-bs-toggle="collapse" data-bs-target="#mainNavbar"
+                aria-controls="mainNavbar" aria-expanded="false" aria-label="Mở menu">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="mainNavbar">
+            <ul th:replace="~{fragments :: homeMenu}"></ul>
+
+            <div class="search-box">
+                <input type="search" id="productSearch" maxlength="100" placeholder="Tìm áo thun, sơ mi, quần jeans..." aria-label="Tìm sản phẩm">
+                <i class="bi bi-search"></i>
+            </div>
+        </div>
+
+        <div class="nav-tools">
+            <button type="button" class="account-open" id="openAccountModal" th:if="${!customerLoggedIn and !adminLoggedIn}"
+                    aria-label="Đăng nhập hoặc đăng ký" aria-controls="accountModal">
+                <i class="bi bi-person-circle"></i>
+                <span id="accountButtonLabel">Tài khoản</span>
+            </button>
+            <a class="account-open" th:if="${adminLoggedIn}" th:href="@{/quan-tri}" aria-label="Trang quản trị"><i class="bi bi-person-check"></i><span>Quản trị</span></a>
+            <a class="account-open" th:if="${customerLoggedIn}" th:href="@{/tai-khoan}" aria-label="Tài khoản của tôi">
+                <!-- MENS_NAV_AVATAR_V1 -->
+                <span class="mens-nav-avatar" aria-hidden="true">
+                    <i class="bi bi-person-check"></i>
+                    <img th:src="@{/tai-khoan/anh-dai-dien.png}" alt="" width="28" height="28" onerror="this.style.display='none'">
+                </span>
+                <span>Tài khoản</span>
+            </a>
+
+            <button type="button" class="cart-open" id="openCartButton"
+                    data-bs-toggle="offcanvas" data-bs-target="#cartOffcanvas" aria-label="Mở giỏ hàng">
+                <i class="bi bi-bag"></i>
+                <span class="cart-count" id="cartCountBadge" th:text="${cartCount}">0</span>
+            </button>
+        </div>
+    </div>
+</nav>
+<ul th:fragment="homeMenu" class="navbar-nav me-auto ms-lg-4">
+                <li class="nav-item"><a class="nav-link active" th:href="@{/}">Trang chủ</a></li>
+                <li class="nav-item"><a class="nav-link" th:href="@{/san-pham}">Sản phẩm</a></li>
+                <li class="nav-item"><a class="nav-link" href="#categories">Danh mục</a></li>
+                <li class="nav-item" th:unless="${customerLoggedIn}"><a class="nav-link" th:href="@{/quan-tri}"><i class="bi bi-shield-lock"></i> Quản trị</a></li>
+                <li class="nav-item"><a class="nav-link" th:href="@{/tro-ly}" href="/tro-ly">Gợi ý phối đồ</a></li>
+                <li class="nav-item"><a class="nav-link" th:href="@{/lien-he}">Liên hệ</a></li>
+            </ul>
+<footer th:fragment="homeFooter" class="footer">
+    <div class="footer-main">
+        <div>
+            <a class="footer-logo" th:href="@{/}">MENS <span>STORE.</span></a>
+            <p>Thời trang nam hiện đại, dễ mặc và dễ phối cho nhịp sống mỗi ngày.</p><small class="photo-disclaimer">Hình ảnh sản phẩm là ảnh minh họa theo mô tả mẫu.</small>
+        </div>
+        <div>
+            <h5>KHÁM PHÁ</h5>
+            <a th:href="@{/}">Trang chủ</a>
+            <a href="#categories">Danh mục</a>
+            <a href="#product-list">Sản phẩm</a>
+        </div>
+        <div>
+            <h5>HỖ TRỢ</h5>
+            <a href="#size-guide">Hướng dẫn chọn size</a>
+            <a href="#shipping">Thông tin giao hàng</a>
+            <a href="#contact">Hướng dẫn mua sắm</a>
+        </div>
+        <div>
+            <h5>MENS STORE</h5>
+            <a th:href="@{/tai-khoan}">Tài khoản của tôi</a>
+            <a th:unless="${customerLoggedIn}" th:href="@{/quan-tri}">Đăng nhập quản trị</a>
+            <a th:href="@{/tai-khoan/don-hang}">Đơn hàng của tôi</a>
+            <a th:href="@{/tro-ly}">Trợ lý mua sắm</a>
+        </div>
+    </div>
+    <div class="footer-bottom"><a th:replace="~{fragments :: support}"></a>
+        <span th:text="${'© ' + #temporals.format(todayInVietnam, 'yyyy') + ' MENS STORE.'}">MENS STORE</span>
+        <span>THỜI TRANG NAM · VIỆT NAM</span>
+    </div>
+</footer>
+</body>
+</html>

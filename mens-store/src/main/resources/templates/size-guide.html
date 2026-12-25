@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<body>
+<section id="ms-size-guide" class="ms-size-guide" th:fragment="guide(g)" aria-labelledby="ms-size-title">
+  <div class="ms-size-kicker">MENS STORE / SIZE GUIDE</div>
+  <h2 id="ms-size-title" th:text="${g.title()}">Bảng size</h2>
+  <p class="ms-size-intro" th:text="${g.introduction()}"></p>
+  <div class="ms-size-table-wrap" tabindex="0" role="region" aria-label="Bảng kích cỡ sản phẩm">
+    <table class="ms-size-table">
+      <caption class="ms-size-caption" th:text="${g.reference() ? 'Gợi ý theo số đo cơ thể (cm)' : 'Thông số cần đối chiếu'}"></caption>
+      <thead><tr><th scope="col" th:each="column : ${g.columns()}" th:text="${column}"></th></tr></thead>
+      <tbody><tr th:each="row : ${g.rows()}">
+        <th scope="row" th:text="${row[0]}"></th>
+        <td th:each="cell, stat : ${row}" th:if="${!stat.first}" th:text="${cell}"></td>
+      </tr></tbody>
+    </table>
+  </div>
+  <div class="ms-size-tip"><strong>Cách chọn vừa người</strong><p th:text="${g.tip()}"></p></div>
+  <p class="ms-size-disclaimer" th:if="${g.reference()}">Bảng số đo minh họa để tham khảo, không phải số đo đã xác nhận của mẫu hoặc size đang có hàng. Nếu giữa hai size, hãy đối chiếu phom và số đo thực tế của cửa hàng.</p>
+  <p class="ms-size-note">Chọn size trực tiếp ở phần mua hàng phía trên. Size được lưu theo từng sản phẩm trong giỏ và đơn. Cửa hàng xác nhận size thực tế trước khi giao.</p>
+</section>
+</body>
+</html>

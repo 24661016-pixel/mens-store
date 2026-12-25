@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Tra cứu đơn hàng')}"></head>
+<body>
+<header th:replace="~{fragments :: header}"></header>
+<main class="container section mens-compact">
+  <div class="mens-kicker">MENS STORE</div>
+  <h1>Tra cứu đơn hàng</h1>
+  <p class="muted">Nhập mã đơn và mã tra cứu được cấp khi đặt hàng.</p>
+  <form class="panel mens-search" method="post" th:action="@{/theo-doi}">
+    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+    <p class="alert bad" th:if="${trackingError}" th:text="${trackingError}"></p>
+    <label>Mã đơn hàng
+      <input name="orderCode" class="input" maxlength="64" required autocomplete="off" placeholder="MS...">
+    </label>
+    <label>Mã tra cứu riêng
+      <input name="accessKey" class="input" maxlength="64" required autocomplete="off" placeholder="Mã bảo mật nhận khi đặt hàng">
+    </label>
+    <button class="btn btn-orange block" type="submit">Xem tình trạng đơn</button>
+  </form>
+  <p class="note">Nếu đang đăng nhập, bạn cũng có thể mở đơn trong mục Tài khoản của tôi. Không chia sẻ mã tra cứu cho người khác.</p>
+
+  <!-- mens-guest-lookup-entry -->
+  <p class="note">Không có mã tra cứu bảo mật?
+    <a class="link" th:href="@{/tra-cuu-don}">Tra cứu bằng mã đơn và số điện thoại</a>.
+  </p>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

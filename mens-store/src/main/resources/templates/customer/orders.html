@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Đơn hàng của tôi')}"></head>
+<body>
+<header th:replace="~{fragments :: header}"></header>
+<section class="page-heading">
+  <div class="container">
+    <span class="eyebrow">MENS STORE / TÀI KHOẢN</span>
+    <h1>Những đơn hàng của bạn</h1>
+    <p>Xem lại trang phục đã đặt, tiến trình xử lý và thông tin thanh toán của từng đơn.</p>
+  </div>
+</section>
+<main class="container section">
+  <div class="empty" th:if="${orders.isEmpty()}">
+    <h2>Bạn chưa đặt đơn nào tại MENS STORE</h2>
+    <p>Khám phá áo, quần và phụ kiện hoặc tiếp tục với những món đồ đang lưu trong giỏ hàng.</p>
+    <div class="button-row" style="justify-content:center">
+      <a class="btn btn-orange" th:href="@{/san-pham}">Khám phá trang phục</a>
+      <a class="btn btn-outline" th:href="@{/gio-hang}">Mở giỏ hàng của tôi</a>
+    </div>
+  </div>
+  <div class="panel tablewrap" th:unless="${orders.isEmpty()}">
+    <table>
+      <thead>
+      <tr>
+        <th>Mã đơn MENS STORE</th>
+        <th>Ngày đặt</th>
+        <th>Tổng tiền</th>
+        <th>Trạng thái đơn</th>
+        <th>Thanh toán</th>
+        <th>Xem đơn</th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr th:each="o : ${orders}">
+        <td th:text="${o.code()}"></td>
+        <td th:text="${#temporals.format(o.createdAt(),'dd/MM/yyyy HH:mm')}"></td>
+        <td th:text="${#numbers.formatInteger(o.total(),1,'POINT') + ' ₫'}"></td>
+        <td><span class="badge" th:text="${orderStatusLabels[o.status()] ?: 'Đang cập nhật'}">Đang cập nhật</span></td>
+        <td th:text="${paymentStatusLabels[o.paymentStatus()] ?: 'Đang cập nhật'}">Đang cập nhật</td>
+        <td><a class="link" th:href="@{/tai-khoan/don-hang/{code}(code=${o.code()})}">Chi tiết và thanh toán →</a>
+          <!-- MENS_CARE_V1_ORDER_LINK -->
+          <a class="link" style="display:block;margin-top:8px" th:href="@{/tai-khoan/don-hang/{code}/cham-soc(code=${o.code()})}">Hủy / Trả hàng / Đánh giá</a></td>
+      </tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="note" th:unless="${orders.isEmpty()}">Mở chi tiết để xem các mẫu đã mua, địa chỉ nhận hàng và mã QR của đơn chuyển khoản đang chờ thanh toán.</p>
+  <p><a class="link" th:href="@{/tai-khoan}">← Về tài khoản MENS STORE</a></p>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

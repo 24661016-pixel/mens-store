@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{admin/studio-layout :: head('Tự động vận chuyển')}">  <!-- MENS-ADMIN-CLEAN-UI-V1 -->
+  
+  
+</head>
+<body>
+<div th:replace="~{admin/studio-nav :: shell}"></div>
+
+<main class="container section">
+  <span class="eyebrow">MENS STORE / QUẢN TRỊ ĐƠN HÀNG</span>
+  <h1>Cấu hình vận chuyển tự động</h1>
+  
+  <div th:replace="~{fragments :: alerts}"></div>
+  <section class="panel" style="max-width:820px">
+    <h2>Đơn vị vận chuyển mặc định</h2>
+    <form method="post" th:action="@{/quan-tri/cau-hinh-van-chuyen}" style="display:grid;gap:16px;max-width:650px">
+      <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+      <label for="shipping-provider"><strong>Chọn đối tác dự kiến</strong></label>
+      <select id="shipping-provider" name="provider" class="input" required>
+        <option value="NONE" th:selected="${shippingPolicy.provider() == 'NONE'}">Chưa chọn đơn vị</option>
+        <option value="GHN" th:selected="${shippingPolicy.provider() == 'GHN'}">Giao Hàng Nhanh (GHN)</option>
+        <option value="GHTK" th:selected="${shippingPolicy.provider() == 'GHTK'}">Giao Hàng Tiết Kiệm (GHTK)</option>
+        <option value="VIETTEL_POST" th:selected="${shippingPolicy.provider() == 'VIETTEL_POST'}">Viettel Post</option>
+      </select>
+      <label style="display:flex;gap:12px;align-items:center">
+        <input type="checkbox" name="enabled" value="true" th:checked="${shippingPolicy.enabled()}">
+        <span>Cho phép tự gán đơn vị dự kiến sau khi đơn được xác nhận</span>
+      </label>
+      <button type="submit" class="btn btn-orange">Lưu cấu hình</button>
+    </form>
+  </section>
+  <section class="panel" style="max-width:820px;margin-top:22px">
+    <h2>Ki&#7875;m tra ph&#226;n c&#244;ng v&#7853;n chuy&#7875;n</h2>
+    <p th:if="${!shippingPolicy.enabled()}"><strong>Ch&#432;a b&#7853;t t&#7921; &#273;&#7897;ng.</strong> H&#227;y ch&#7885;n &#273;&#417;n v&#7883; v&#224; l&#432;u c&#7845;u h&#236;nh &#7903; ph&#237;a tr&#234;n.</p>
+    <p th:if="${shippingPolicy.enabled()}">T&#7921; &#273;&#7897;ng &#273;ang b&#7853;t. H&#7879; th&#7889;ng qu&#233;t m&#7895;i 60 gi&#226;y, k&#7875; c&#7843; &#273;&#417;n &#273;&#227; chuy&#7875;n sang <strong>&#272;ang giao</strong>.</p>
+    <p><strong>&#272;&#417;n &#273;&#7911; &#273;i&#7873;u ki&#7879;n ch&#432;a &#273;&#432;&#7907;c g&#225;n h&#227;ng:</strong> <span th:text="${shippingPendingCount}">0</span></p>
+    <form method="post" th:action="@{/quan-tri/cau-hinh-van-chuyen/chay-ngay}">
+      <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+      <button class="btn btn-orange" type="submit" th:disabled="${!shippingPolicy.enabled()}">Ph&#226;n c&#244;ng ngay</button>
+    </form>
+    <p class="note">Ch&#7881; g&#225;n <strong>h&#227;ng d&#7921; ki&#7871;n</strong>, kh&#244;ng t&#7841;o m&#227; v&#7853;n &#273;&#417;n th&#7853;t. M&#227; &#273;&#417;n MENS STORE &#273;&#227; &#273;&#432;&#7907;c sinh t&#7921; &#273;&#7897;ng khi kh&#225;ch &#273;&#7863;t h&#224;ng.</p>
+  </section>
+  <section class="panel" style="max-width:820px;margin-top:22px">
+    <h2>Quy trình tự động</h2>
+    <ol>
+      <li>Khách đặt hàng: mã đơn <strong>MS...</strong> được tạo tự động và lưu trong MySQL.</li>
+      <li>Admin xác nhận đơn: hệ thống đưa hãng đã chọn vào mục <strong>đơn vị dự kiến</strong>, trong khoảng một phút.</li>
+      <li>Khi có vận đơn thật từ hãng, Admin nhập mã vận đơn để khách tra cứu chính xác.</li>
+      <li>Trạng thái đang giao và hoàn tất chỉ cập nhật khi đã có bằng chứng vận chuyển thực tế.</li>
+    </ol>
+    <p class="note">Chế độ này <strong>chưa gửi đơn tới GHN/GHTK/Viettel Post</strong>, không tạo mã vận đơn hãng hoặc tự tính phí giao hàng. Việc đặt vận chuyển thực tế cần API token, thông tin kho, địa chỉ chuẩn hóa và trọng lượng/kích thước kiện.</p>
+    <p class="note">Chỉ xử lý đơn đã xác nhận hoặc đang giao chưa có hãng/mã vận đơn. Không ghi đè hãng hoặc mã do Admin nhập; không áp dụng cho đơn hủy hoặc hoàn tất.</p>
+  </section>
+</main>
+
+</body>
+</html>
+<!-- MS_STUDIO_V13 -->

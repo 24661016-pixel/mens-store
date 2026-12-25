@@ -9,7 +9,7 @@ for p in sorted(src.rglob('*')):
     key=p.relative_to(src)
     suffix=p.suffix
     if key.parts[0]=='src':
-        if suffix not in {'.java','.properties','.html','.css','.js','.svg','.woff','.woff2','.tsv','.sql','.xlsx'} and p.name!='LICENSE': continue
+        if suffix not in {'.java','.properties','.html','.css','.js','.svg','.woff','.woff2','.tsv','.sql','.xlsx'} and p.name not in ("LICENSE","Chart-LICENSE.md","Jakarta-LICENSE.txt"): continue
         if suffix=='.properties' and p.name!='application.properties': continue
         if suffix=='.sql' and p.name!='data.sql':continue
         if suffix=='.xlsx' and key.parts[3]!='reports':continue

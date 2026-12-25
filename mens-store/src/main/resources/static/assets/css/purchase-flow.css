@@ -1,0 +1,22 @@
+/* MENS STORE: isolated product, cart and checkout styles */
+.purchase-add-box{padding:22px;margin:20px 0;border:1px solid #e5ded5;border-radius:18px;background:#fff;box-shadow:0 8px 28px #20232608}
+.purchase-kicker{font-size:11px;font-weight:800;letter-spacing:.12em;color:#ac5f39;margin:0 0 7px}
+.purchase-add-box h2{font-size:21px;margin:0 0 12px}
+.purchase-add-box .buy-form{display:flex;align-items:end;gap:12px;margin:16px 0}
+.purchase-add-box .buy-form .btn{flex:1;min-height:46px}
+.purchase-add-box .buy-form label{min-width:84px;max-width:105px}
+.purchase-add-box .buy-form input{width:100%}
+.purchase-note{font-size:13px;line-height:1.5;color:#5a625c;background:#f4f0e9;border-radius:10px;padding:12px}
+.purchase-links{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:15px}
+.purchase-steps{display:flex;align-items:center;gap:10px;margin:0 0 26px;padding:14px;border:1px solid #e5ded5;border-radius:15px;background:#fff;flex-wrap:wrap}
+.purchase-step{display:flex;align-items:center;gap:9px;flex:1;min-width:155px;padding:10px 12px;border-radius:10px;font-size:13px;font-weight:700;color:#747972}
+.purchase-step b{display:grid;place-items:center;flex:0 0 28px;height:28px;background:#eeeae3;border-radius:50%;color:#424846}
+.purchase-step.is-current{background:#f5e9dc;color:#6d3c23}
+.purchase-step.is-current b{background:#bd693d;color:#fff}
+.purchase-cart .panel,.purchase-checkout .panel{border-radius:18px}
+.purchase-cart .cart-row>img{width:93px;height:100px;object-fit:cover}
+.purchase-cart .order-box,.purchase-checkout .order-box{box-shadow:0 10px 32px #2023260d}
+.purchase-primary{min-height:48px;font-weight:800;text-align:center}
+.purchase-checkout .payment-method{border:1px solid #eadbd0;background:#faf6f1}
+.purchase-checkout .payment-method input[type=radio]{accent-color:#b9663f}
+@media(max-width:760px){.purchase-add-box{padding:15px}.purchase-steps{gap:4px;padding:8px}.purchase-step{min-width:110px;padding:8px;font-size:11px}.purchase-cart .cart-row>img{width:64px;height:76px}.purchase-links{gap:10px}.purchase-add-box .buy-form .btn{min-width:0;white-space:normal}}

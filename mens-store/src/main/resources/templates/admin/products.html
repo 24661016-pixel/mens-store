@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{admin/studio-layout :: head('Quản lý sản phẩm thời trang nam')}">  <!-- MENS-ADMIN-CLEAN-UI-V1 -->
+  
+  
+</head>
+<body>
+<div th:replace="~{admin/studio-nav :: shell}"></div>
+
+<div th:replace="~{fragments :: alerts}"></div>
+<main class="container section admin-catalog">
+  <span class="eyebrow">MENS STORE / SẢN PHẨM</span>
+  <h1 class="admin-title">Quản lý sản phẩm</h1><section th:replace="~{admin/studio-layout :: filters('/quan-tri/san-pham')}"></section>
+<div class="msiv5-entry"><!-- MS-INVENTORY-INTAKE-V5-2026-12 --><a style="display:inline-block;margin:12px 0;padding:10px 14px;border-radius:10px;background:#a85d37;color:#fff;text-decoration:none;font-weight:700" th:href="@{/quan-tri/nhap-kho}">Nhập kho chi tiết từng sản phẩm / size</a></div>
+    <!-- MENS_SIZE_STOCK_V1 -->
+    <p><a class="btn btn-orange" th:href="@{/quan-tri/ton-kho-size}">Quản lý tồn kho theo từng size</a></p>
+
+  
+  
+  <div class="admin-actions">
+    <h2>Danh sách sản phẩm</h2>
+    <a class="btn btn-orange" th:href="@{/quan-tri/san-pham/them}">+ Thêm sản phẩm</a>
+  </div>
+  <p class="note">Ẩn sản phẩm sẽ giữ nguyên dữ liệu. Chỉ xóa vĩnh viễn sản phẩm chưa có đơn hàng, giỏ hàng hoặc bình luận. Khi hiển thị lại, danh mục cũng phải được bật.</p>
+  <div class="panel tablewrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Ảnh sản phẩm</th><th>Mã mẫu</th><th>Tên sản phẩm</th><th>Danh mục</th>
+          <th>Giá bán</th><th>Tồn kho</th><th>Trạng thái mẫu</th><th>Quản lý</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr th:each="p : ${products}">
+          <td><img class="table-img" th:src="${#strings.startsWith(p.image(), '/') ? p.image() : '/' + p.image()}" th:alt="${p.name()}" alt="Ảnh sản phẩm thời trang"></td>
+          <td th:text="${p.sku()}">Mã sản phẩm</td>
+          <td th:text="${p.name()}">Tên trang phục</td>
+          <td th:text="${p.categoryName()}">Danh mục trang phục</td>
+          <td th:text="${#numbers.formatInteger(p.price(),3,'POINT') + '₫'}">0₫</td>
+          <td class="ms-admin-stock"><strong th:text="${p.stock()}">0</strong><br><small class="ms-stock" th:classappend="${p.stock() <= 0 ? 'ms-stock-out' : (p.stock() <= 10 ? 'ms-stock-low' : 'ms-stock-ok')}" th:text="${p.stock() <= 0 ? 'Hết hàng' : (p.stock() <= 10 ? 'Sắp hết – chỉ còn ' + p.stock() + ' sản phẩm' : 'Còn ' + p.stock() + ' sản phẩm trong kho')}">Tồn kho</small></td>
+          <td><span class="admin-state" th:classappend="${p.active() ? 'is-active' : 'is-hidden'}" th:text="${p.active() ? 'Đang hoạt động' : 'Đã ẩn'}">Trạng thái</span></td>
+          <td class="admin-row-actions">
+            <a class="btn btn-small btn-outline" th:href="@{/quan-tri/san-pham/{id}/sua(id=${p.id()})}">Sửa</a>
+            <form method="post" th:action="@{/quan-tri/san-pham/{id}/trang-thai(id=${p.id()})}">
+              <input type="hidden" name="active" th:value="${!p.active()}">
+              <button class="btn btn-small" type="submit" th:text="${p.active()?'Ẩn sản phẩm':'Hiện sản phẩm'}">Đổi trạng thái</button>
+            </form>
+            <form method="post" th:action="@{/quan-tri/san-pham/{id}/xoa(id=${p.id()})}" onsubmit="return confirm('Xóa vĩnh viễn sản phẩm này?');">
+              <button class="btn btn-small admin-delete" type="submit">Xóa</button>
+            </form>
+          </td>
+        </tr>
+        <tr th:if="${products.isEmpty()}">
+          <td colspan="8">Cửa hàng chưa có sản phẩm. Chọn “Thêm mẫu mới” để nhập tên trang phục, ảnh, giá bán và tồn kho đầu tiên.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+<nav th:replace="~{admin/studio-layout :: pages('/quan-tri/san-pham')}"></nav></main>
+
+</body>
+</html>
+<!-- MS_STUDIO_V13 -->

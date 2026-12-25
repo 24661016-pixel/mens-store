@@ -1,0 +1,1190 @@
+
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#171a1c">
+    <meta name="_csrf" th:content="${_csrf.token}">
+    <meta name="_csrf_header" th:content="${_csrf.headerName}">
+    <meta name="description" content="MENS STORE - Áo thun, sơ mi, polo, quần nam, áo khoác và phụ kiện cho nhịp sống mỗi ngày.">
+    <title>MENS STORE | Thời trang nam</title>
+
+    <link href="/vendor/bootstrap/bootstrap.min.css" rel="stylesheet">
+    <link href="/vendor/bootstrap-icons/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --ink: #202326;
+            --paper: #f5f3ef;
+            --muted: #777b7b;
+            --line: #e5e1da;
+            --accent: #d47d4b;
+            --accent-dark: #ad5b32;
+            --accent-soft: #f6e9df;
+            --radius: 17px;
+            --shadow: 0 16px 42px rgba(28,29,28,.08);
+        }
+
+        * { box-sizing: border-box; }
+        html { scroll-behavior: smooth; scroll-padding-top: 100px; }
+        body {
+            margin: 0;
+            color: var(--ink);
+            background: var(--paper);
+            font-family: "Be Vietnam Pro", Arial, sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+        a { text-decoration: none; }
+        button, input, select { font: inherit; }
+        button { cursor: pointer; }
+        img { display: block; max-width: 100%; }
+        [hidden] { display: none !important; }
+
+        .topline {
+            min-height: 31px;
+            padding: 6px 5.5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 14px;
+            color: #d5d5d2;
+            background: #111416;
+            font-size: 10px;
+        }
+        .topline i { color: #e7a174; margin-right: 6px; }
+        .topline-right { display: flex; gap: 20px; }
+
+        .navbar-custom {
+            position: sticky;
+            top: 0;
+            z-index: 1030;
+            min-height: 72px;
+            background: rgba(25,28,30,.97);
+            border-bottom: 1px solid rgba(255,255,255,.07);
+            box-shadow: 0 8px 24px rgba(20,22,22,.12);
+            backdrop-filter: blur(12px);
+        }
+        .navbar-custom .container { min-height: 72px; }
+        .brand {
+            color: #fff;
+            font: 800 25px "Manrope",sans-serif;
+            letter-spacing: -1.2px;
+            white-space: nowrap;
+        }
+        .brand:hover { color: #fff; }
+        .brand span, .footer-logo span { color: #e59a65; }
+        .navbar-custom .navbar-nav { gap: 5px; }
+        .navbar-custom .nav-link {
+            padding: 10px 13px !important;
+            color: #d0d1d0;
+            border-radius: 9px;
+            font-size: 12px;
+            font-weight: 600;
+            transition: .2s;
+        }
+        .navbar-custom .nav-link:hover,
+        .navbar-custom .nav-link.active {
+            color: #fff;
+            background: rgba(255,255,255,.09);
+        }
+        .nav-tools { display: flex; align-items: center; gap: 9px; }
+        .search-box { position: relative; width: min(245px,23vw); }
+        .search-box input {
+            width: 100%;
+            height: 40px;
+            padding: 0 39px 0 14px;
+            color: #fff;
+            background: rgba(255,255,255,.07);
+            border: 1px solid rgba(255,255,255,.2);
+            border-radius: 999px;
+            outline: none;
+            font-size: 11px;
+        }
+        .search-box input::placeholder { color: #aeb4b5; }
+        .search-box input:focus { border-color: #df9668; }
+        .search-box i {
+            position: absolute;
+            top: 50%;
+            right: 14px;
+            transform: translateY(-50%);
+            color: #c4c8c8;
+            pointer-events: none;
+        }
+        .account-open, .cart-open {
+            min-height: 40px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 0 13px;
+            color: #f2f3f2;
+            background: rgba(255,255,255,.07);
+            border: 1px solid rgba(255,255,255,.2);
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 700;
+            transition: .2s;
+        }
+        .account-open:hover, .cart-open:hover {
+            color: #fff;
+            background: rgba(212,125,75,.16);
+            border-color: #d58a60;
+        }
+        .cart-open {
+            position: relative;
+            width: 42px;
+            padding: 0;
+            border-radius: 50%;
+            font-size: 16px;
+        }
+        .cart-count {
+            position: absolute;
+            top: -5px;
+            right: -4px;
+            min-width: 19px;
+            height: 19px;
+            display: grid;
+            place-items: center;
+            padding: 0 4px;
+            color: white;
+            background: var(--accent);
+            border: 2px solid #202326;
+            border-radius: 99px;
+            font-size: 9px;
+            font-weight: 800;
+        }
+
+        .page-wrap {
+            width: min(1480px,100%);
+            margin: 0 auto;
+            padding: 25px clamp(16px,4vw,54px) 0;
+        }
+        .hero {
+            position: relative;
+            display: grid;
+            grid-template-columns: .88fr 1.12fr;
+            align-items: center;
+            gap: clamp(22px,3vw,42px);
+            min-height: 390px;
+            padding: clamp(24px,3.7vw,50px);
+            overflow: hidden;
+            color: #fff;
+            background: linear-gradient(112deg,#171a1c 0%,#24282a 52%,#393330 100%);
+            border: 1px solid rgba(255,255,255,.08);
+            border-radius: 22px;
+            box-shadow: 0 24px 58px rgba(23,25,25,.16);
+        }
+        .hero::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            height: 3px;
+            background: linear-gradient(90deg,transparent,#bc6b43 45%,#e5a174 72%,transparent);
+        }
+        .hero-copy { position: relative; z-index: 2; max-width: 480px; }
+        .eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            margin: 0 0 15px;
+            color: #efa977;
+            font-size: 9px;
+            font-weight: 800;
+            letter-spacing: 1.5px;
+        }
+        .eyebrow .dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #e89968;
+        }
+        .hero h1 {
+            margin: 0;
+            color: #fff;
+            font: 800 clamp(38px,4.6vw,64px)/1.02 "Manrope",sans-serif;
+            letter-spacing: -2.8px;
+        }
+        .hero h1 span { color: #eca071; }
+        .hero-desc {
+            margin: 13px 0 21px;
+            color: #d0d0cc;
+            font-size: 12px;
+            line-height: 1.7;
+        }
+        .hero-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 16px; }
+        .btn-shop {
+            display: inline-flex;
+            align-items: center;
+            gap: 13px;
+            padding: 13px 19px;
+            color: #fff;
+            background: linear-gradient(135deg,#e18a55,#bd673c);
+            border: 0;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 800;
+            transition: .2s;
+        }
+        .btn-shop:hover { color: #fff; transform: translateY(-2px); }
+        .hero-link { color: #e2ded9; font-size: 11px; font-weight: 700; }
+        .hero-link:hover { color: #f0ae80; }
+        .hero-visual {
+            position: relative;
+            z-index: 1;
+            min-width: 0;
+            height: clamp(240px,28vw,350px);
+            overflow: hidden;
+            background: #51453c;
+            border: 1px solid rgba(255,255,255,.22);
+            border-radius: 17px;
+        }
+        .hero-visual img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center;
+        }
+        .hero-photo-tag {
+            position: absolute;
+            z-index: 2;
+            left: 15px;
+            bottom: 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            padding: 10px 13px;
+            color: white;
+            background: rgba(25,28,29,.78);
+            border-radius: 10px;
+        }
+        .hero-photo-tag strong { font-size: 10px; }
+        .hero-photo-tag small { color: #dedbd5; font-size: 9px; }
+
+        .service-grid {
+            display: grid;
+            grid-template-columns: repeat(4,minmax(0,1fr));
+            gap: 12px;
+            margin: 19px 0 43px;
+        }
+        .service-card {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            min-width: 0;
+            padding: 14px 15px;
+            background: #fff;
+            border: 1px solid var(--line);
+            border-radius: 13px;
+            transition: .2s;
+        }
+        .service-card:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+        .service-icon {
+            flex-shrink: 0;
+            display: grid;
+            place-items: center;
+            width: 37px;
+            height: 37px;
+            color: var(--accent-dark);
+            background: var(--accent-soft);
+            border-radius: 10px;
+            font-size: 17px;
+        }
+        .service-card strong { display: block; font-size: 10px; font-weight: 800; }
+        .service-card small { display: block; margin-top: 3px; color: var(--muted); font-size: 9px; }
+
+        .section { margin-bottom: 44px; }
+        .section-heading {
+            display: flex;
+            align-items: end;
+            justify-content: space-between;
+            gap: 15px;
+            margin-bottom: 18px;
+        }
+        .section-kicker {
+            margin: 0 0 6px;
+            color: var(--accent-dark);
+            font-size: 9px;
+            font-weight: 800;
+            letter-spacing: 1.4px;
+        }
+        .section-title {
+            margin: 0;
+            color: #202326;
+            font: 800 clamp(22px,2.3vw,30px)/1.15 "Manrope",sans-serif;
+        }
+        .view-all {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            color: var(--accent-dark);
+            font-size: 10px;
+            font-weight: 800;
+        }
+        .category-grid {
+            display: grid;
+            grid-template-columns: repeat(4,minmax(0,1fr));
+            gap: 12px;
+        }
+        .category-card {
+            position: relative;
+            min-height: 125px;
+            padding: 17px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            overflow: hidden;
+            color: white;
+            background: linear-gradient(135deg,#24292b,#474a49);
+            border: 1px solid rgba(255,255,255,.12);
+            border-radius: 13px;
+            transition: .22s;
+        }
+        .category-card:first-child { grid-column: span 2; }
+        .category-card > div { padding-right: 20px; }
+        #contact .service-grid { grid-template-columns: repeat(3,minmax(0,1fr)); }
+        #contact .service-card small { display: block; line-height: 1.7; margin-top: 8px; }
+        .category-card:nth-child(2) { background: linear-gradient(135deg,#343b3d,#63645e); }
+        .category-card:nth-child(3) { background: linear-gradient(135deg,#372d28,#74513d); }
+        .category-card:nth-child(4) { background: linear-gradient(135deg,#273139,#53616a); }
+        .category-card:hover { color: white; transform: translateY(-3px); }
+        .category-number { color: #efb18a; font-size: 9px; font-weight: 800; }
+        .category-card h3 { margin: 15px 0 0; color: #fff; font: 800 18px "Manrope",sans-serif; }
+        .category-card p { margin: 4px 0 0; color: #d5d4d0; font-size: 10px; }
+        .category-arrow {
+            position: absolute;
+            right: 13px;
+            bottom: 13px;
+            display: grid;
+            place-items: center;
+            width: 27px;
+            height: 27px;
+            color: #efb18a;
+            background: rgba(255,255,255,.08);
+            border-radius: 50%;
+        }
+        .db-categories { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 12px; }
+        .category-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 11px;
+            color: #4e5555;
+            background: #fff;
+            border: 1px solid var(--line);
+            border-radius: 99px;
+            font-size: 10px;
+        }
+        .category-pill:hover, .category-pill.active {
+            color: #fff;
+            background: #252a2c;
+        }
+
+        .product-toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+        .product-count { color: var(--muted); font-size: 10px; }
+        .product-tools { display: flex; align-items: center; gap: 8px; }
+        .sort-select, .favorites-filter {
+            min-height: 35px;
+            padding: 7px 11px;
+            color: #4c5353;
+            background: white;
+            border: 1px solid var(--line);
+            border-radius: 9px;
+            font-size: 10px;
+        }
+        .favorites-filter { display: inline-flex; align-items: center; gap: 7px; font-weight: 700; }
+        .favorites-filter.active { color: white; background: #34383a; }
+        .favorites-filter span {
+            display: inline-grid;
+            place-items: center;
+            min-width: 17px;
+            height: 17px;
+            padding: 0 4px;
+            color: #8c4a2a;
+            background: var(--accent-soft);
+            border-radius: 99px;
+        }
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(4,minmax(0,1fr));
+            gap: 14px;
+        }
+        .product-card {
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            background: #fff;
+            border: 1px solid #e6e2dc;
+            border-radius: 13px;
+            transition: .22s;
+        }
+        .product-card:hover { transform: translateY(-3px); box-shadow: var(--shadow); }
+        .product-image { position: relative; overflow: hidden; aspect-ratio: 4/4.4; background: #e9e6df; }
+        .product-image img { width: 100%; height: 100%; object-fit: cover; }
+        .badge-hot {
+            position: absolute;
+            top: 9px;
+            left: 9px;
+            z-index: 2;
+            padding: 5px 8px;
+            color: white;
+            background: rgba(33,37,38,.88);
+            border-radius: 5px;
+            font-size: 8px;
+            font-weight: 800;
+        }
+        .wishlist-toggle {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            z-index: 3;
+            display: grid;
+            place-items: center;
+            width: 31px;
+            height: 31px;
+            color: #34393a;
+            background: rgba(255,255,255,.93);
+            border: 1px solid #e7e3de;
+            border-radius: 50%;
+        }
+        .wishlist-toggle.active { color: #d64e58; background: #fff5f5; }
+        .product-content { flex: 1; display: flex; flex-direction: column; padding: 12px; }
+        .product-title { min-height: 35px; margin: 0 0 7px; color: #292e30; font-size: 11px; font-weight: 700; line-height: 1.55; }
+        .product-meta { margin: 0 0 8px; color: #898d8b; font-size: 9px; }
+        .product-price { color: #b65b34; font-size: 15px; font-weight: 800; }
+        .product-actions { display: grid; grid-template-columns: .85fr 1.15fr; gap: 7px; margin-top: auto; padding-top: 11px; }
+        .btn-view, .btn-add-cart {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            min-height: 33px;
+            padding: 7px;
+            border-radius: 8px;
+            font-size: 9px;
+            font-weight: 800;
+        }
+        .btn-view { color: #33393a; background: white; border: 1px solid #d9d6d0; }
+        .btn-add-cart { color: white; background: #282d2f; border: 1px solid #282d2f; }
+        .btn-add-cart:hover { color: white; background: var(--accent-dark); }
+        .empty-products {
+            padding: 40px 18px;
+            color: var(--muted);
+            text-align: center;
+            background: white;
+            border: 1px dashed #d4cfc7;
+            border-radius: 13px;
+        }
+        .empty-products i { display: block; margin-bottom: 9px; color: #c1845f; font-size: 29px; }
+
+        .footer { margin-top: 48px; color: #c0c3c1; background: #171a1c; }
+        .footer-main {
+            display: grid;
+            grid-template-columns: 1.7fr 1fr 1fr 1fr;
+            gap: 25px;
+            padding: 37px clamp(18px,4vw,54px) 26px;
+        }
+        .footer-logo { display: inline-block; color: white; font: 800 23px "Manrope",sans-serif; }
+        .footer p { max-width: 250px; color: #999f9e; font-size: 10px; line-height: 1.8; }
+        .footer h5 { margin: 4px 0 13px; color: #e7a176; font-size: 10px; font-weight: 800; }
+        .footer a:not(.footer-logo) { display: block; margin: 10px 0; color: #c0c3c1; font-size: 10px; }
+        .footer a:hover { color: #efa977; }
+        .footer-bottom {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 9px;
+            padding: 14px clamp(18px,4vw,54px);
+            color: #929896;
+            border-top: 1px solid rgba(255,255,255,.09);
+            font-size: 9px;
+        }
+
+        /* Account modal: controlled by the script below, not by URL hash */
+        #accountModal {
+            position: fixed;
+            inset: 0;
+            z-index: 1060;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            overflow-y: auto;
+            padding: 18px;
+            background: rgba(12,15,16,.65);
+        }
+        #accountModal.show { display: flex !important; }
+        #accountModal .modal-dialog { width: min(100%,390px); max-width: 390px; margin: auto; }
+        #accountModal .modal-content {
+            width: 100%;
+            overflow: hidden;
+            background: #fff;
+            border: 0;
+            border-radius: 18px;
+            box-shadow: 0 25px 75px rgba(0,0,0,.25);
+        }
+        .account-modal-head {
+            padding: 23px 25px;
+            color: white;
+            background: linear-gradient(120deg,#1c2022,#42403b);
+        }
+        .account-modal-head .mini-brand { font: 800 20px "Manrope",sans-serif; }
+        .account-modal-head .mini-brand span { color: #e59a65; }
+        .account-modal-head p { margin: 7px 0 0; color: #d1d0ca; font-size: 11px; }
+        .account-modal .modal-body { padding: 22px 25px 24px; }
+        .account-switch {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 5px;
+            padding: 4px;
+            margin-bottom: 17px;
+            background: #f1efeb;
+            border-radius: 10px;
+        }
+        .account-switch button {
+            display: block;
+            padding: 9px;
+            color: #69706e;
+            background: transparent;
+            border: 0;
+            border-radius: 8px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+        .account-switch button.active { color: white; background: #303638; }
+        .account-form .form-label { margin-bottom: 5px; font-size: 10px; font-weight: 700; }
+        .account-form .form-control {
+            min-height: 41px;
+            border-color: #dedbd5;
+            border-radius: 9px;
+            font-size: 11px;
+            box-shadow: none;
+        }
+        .account-form .form-control:focus {
+            border-color: #d48a5f;
+            box-shadow: 0 0 0 3px rgba(212,125,75,.12);
+        }
+        .account-submit {
+            width: 100%;
+            min-height: 42px;
+            margin-top: 6px;
+            color: white;
+            background: linear-gradient(120deg,#d98750,#b96034);
+            border: 0;
+            border-radius: 9px;
+            font-size: 11px;
+            font-weight: 800;
+        }
+        .account-feedback {
+            padding: 9px 11px;
+            margin-bottom: 13px;
+            color: #78502f;
+            background: #fff5eb;
+            border: 1px solid #f0dbc9;
+            border-radius: 9px;
+            font-size: 10px;
+            line-height: 1.6;
+        }
+        .account-feedback.show { display: block; }
+        .password-field { position: relative; }
+        .password-toggle {
+            position: absolute;
+            top: 50%;
+            right: 8px;
+            transform: translateY(-50%);
+            padding: 4px 7px;
+            color: #707775;
+            background: transparent;
+            border: 0;
+            font-size: 10px;
+        }
+        .password-field .form-control { padding-right: 55px; }
+        body.modal-open { overflow: hidden; }
+
+        #cartOffcanvas { z-index: 1055; }
+        #cartOffcanvas.fallback-open {
+            position: fixed;
+            top: 0;
+            right: 0;
+            bottom: 0;
+            z-index: 1055;
+            display: flex;
+            flex-direction: column;
+            width: min(420px,100%);
+            height: 100%;
+            overflow-y: auto;
+            background: #fff;
+            box-shadow: -15px 0 45px rgba(0,0,0,.18);
+            transform: translateX(0);
+            visibility: visible;
+        }
+        #cartOffcanvas.fallback-closed { visibility: hidden; }
+        .cart-fallback-backdrop { position: fixed; inset: 0; z-index: 1050; background: rgba(12,15,16,.58); }
+
+        @media (max-width: 991.98px) {
+            .search-box { width: min(210px,25vw); }
+            .hero { grid-template-columns: .9fr 1.1fr; gap: 20px; }
+            .service-grid, .category-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+            .product-grid { grid-template-columns: repeat(3,minmax(0,1fr)); }
+            .footer-main { grid-template-columns: 1.4fr 1fr 1fr; }
+            .footer-main > div:last-child { grid-column: 2/4; }
+        }
+        @media (max-width: 767.98px) {
+            .topline { justify-content: center; text-align: center; }
+            .topline-right { display: none; }
+            .navbar-custom .container { padding-top: 8px; padding-bottom: 8px; }
+            .brand { font-size: 21px; }
+            .navbar-custom .navbar-collapse { flex-basis: 100%; padding-top: 10px; }
+            .navbar-custom .nav-link { padding: 9px 10px !important; }
+            .nav-tools { margin-left: auto; gap: 6px; }
+            .navbar-custom .navbar-collapse .search-box { width: 100%; margin: 8px 0 10px; }
+            .account-open { width: 40px; min-width: 40px; padding: 0; border-radius: 50%; }
+            .account-open span { display: none; }
+            .page-wrap { padding: 14px 13px 0; }
+            .hero { grid-template-columns: 1fr; gap: 18px; min-height: 0; padding: 23px 19px 19px; border-radius: 15px; }
+            .hero h1 { font-size: clamp(37px,9vw,48px); letter-spacing: -1.8px; }
+            .hero-desc { margin: 10px 0 15px; font-size: 11px; }
+            .hero-visual { height: 220px; }
+            .service-grid { gap: 8px; margin: 13px 0 31px; }
+            .service-card { min-height: 54px; gap: 8px; padding: 8px; border-radius: 10px; }
+            .service-icon { width: 29px; height: 29px; font-size: 14px; }
+            .service-card strong { font-size: 9px; }
+            .service-card small { display: none; }
+            .section { margin-bottom: 32px; }
+            .section-heading { align-items: flex-start; margin-bottom: 14px; }
+            .section-title { font-size: 22px; }
+            .category-grid { gap: 8px; }
+            #contact .service-grid { grid-template-columns: 1fr; }
+            #contact .service-card { padding: 16px; }
+            #contact .service-card strong { font-size: 13px; }
+            #contact .service-card small { font-size: 12px; }
+            .category-card { min-height: 104px; padding: 13px; border-radius: 10px; }
+            .category-card h3 { margin-top: 10px; font-size: 16px; }
+            .product-toolbar { align-items: flex-start; flex-direction: column; }
+            .product-tools { width: 100%; }
+            .sort-select { flex: 1; min-width: 0; }
+            .product-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
+            .product-image { aspect-ratio: 4/4.25; }
+            .product-content { padding: 9px; }
+            .product-title { min-height: 33px; font-size: 10px; }
+            .product-price { font-size: 13px; }
+            .product-actions { grid-template-columns: 1fr; gap: 5px; padding-top: 9px; }
+            .footer-main { grid-template-columns: 1fr 1fr; gap: 19px 13px; }
+            .footer-main > div:first-child { grid-column: 1/-1; }
+            .footer-main > div:last-child { grid-column: auto; }
+            .footer-bottom { flex-direction: column; }
+            .account-modal .modal-body, .account-modal-head { padding-left: 18px; padding-right: 18px; }
+        }
+    
+        /* MENS_NAV_AVATAR_V1: logged-in account photo in the dark navbar */
+        .account-open .mens-nav-avatar {
+            position:relative; display:inline-flex; justify-content:center; align-items:center;
+            width:28px; height:28px; flex:0 0 28px; overflow:hidden; border-radius:50%;
+            background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.2);
+        }
+        .account-open .mens-nav-avatar i {font-size:15px;line-height:1}
+        .account-open .mens-nav-avatar img {
+            position:absolute; inset:0; width:100%; height:100%; object-fit:cover; border-radius:50%;
+        }
+    </style>
+    <link rel="stylesheet" th:href="@{/assets/css/premium-home.css}" href="/assets/css/premium-home.css">
+    <link rel="stylesheet" th:href="@{/assets/css/stock-display.css}">
+    <link rel="stylesheet" th:href="@{/assets/css/buy-now-size-table.css}">
+    <!-- MENS_HOME_133 -->
+    <link rel="stylesheet" th:href="@{/assets/studio/collection-133.css(v=134)}">
+    <script defer th:src="@{/assets/studio/collection-133.js}"></script>
+</head>
+
+<body th:attr="data-customer=${customerLoggedIn}">
+
+<header th:replace="~{fragments :: homeHeader}"></header>
+
+<main class="page-wrap">
+
+    <div class="hero-shell">
+    <section class="hero" id="new">
+        <div class="hero-copy">
+            <div class="edit-mark">MENS STORE</div>
+            <h1>Phong cách<br><span>nam hiện đại.</span></h1>
+            <div class="hero-actions"><a href="#product-list" data-search-category="" class="btn-shop">Mua sắm ngay <i class="bi bi-arrow-up-right"></i></a></div>
+        </div>
+        <div class="hero-visual">
+            <img th:src="@{/images/mens-store-showroom.svg}"
+                 src="/images/mens-store-showroom.svg"
+                 alt="Ảnh minh họa phối áo polo và quần sáng màu phong cách nam hiện đại"
+                 fetchpriority="high">
+            
+        </div>
+    </section>
+    <aside class="hero-side" aria-label="Khám phá bộ sưu tập">
+        <a class="edit-tile edit-shirt" th:if="${activeCategoryIds.contains(2)}" th:href="@{/san-pham(danh_muc=2)}" href="/san-pham?danh_muc=2">
+            <img src="/images/products/sp6.svg" alt="Sơ mi denim xanh" decoding="async"><div><h2>Sơ mi</h2><i class="bi bi-arrow-up-right"></i></div>
+        </a>
+        <a class="edit-tile edit-denim" th:if="${activeCategoryIds.contains(4)}" th:href="@{/san-pham(danh_muc=4)}" href="/san-pham?danh_muc=4">
+            <img src="/images/products/sp12.svg" alt="Quần jeans xanh ống đứng" decoding="async"><div><h2>Quần jeans</h2><i class="bi bi-arrow-up-right"></i></div>
+        </a>
+    </aside>
+    </div>
+
+    <section class="section" id="categories">
+        <div class="section-heading">
+            <h2 class="section-title">Danh mục</h2>
+            <a class="view-all" href="#product-list" data-search-category="">Tất cả sản phẩm <i class="bi bi-arrow-up-right"></i></a>
+        </div>
+        <div class="category-grid">
+            <a class="category-card" th:each="dm, pos : ${danhMucs}" th:classappend="${'category-' + dm.code()}"
+               href="#product-list" th:attr="data-search-category=${dm.id()}">
+                <span class="category-number" th:text="${#numbers.formatInteger(pos.count,2)}"></span>
+                <h3 th:text="${dm.name()}"></h3>
+                <span class="category-arrow"><i class="bi bi-arrow-up-right"></i></span>
+            </a>
+        </div>
+    </section>
+    <section class="section" id="product-list">
+        <div class="section-heading">
+            <div>
+                
+                <h2 class="section-title">Sản phẩm</h2>
+                
+            </div>
+            <span id="productResultCount" class="product-count" th:if="${sanPhams != null}"
+                  th:text="${sanPhams.size()} + ' sản phẩm'">Sản phẩm</span>
+        </div>
+
+        <div class="product-toolbar">
+            <a id="show-all-133" href="#product-list" data-search-category="" hidden>Xem tất cả <i class="bi bi-x-lg"></i></a>
+            <div class="product-tools">
+                <button type="button" class="favorites-filter" id="favoritesFilter" aria-pressed="false">
+                    <i class="bi bi-heart"></i>Yêu thích <span id="wishlistCount">0</span>
+                </button>
+                <select class="sort-select" id="sortProducts" aria-label="Sắp xếp sản phẩm">
+                    <option value="default">Sắp xếp mặc định</option>
+                    <option value="price-asc">Giá thấp đến cao</option>
+                    <option value="price-desc">Giá cao đến thấp</option>
+                    <option value="name">Tên A–Z</option>
+                </select>
+            </div>
+        </div>
+
+        <div th:if="${sanPhams == null or sanPhams.empty}" class="empty-products">
+            <i class="bi bi-box-seam"></i>
+            <strong>Chưa có sản phẩm để hiển thị</strong>
+            <div class="small mt-2">Bộ sưu tập MENS STORE đang được cập nhật. Bạn có thể quay lại để chọn trang phục mới.</div>
+        </div>
+
+        <div class="product-grid" id="productGrid" th:if="${sanPhams != null and !sanPhams.empty}">
+            <article class="product-card" th:each="sp : ${sanPhams}"
+                     th:attr="data-name=${sp.name()},
+                              data-price=${sp.price()},
+                              data-product-id=${sp.id()},
+                              data-category-id=${sp.categoryId()}">
+                <div class="product-image">
+                    <span class="badge-hot" th:if="${sp.featured()}">MENS STORE CHỌN</span>
+
+                    <button type="button" class="wishlist-toggle"
+                            th:attr="data-wishlist-id=${sp.id()},data-wishlist-name=${sp.name()}"
+                            aria-label="Thêm vào yêu thích" aria-pressed="false">
+                        <i class="bi bi-heart"></i>
+                    </button>
+
+                    <a class="product-image-link" th:href="@{/san-pham/{id}(id=${sp.id()})}" th:attr="aria-label=${'Xem chi tiết ' + sp.name()}">
+                    <img th:src="${sp.image() == null or #strings.isEmpty(sp.image()) ? '/images/products/default.svg' : (#strings.startsWith(sp.image(), 'http') or #strings.startsWith(sp.image(), '/') ? sp.image() : '/' + sp.image())}"
+                         th:alt="${sp.name()}"
+                         src="/images/products/default.svg"
+                         loading="lazy"
+                         decoding="async" onerror="this.onerror=null;this.src='/images/products/default.svg';">
+                    </a>
+                </div>
+
+                <div class="product-content">
+                    <h3 class="product-title"><a th:href="@{/san-pham/{id}(id=${sp.id()})}" th:text="${sp.name()}">Tên sản phẩm</a></h3>
+                    <div class="product-meta"><i class="bi bi-check2-circle me-1"></i><span th:text="${sp.categoryName()}">Thời trang nam</span></div>
+                    <div>
+                        <span class="product-price"
+                              th:text="${#numbers.formatInteger(sp.price(), 1, 'POINT')} + ' ₫'">0 đ</span>
+                        <span class="ms-stock stock-label" th:classappend="${sp.stock() <= 0 ? 'ms-stock-out' : (sp.stock() <= 10 ? 'ms-stock-low' : 'ms-stock-ok')}" th:text="${sp.stock() <= 0 ? 'Hết hàng' : (sp.stock() <= 10 ? 'Sắp hết – chỉ còn ' + sp.stock() + ' sản phẩm' : 'Còn ' + sp.stock() + ' sản phẩm trong kho')}">Tồn kho</span>
+                    </div>
+                    <div class="product-actions">
+                        <a th:href="@{/san-pham/{id}(id=${sp.id()})}" class="btn-view">Chi tiết</a>
+
+                        <a class="ms-buy-now-link" th:if="${sp.stock() > 0}"
+                           th:href="@{/san-pham/{id}(id=${sp.id()})}">
+                            <i class="bi bi-bag-check" aria-hidden="true"></i><span>Mua ngay</span>
+                        </a>
+                        <button class="ms-buy-now-link" type="button" th:unless="${sp.stock() > 0}" disabled>Tạm hết hàng</button>
+                    </div>
+                </div>
+            </article>
+        </div>
+
+        <div class="empty-products mt-3" id="searchEmpty" hidden>
+            <i class="bi bi-search"></i>Không tìm thấy sản phẩm phù hợp.
+        </div>
+    </section>
+    
+    <section id="contact" class="home-help">
+        <span id="size-guide"><i class="bi bi-rulers"></i> Bảng size có tại từng sản phẩm</span>
+        <a id="shipping" th:href="@{/tra-cuu-don}"><i class="bi bi-truck"></i> Tra cứu đơn</a>
+        <a th:href="@{/tro-ly}"><i class="bi bi-stars"></i> Gợi ý phối đồ</a>
+    </section>
+</main>
+
+<footer th:replace="~{fragments :: homeFooter}"></footer>
+
+<!-- ACCOUNT MODAL -->
+<div class="account-modal" id="accountModal" role="dialog"
+     aria-labelledby="accountModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content">
+            <div class="account-modal-head position-relative">
+                <button type="button" class="btn-close btn-close-white position-absolute top-0 end-0 m-3"
+                        data-account-dismiss aria-label="Đóng"></button>
+                <div class="mini-brand">MENS <span>STORE.</span></div>
+                <h5 class="mt-3 mb-0 fw-bold" id="accountModalTitle">Tài khoản của bạn</h5>
+                <p>Đăng nhập MENS STORE để lưu giỏ hàng riêng và theo dõi đơn quần áo của bạn.</p>
+            </div>
+
+            <div class="modal-body">
+                <div id="registeredFeedback" class="account-feedback" role="status" hidden>
+                    Đăng ký tài khoản thành công. Vui lòng đăng nhập để tiếp tục.
+                </div>
+                <div id="loginErrorFeedback" class="account-feedback" role="alert" hidden>
+                    Đăng nhập không thành công. Email hoặc mật khẩu chưa chính xác, hoặc tài khoản chưa hoạt động.
+                </div>
+                <div id="logoutFeedback" class="account-feedback" role="status" hidden>
+                    Bạn đã đăng xuất thành công.
+                </div>
+                <div id="resetSuccessFeedback" class="account-feedback" role="status" hidden>
+                    Đổi mật khẩu thành công. Vui lòng đăng nhập lại.
+                </div>
+
+                <div class="account-switch" role="tablist" aria-label="Tài khoản">
+                    <button type="button" role="tab" aria-selected="true"
+                            class="active" data-account-view="login">Đăng nhập</button>
+                    <button type="button" role="tab" aria-selected="false"
+                            data-account-view="register">Đăng ký</button>
+                </div>
+
+                <div id="accountFeedback" class="account-feedback" role="status" hidden></div>
+
+                <form id="loginForm" class="account-form account-view"
+                      th:action="@{/dang-nhap}" method="post">
+                    <input type="hidden" name="loginType" value="customer">
+                    <input type="hidden" th:if="${_csrf != null}"
+                           th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+
+                    <div class="mb-3">
+                        <label class="form-label" for="loginEmail">Email (Gmail)</label>
+                        <input class="form-control" id="loginEmail" name="username"
+                               type="email" inputmode="email" autocomplete="username"
+                               maxlength="190" placeholder="Nhập email đã đăng ký" required>
+                    </div>
+
+                    <div class="mb-2">
+                        <label class="form-label" for="loginPassword">Mật khẩu</label>
+                        <div class="password-field">
+                            <input class="form-control" id="loginPassword" name="matKhau"
+                                   type="password" autocomplete="current-password"
+                                   placeholder="Mật khẩu" required>
+                            <button type="button" class="password-toggle"
+                                    data-password-target="loginPassword">Hiện</button>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-end mb-3">
+                        <a class="btn btn-link p-0 text-decoration-none small" th:href="@{/tai-khoan/quen-mat-khau}">Quên mật khẩu?</a>
+                    </div>
+                    <button class="account-submit" type="submit">ĐĂNG NHẬP</button>
+                </form>
+
+                <form id="registerForm" class="account-form account-view"
+                      th:action="@{/tai-khoan/dang-ky}" method="post" hidden>
+                    <input type="hidden" th:if="${_csrf != null}"
+                           th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+
+                    <div class="mb-3">
+                        <label class="form-label" for="registerName">Họ và tên</label>
+                        <input class="form-control" id="registerName" name="fullName"
+                               type="text" minlength="2" maxlength="100" autocomplete="name" placeholder="Họ và tên" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="registerPhone">Số điện thoại</label>
+                        <input class="form-control" id="registerPhone" name="phone"
+                               type="tel" inputmode="numeric" autocomplete="tel"
+                               pattern="0[0-9]{9}" maxlength="10"
+                               placeholder="Nhập số điện thoại (10 số)" required>
+                        <div class="form-text small">Số điện thoại dùng để liên hệ và giao hàng.</div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="registerEmail">Email (Gmail) đăng nhập</label>
+                        <input class="form-control" id="registerEmail" name="email" type="email" maxlength="150" autocomplete="email" required placeholder="Email dùng để đăng nhập và khôi phục tài khoản">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="registerAddress">Địa chỉ</label>
+                        <input class="form-control" id="registerAddress" name="address" type="text" minlength="5" maxlength="255" autocomplete="street-address" required placeholder="Địa chỉ nhận hàng">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="registerBirthday">Ngày sinh (không bắt buộc)</label>
+                        <input class="form-control" id="registerBirthday" name="birthday" type="date" min="1900-01-01" th:max="${todayInVietnam}">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="registerPassword">Mật khẩu</label>
+                        <div class="password-field">
+                            <input class="form-control" id="registerPassword" name="password"
+                                   type="password" minlength="8" maxlength="72" autocomplete="new-password"
+                                   placeholder="Tối thiểu 8 ký tự, có chữ hoa, thường, số, ký tự đặc biệt" required>
+                            <button type="button" class="password-toggle"
+                                    data-password-target="registerPassword">Hiện</button>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="registerConfirm">Nhập lại mật khẩu</label>
+                        <input class="form-control" id="registerConfirm" name="confirmPassword"
+                               type="password" minlength="8" maxlength="72" autocomplete="new-password"
+                               placeholder="Nhập lại mật khẩu" required>
+                    </div>
+                    <button class="account-submit" type="submit">TẠO TÀI KHOẢN</button>
+                    <p th:if="${error}" th:text="${error}" class="small text-danger mt-2 mb-0"></p>
+                </form>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- SHOPPING CART -->
+<div class="offcanvas offcanvas-end" tabindex="-1" id="cartOffcanvas"
+     aria-labelledby="cartTitle">
+    <div class="offcanvas-header border-bottom">
+        <h5 class="offcanvas-title fw-bold" id="cartTitle">
+            <i class="bi bi-bag-check me-2" style="color:#bd693d"></i>Giỏ hàng
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Đóng"></button>
+    </div>
+    <div class="offcanvas-body d-flex flex-column">
+        <div id="cartItemsList" class="flex-grow-1">
+            <p class="text-center text-secondary py-5">Giỏ hàng đang trống.</p>
+        </div>
+        <div class="border-top pt-3">
+            <div class="d-flex justify-content-between mb-3">
+                <strong>Tạm tính</strong>
+                <strong style="color:#bd5535" id="cartTotalPrice">0 đ</strong>
+            </div>
+            <button type="button" id="checkoutButton" class="btn btn-dark w-100 fw-bold py-2">
+                Xem giỏ hàng
+            </button>
+            <p class="small text-secondary mt-2 mb-0">Khách có thể mua không cần tài khoản. Giỏ của khách được lưu trong phiên trình duyệt.</p>
+        </div>
+    </div>
+</div>
+
+<div class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index:1100">
+    <div id="cartToast" class="toast text-bg-dark border-0" role="status">
+        <div class="d-flex">
+            <div class="toast-body" id="toastMessage">Đã cập nhật giỏ hàng.</div>
+            <button type="button" class="btn-close btn-close-white me-2 m-auto"
+                    data-bs-dismiss="toast" aria-label="Đóng"></button>
+        </div>
+    </div>
+</div>
+
+<script src="/vendor/bootstrap/bootstrap.bundle.min.js"></script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const modal = document.getElementById('accountModal');
+    const openButton = document.getElementById('openAccountModal');
+
+    if (!modal || !openButton) return;
+
+    const feedback = document.getElementById('accountFeedback');
+    const noticeMap = [
+        {param: 'registered', id: 'registeredFeedback'},
+        {param: 'error', id: 'loginErrorFeedback'},
+        {param: 'logout', id: 'logoutFeedback'},
+        {param: 'resetSuccess', id: 'resetSuccessFeedback'}
+    ];
+
+    const notices = noticeMap.map(item => ({
+        ...item,
+        node: document.getElementById(item.id)
+    })).filter(item => item.node);
+
+    let pendingNotice = null;
+    let previousFocus = null;
+
+    const url = new URL(window.location.href);
+    const matchingNotices = notices.filter(item => url.searchParams.has(item.param));
+
+    if (matchingNotices.length === 1) {
+        pendingNotice = matchingNotices[0].node;
+    }
+
+    function hideNotices() {
+        notices.forEach(item => {
+            item.node.hidden = true;
+            item.node.classList.remove('show');
+        });
+    }
+
+    function setView(view) {
+        document.querySelectorAll('[data-account-view]').forEach(button => {
+            const active = button.dataset.accountView === view;
+            button.classList.toggle('active', active);
+            button.setAttribute('aria-selected', String(active));
+        });
+
+        document.querySelectorAll('#accountModal .account-view').forEach(form => {
+            form.hidden = form.id !== view + 'Form';
+        });
+
+        if (feedback) {
+            feedback.textContent = '';
+            feedback.hidden = true;
+            feedback.classList.remove('show');
+        }
+    }
+
+    function showPendingNotice() {
+        hideNotices();
+
+        if (pendingNotice) {
+            pendingNotice.hidden = false;
+            pendingNotice.classList.add('show');
+            pendingNotice = null;
+
+            const cleanUrl = new URL(window.location.href);
+            noticeMap.forEach(item => cleanUrl.searchParams.delete(item.param));
+
+            window.history.replaceState(
+                {},
+                document.title,
+                cleanUrl.pathname + cleanUrl.search + cleanUrl.hash
+            );
+        }
+    }
+
+    function openModal() {
+        previousFocus = document.activeElement;
+        setView('login');
+        showPendingNotice();
+
+        modal.style.display = 'flex';
+        modal.classList.add('show');
+        modal.setAttribute('aria-hidden', 'false');
+        modal.setAttribute('aria-modal', 'true');
+        document.body.classList.add('modal-open');
+
+        window.setTimeout(() => {
+            document.getElementById('loginEmail')?.focus();
+        }, 50);
+    }
+
+    function closeModal() {
+        modal.classList.remove('show');
+        modal.style.display = 'none';
+        modal.setAttribute('aria-hidden', 'true');
+        modal.removeAttribute('aria-modal');
+        document.body.classList.remove('modal-open');
+
+        if (previousFocus) previousFocus.focus();
+    }
+
+    function showFeedback(message) {
+        if (!feedback) return;
+        feedback.textContent = message;
+        feedback.hidden = false;
+        feedback.classList.add('show');
+    }
+
+    hideNotices();
+    modal.style.display = 'none';
+    modal.setAttribute('aria-hidden', 'true');
+
+    openButton.addEventListener('click', openModal);
+
+    modal.querySelectorAll('[data-account-dismiss]').forEach(button => {
+        button.addEventListener('click', closeModal);
+    });
+
+    modal.addEventListener('click', event => {
+        if (event.target === modal) closeModal();
+    });
+
+    document.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && modal.classList.contains('show')) {
+            closeModal();
+        }
+    });
+
+    modal.querySelectorAll('[data-account-view]').forEach(button => {
+        button.addEventListener('click', () => setView(button.dataset.accountView));
+    });
+
+    document.getElementById('forgotPasswordButton')?.addEventListener('click', () => {
+        setView('reset');
+    });
+
+    document.getElementById('backToLogin')?.addEventListener('click', () => {
+        setView('login');
+    });
+
+    modal.querySelectorAll('[data-password-target]').forEach(button => {
+        button.addEventListener('click', () => {
+            const input = document.getElementById(button.dataset.passwordTarget);
+            if (!input) return;
+
+            input.type = input.type === 'password' ? 'text' : 'password';
+            button.textContent = input.type === 'password' ? 'Hiện' : 'Ẩn';
+        });
+    });
+
+    document.getElementById('registerForm')?.addEventListener('submit', event => {
+        const password = document.getElementById('registerPassword')?.value || '';
+        const confirm = document.getElementById('registerConfirm')?.value || '';
+        const phone = document.getElementById('registerPhone')?.value.trim() || '';
+
+        if (!/^0[0-9]{9}$/.test(phone)) {
+            event.preventDefault();
+            showFeedback('Số điện thoại phải gồm 10 chữ số và bắt đầu bằng số 0.');
+            return;
+        }
+
+        if (Array.from(password).length < 8 || !/\p{Lu}/u.test(password) || !/\p{Ll}/u.test(password) || !/\p{Nd}/u.test(password) || !/[^\p{L}\p{N}\s]/u.test(password) || /[\s\p{Cc}]/u.test(password) || new TextEncoder().encode(password).length > 72) {
+            event.preventDefault();
+            showFeedback('Mật khẩu cần ít nhất 8 ký tự: chữ hoa, chữ thường, số, ký tự đặc biệt; tối đa 72 byte.');
+            return;
+        }
+
+        if (password !== confirm) {
+            event.preventDefault();
+            showFeedback('Mật khẩu nhập lại chưa khớp.');
+        }
+    });
+
+    // Hiện hộp tài khoản tự động sau khi đăng ký, đăng nhập lỗi hoặc đăng xuất.
+    if (pendingNotice) {
+        openModal();
+    }
+});
+</script>
+
+<script th:src="@{/assets/js/home-store.js(v='guest-v3')}" src="/assets/js/home-store.js?v=guest-v3" defer></script>
+
+<!-- MENS_CART_PICKER_V1 -->
+<link rel="stylesheet" th:href="@{/assets/css/mens-cart-picker.css}">
+<script th:src="@{/assets/js/mens-cart-picker.js}" defer></script>
+<!-- MENS_CART_LIVE_STOCK_V2 -->
+<link rel="stylesheet" th:href="@{/assets/css/mens-cart-live-stock.css}">
+<script th:src="@{/assets/js/mens-cart-live-stock.js}" defer></script>
+</body>
+</html>

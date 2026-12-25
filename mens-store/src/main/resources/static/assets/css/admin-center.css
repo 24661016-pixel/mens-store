@@ -1,0 +1,21 @@
+/* MENS STORE admin center */
+.adminnav {display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px;border:1px solid #e5dfd7;border-radius:14px;background:#fff}
+.adminnav a {display:inline-flex;align-items:center;min-height:40px;padding:10px 14px;font-weight:700;color:#242a2b;border-radius:9px;background:#f4f1eb}
+.adminnav a:hover,.adminnav a:focus-visible {color:#fff;background:#2c3031}
+.adminnav form {margin-left:auto}
+.admin-catalog .admin-actions {gap:12px;flex-wrap:wrap;padding-top:12px}
+.admin-catalog .tablewrap {padding:0;border-radius:16px;border:1px solid #e4dfd8;box-shadow:0 8px 28px rgba(40,32,25,.045);background:#fff;overflow-x:auto}
+.admin-catalog table {width:100%;min-width:850px;border-collapse:collapse}
+.admin-catalog thead th {background:#f0ede7;color:#4c5656;font-size:12px;padding:15px 12px}
+.admin-catalog tbody td {padding:15px 12px;vertical-align:middle}
+.admin-catalog tbody tr:hover {background:#faf8f4}
+.admin-catalog .table-img {width:64px;height:72px;border-radius:9px;object-fit:cover}
+.admin-catalog .admin-row-actions {min-width:210px}
+.admin-catalog .admin-row-actions form {display:inline-block;margin:3px 1px}
+.admin-catalog .admin-row-actions .btn {min-height:32px;padding:7px 10px;font-size:12px}
+.admin-catalog .admin-delete {color:#a52626;background:#fff3f1;border:1px solid #ebc3bc}
+.admin-catalog .admin-delete:hover {background:#a52626;color:white}
+.admin-state {display:inline-block;padding:6px 10px;font-size:12px;font-weight:700;border-radius:999px;white-space:nowrap}
+.admin-state.is-active {color:#226044;background:#e6f3eb}
+.admin-state.is-hidden {color:#6c5a46;background:#f0ebe2}
+@media(max-width:760px){.adminnav{gap:6px;padding:8px}.adminnav a{padding:8px 10px;font-size:12px}.adminnav form{margin-left:0}}

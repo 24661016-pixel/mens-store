@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tồn kho sản phẩm | mens-store</title>
+  <link rel="stylesheet" th:href="@{/assets/css/style.css}">
+  <link rel="stylesheet" th:href="@{/assets/css/size-inventory.css}">
+<link rel="stylesheet" th:href="@{/vendor/bootstrap-icons/bootstrap-icons.min.css}">
+<link rel="stylesheet" th:href="@{/assets/studio/studio.css}">
+<script defer th:src="@{/assets/studio/studio.js}"></script>
+</head>
+<body>
+<div th:replace="~{admin/studio-nav :: shell}"></div>
+
+<main class="container inventory-v2">
+  <div class="inventory-v2__crumb"><a th:href="@{/quan-tri}">Quản trị</a><span>/</span><span>Kho sản phẩm</span></div>
+  <section class="inventory-v2__intro">
+    <div>
+      <span class="inventory-v2__eyebrow">MENS STORE · KHO HÀNG</span>
+      <h1>Quản lý tồn kho</h1>
+<div class="msiv5-entry"><!-- MS-INVENTORY-INTAKE-V5-2026-12 --><a style="display:inline-block;margin:12px 0;padding:10px 14px;border-radius:10px;background:#a85d37;color:#fff;text-decoration:none;font-weight:700" th:href="@{/quan-tri/nhap-kho}">Nhập kho chi tiết từng sản phẩm / size</a></div>
+      <p>Chọn một sản phẩm để xem tồn kho theo từng size, giống bảng lựa chọn của cửa hàng.</p>
+    </div>
+    <a class="inventory-v2__outline" th:href="@{/quan-tri/san-pham}">Quản lý sản phẩm</a>
+  </section>
+  <section class="inventory-v2__metrics" aria-label="Thống kê kho nhanh">
+    <div class="inventory-v2__metric"><small>Mẫu sản phẩm</small><strong th:text="${productCount}">20</strong></div>
+    <div class="inventory-v2__metric"><small>Tổng sản phẩm trong kho</small><strong th:text="${totalStock}">0</strong></div>
+    <div class="inventory-v2__metric"><small>Sắp hết hàng · ≤ 10</small><strong th:text="${lowStockCount}">0</strong></div>
+  </section>
+  <div class="inventory-v2__toolbar">
+    <label class="inventory-v2__search"><span class="inventory-v2__sr">Tìm sản phẩm</span><input type="search" data-inventory-search placeholder="Tìm tên hoặc mã sản phẩm..." autocomplete="off"></label>
+    <label class="inventory-v2__filter"><span class="inventory-v2__sr">Lọc sản phẩm</span>
+      <select data-inventory-filter><option value="all">Tất cả sản phẩm</option><option value="low">Sắp hết / hết</option><option value="active">Đang bán</option></select>
+    </label>
+  </div>
+  <p class="inventory-v2__note">Tồn kho theo từng size chỉ xuất hiện sau khi Admin phân bổ số lượng thực tế. Màu hiển thị là màu của mẫu sản phẩm; các màu khác nhau cần được quản lý như các mẫu riêng nếu chưa triển khai biến thể màu.</p>
+  <section class="inventory-v2__cards" aria-label="Danh sách sản phẩm">
+    <a class="inventory-v2__product" th:each="p : ${products}"
+       th:href="@{/quan-tri/ton-kho-size/{id}(id=${p.id()})}"
+       data-inventory-open
+       th:attr="data-id=${p.id()},data-name=${p.name()},data-sku=${p.sku()},data-category=${p.categoryName()},data-color=${p.color()},data-price=${p.price()},data-total=${p.total()},data-active=${p.active()},data-image=${p.image()}">
+      <div class="inventory-v2__thumb">
+        <img th:src="${#strings.isEmpty(p.image()) ? '/images/products/default.svg' : (#strings.startsWith(p.image(), '/') ? p.image() : '/' + p.image())}"
+             th:alt="${p.name()}" loading="lazy">
+      </div>
+      <div class="inventory-v2__content">
+        <div class="inventory-v2__sku" th:text="${p.sku()}">SP001</div>
+        <div class="inventory-v2__name" th:text="${p.name()}">Áo thun Basic</div>
+        <div class="inventory-v2__category" th:text="${p.categoryName() + ' · ' + p.color()}">Áo thun · Trắng</div>
+        <div class="inventory-v3__peek" th:if="${stockBySize.containsKey(p.id())}" aria-label="Tồn kho chi tiết theo size">
+          <span class="inventory-v3__peek-size" th:each="s : ${stockBySize.get(p.id())}"
+                th:classappend="${s.quantity() == 0 ? ' is-out' : (s.quantity() <= 5 ? ' is-low' : '')}">
+            <b th:text="${s.label()}">M</b><small th:text="${s.quantity()}">8</small>
+          </span>
+        </div>
+        <div class="inventory-v3__unmanaged" th:unless="${stockBySize.containsKey(p.id())}">
+          Chưa nhập số lượng cho từng size
+        </div>
+        <div class="inventory-v2__bottom"><span th:classappend="${p.total() == 0 ? ' is-out' : (p.total() <= 10 ? ' is-low' : '')}"
+          th:text="${p.total() == 0 ? 'Hết hàng' : 'Kho: ' + p.total()}" class="inventory-v2__stock">Kho: 10</span>
+          <span class="inventory-v2__inspect">Xem kho <span aria-hidden="true">→</span></span></div>
+      </div>
+    </a>
+  </section>
+  <p data-inventory-empty class="inventory-v2__empty" hidden>Không tìm thấy sản phẩm phù hợp.</p>
+  <p th:if="${products.isEmpty()}" class="inventory-v2__empty">Chưa có sản phẩm. Bạn có thể thêm mẫu mới trong Quản lý sản phẩm.</p>
+</main>
+<dialog class="inventory-v2__dialog" data-inventory-dialog aria-labelledby="inventory-modal-name">
+  <div class="inventory-v2__sheet">
+    <div class="inventory-v2__handle" aria-hidden="true"></div>
+    <div class="inventory-v2__sheet-top"><span>MENS STORE · CHI TIẾT KHO</span><button class="inventory-v2__close" type="button" data-inventory-close aria-label="Đóng">×</button></div>
+    <div class="inventory-v2__hero">
+      <img src="/images/products/default.svg" alt="" data-inventory-image>
+      <div class="inventory-v2__hero-info">
+        <small data-inventory-sku>Mã mẫu</small><h2 id="inventory-modal-name" data-inventory-name>Sản phẩm</h2>
+        <strong data-inventory-price>0 ₫</strong><p data-inventory-total>Kho: 0</p>
+      </div>
+    </div>
+    <div class="inventory-v2__sheet-body">
+      <h3>Màu sắc</h3><div class="inventory-v2__color"><span class="inventory-v2__swatch" aria-hidden="true"></span><span data-inventory-color>Theo mẫu</span></div>
+      <h3>Tồn kho theo size</h3><div class="inventory-v2__options" data-inventory-options aria-live="polite"></div>
+      <p class="inventory-v2__selected" data-inventory-selected aria-live="polite"></p>
+    </div>
+    <div class="inventory-v2__sheet-action"><a class="inventory-v2__primary" href="#" data-inventory-edit>Điều chỉnh tồn kho</a></div>
+  </div>
+</dialog>
+
+<script th:src="@{/assets/js/size-inventory.js}" defer></script>
+</body>
+</html>
+<!-- MS_STUDIO_V13 -->

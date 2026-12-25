@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nhập kho theo size | mens-store</title>
+  <link rel="stylesheet" th:href="@{/assets/css/style.css}">
+  <link rel="stylesheet" th:href="@{/assets/css/stock-intake-v5.css}">
+  <link rel="stylesheet" th:href="@{/assets/css/stock-intake-v7.css}">
+  <link rel="stylesheet" th:href="@{/assets/css/stock-visibility-v6.css}">
+<link rel="stylesheet" th:href="@{/vendor/bootstrap-icons/bootstrap-icons.min.css}">
+<link rel="stylesheet" th:href="@{/assets/studio/studio.css}">
+<script defer th:src="@{/assets/studio/studio.js}"></script>
+</head>
+<body>
+<div th:replace="~{admin/studio-nav :: shell}"></div>
+
+<main class="container msiv5">
+  <nav class="msiv5-crumb" aria-label="Điều hướng"><a th:href="@{/quan-tri}">Admin</a><span>/</span><span>Nhập kho theo sản phẩm</span></nav>
+  <section class="msiv5-header">
+    <div><div class="msiv5-eyebrow">MENS STORE · QUẢN LÝ KHO</div>
+      <h1>Nhập kho theo từng size</h1>
+      <p>Chọn sản phẩm, nhập số lượng thật của từng size rồi lưu. Tổng tồn bằng tổng các size đã phân bổ.</p></div>
+    <div class="msiv5-links"><a th:href="@{/quan-tri/san-pham}">Quản lý sản phẩm</a><a th:href="@{/quan-tri/kho-hang}">Đối chiếu đơn hàng</a><a class="msiv6-csv" th:href="@{/quan-tri/nhap-kho/xuat-csv}">Xuất CSV số lượng từng size</a></div>
+  </section>
+  <section class="msiv5-stats" aria-label="Tổng quan kho">
+    <div><span>Sản phẩm</span><strong th:text="${totalProducts}">20</strong></div>
+    <div><span>Tổng còn trong kho</span><strong th:text="${totalStock}">0</strong></div>
+    <div><span>Chưa phân bổ size</span><strong th:text="${unallocated}">0</strong></div>
+    <div><span>Lệch tổng kho</span><strong th:text="${mismatches}">0</strong></div>
+  </section>
+  <div class="msiv5-flash msiv5-flash--success" th:if="${message}" th:text="${message}" role="status">Lưu thành công</div>
+  <div class="msiv5-flash msiv5-flash--error" th:if="${error}" th:text="${error}" role="alert">Lỗi</div>
+  <div class="msiv5-notice" role="note"><strong>Nguyên tắc đối chiếu:</strong> Tổng tồn hiện tại = S + M + L + XL + XXL (hoặc các size quần). Các cột Đang xử lý / Hoàn tất / Đã hủy là số sản phẩm trong đơn hàng, <b>không cộng vào tồn kho</b>. Khi khách đặt, hệ thống đã trừ kho một lần.</div>
+  <div class="msiv5-tools">
+    <label><span class="msiv5-sr">Tìm sản phẩm</span><input type="search" data-msiv5-search placeholder="Tìm tên hoặc mã sản phẩm..." autocomplete="off"></label>
+    <label><span class="msiv5-sr">Lọc trạng thái</span>
+      <select data-msiv5-filter><option value="all">Tất cả sản phẩm</option><option value="unallocated">Chưa phân bổ size</option><option value="mismatch">Lệch kho</option><option value="managed">Đã phân bổ</option></select>
+    </label>
+  </div>
+  <section class="msiv5-list" aria-label="Danh sách sản phẩm và tồn kho">
+    <article class="msiv5-item" th:each="item : ${items}" th:id="${'product-' + item.product().id()}"
+             th:attr="data-msiv5-name=${item.product().name()},data-msiv5-sku=${item.product().sku()},data-msiv5-managed=${item.managed()},data-msiv5-mismatch=${item.mismatch()}">
+      <details class="msiv5-disclosure">
+        <summary class="msiv5-summary">
+          <span class="msiv5-thumb"><img th:src="${#strings.isEmpty(item.product().image()) ? '/images/products/default.svg' : (#strings.startsWith(item.product().image(), '/') ? item.product().image() : '/' + item.product().image())}" th:alt="${item.product().name()}" loading="lazy"></span>
+          <!-- MSIV6_VISIBLE_STOCK: real per-size stock is readable without expanding -->
+          <span class="msiv5-prod"><small th:text="${item.product().sku()}">SP001</small><strong th:text="${item.product().name()}">Áo polo nam Classic Navy</strong><span th:text="${item.product().categoryName() + ' · ' + item.product().color()}">Áo polo · Navy</span>
+            <span class="msiv6-size-strip" th:if="${item.managed()}" aria-label="Số lượng còn lại theo từng size">
+              <span class="msiv6-size-chip" th:each="s : ${item.sizes()}"
+                    th:classappend="${s.quantity() == 0 ? ' is-out' : (s.quantity() <= 3 ? ' is-low' : '')}">
+                <b th:text="${s.label()}">L</b><em th:text="${s.quantity()}">8</em>
+              </span>
+            </span>
+            <span class="msiv6-unallocated" th:unless="${item.managed()}">Chưa phân bổ tồn kho theo size — cần nhập thực tế</span>
+          </span>
+          <span class="msiv5-count"><small>Tổng tồn</small><strong th:text="${item.product().total()}">31</strong></span>
+          <span class="msiv5-state msiv5-state--mismatch" th:if="${item.mismatch()}">Lệch kho</span>
+          <span class="msiv5-state msiv5-state--pending" th:if="${!item.managed()}">Chưa phân bổ</span>
+          <span class="msiv5-state msiv5-state--ok" th:if="${item.managed() and !item.mismatch()}">Đã phân bổ</span>
+          <span class="msiv5-arrow" aria-hidden="true">⌄</span>
+        </summary>
+        <div class="msiv5-inside">
+          <div class="msiv5-context">
+            <span><b>Đang xử lý</b><strong th:text="${item.ordered().processing()}">0</strong></span>
+            <span><b>Đã hoàn tất</b><strong th:text="${item.ordered().completed()}">0</strong></span>
+            <span><b>Đã hủy</b><strong th:text="${item.ordered().canceled()}">0</strong></span>
+          </div>
+          <p class="msiv5-warn" th:if="${item.mismatch()}">
+            Dữ liệu đang lệch: tổng size ghi nhận là <b th:text="${item.sizeSum()}">0</b>, trong khi tổng sản phẩm là <b th:text="${item.product().total()}">0</b>. Hãy kiểm kê và đối chiếu lịch sử trước khi chỉnh.
+          </p>
+          <p class="msiv5-advise" th:unless="${item.managed()}">
+            <strong>Phân bổ lần đầu:</strong> Hãy kiểm kê và nhập đủ số lượng từng size. Tổng phải bằng <b th:text="${item.product().total()}">0</b> chiếc đang lưu. Không có dữ liệu thì không được đoán số lượng.
+          </p>
+          <form method="post" class="msiv5-form" th:action="@{/quan-tri/nhap-kho/{id}/luu(id=${item.product().id()})}"
+                th:attr="data-msiv5-current=${item.product().total()},data-msiv5-managed=${item.managed()}">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+            <input type="hidden" name="snapshot_total" th:value="${item.product().total()}">
+            <input type="hidden" name="snapshot_managed" th:value="${item.managed()}">
+            <fieldset>
+              <legend>Nhập số lượng theo size</legend>
+              <!-- MSIV7_AUTO_AGGREGATE: cộng dồn hoặc kiểm kê -->
+              <div class="msiv7-mode" th:if="${item.managed()}">
+                <label>Thao tác kho
+                  <select data-msiv7-mode>
+                    <option value="add">Nhập thêm hàng (cộng dồn)</option>
+                    <option value="set">Kiểm kê / đặt lại số còn</option>
+                  </select>
+                </label>
+                <p class="msiv7-hint" data-msiv7-hint>Nhập số chiếc bổ sung vào từng size.</p>
+              </div>
+              <p class="msiv7-notice" th:unless="${item.managed()}">Lần đầu: phân bổ đủ số hàng đang có; nếu tổng hiện tại bằng 0 thì nhập hàng mới và ghi lý do.</p>
+              <div class="msiv5-sizes">
+                <div class="msiv5-size" th:each="s : ${item.sizes()}">
+                  <label th:for="${'msiv5-' + item.product().id() + '-' + s.code()}" th:text="${s.label()}">L</label>
+                  <input type="number" required min="0" max="1000000" step="1" inputmode="numeric"
+                         th:id="${'msiv5-' + item.product().id() + '-' + s.code()}"
+                         th:attr="data-msiv7-size=${s.code()}" th:value="${item.managed() ? s.quantity() : ''}"
+                         placeholder="0" data-msiv5-quantity>
+                  <input type="hidden" th:name="${'size_' + s.code()}" th:value="${s.quantity()}" data-msiv7-target>
+                  <input type="hidden" th:name="${'snapshot_' + s.code()}" th:value="${s.quantity()}">
+                </div>
+              </div>
+            </fieldset>
+            <div class="msiv5-balance">
+              <span>Tổng hiện tại: <b th:text="${item.product().total()}">31</b></span>
+              <span><span data-msiv7-total-caption>Tổng tồn sau khi lưu:</span> <b class="msiv7-aggregate" data-msiv5-sum>—</b></span>
+              <span class="msiv5-balance-state" data-msiv5-status aria-live="polite">Nhập đủ số lượng để kiểm tra.</span>
+            </div>
+            <div class="msiv5-bottom">
+              <label class="msiv5-reason">Lý do nhập kho / kiểm kê
+                <input type="text" name="reason" maxlength="255" placeholder="Ví dụ: Nhập thêm 5 áo size L, kiểm kê ngày ..." data-msiv5-reason>
+              </label>
+              <button type="submit" data-msiv5-save disabled>Lưu tồn kho sản phẩm</button>
+              <a th:href="@{/quan-tri/ton-kho-size/{id}(id=${item.product().id()})}">Xem lịch sử điều chỉnh</a>
+            </div>
+          </form>
+        </div>
+      </details>
+    </article>
+  </section>
+  <p class="msiv5-empty" data-msiv5-empty hidden>Không tìm thấy sản phẩm phù hợp.</p>
+  <p th:if="${items.isEmpty()}" class="msiv5-empty">Chưa có sản phẩm. Hãy tạo sản phẩm trong mục Quản lý sản phẩm.</p>
+</main>
+
+<script th:src="@{/assets/js/stock-intake-v7.js}" defer></script>
+</body>
+</html>
+<!-- MS_STUDIO_V13 -->

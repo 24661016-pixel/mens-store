@@ -1,0 +1,14 @@
+/* MENS CART LIVE STOCK V2 - inline read-only inventory card */
+.mscs-box{margin:12px 0 4px;border:1px solid #ebe1d9;background:#fcfaf7;border-radius:14px;padding:12px 13px;max-width:440px;color:#282a2c;font-size:.88rem}
+.mscs-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.mscs-top strong{font-size:.88rem;font-weight:750}
+.mscs-refresh{background:transparent;border:0;padding:5px 7px;color:#af5e38;font:inherit;font-size:.78rem;font-weight:700;cursor:pointer;text-decoration:underline}
+.mscs-refresh:disabled{opacity:.5;cursor:default}
+.mscs-sizes{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.mscs-size{display:inline-flex;align-items:center;padding:6px 9px;border:1px solid #e6dfd8;border-radius:9px;background:#fff;font-size:.79rem;color:#343538;white-space:nowrap}
+.mscs-size.mscs-current{border-color:#af5e38;background:#fff1e8;color:#a2512b;font-weight:750}
+.mscs-size.mscs-empty{background:#f6f5f3;color:#999;text-decoration:line-through}
+.mscs-unallocated{color:#827b76;font-size:.79rem}
+.mscs-note{margin:9px 0 0!important;line-height:1.45;color:#716d68;font-size:.78rem}
+.mscs-note.mscs-warning{color:#a03b27;font-weight:600}
+@media(max-width:520px){.mscs-box{max-width:100%;margin:12px 0}.mscs-sizes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.mscs-size{justify-content:center;min-width:0}}

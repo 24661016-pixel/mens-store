@@ -1,0 +1,15 @@
+.git
+.env
+target
+uploads
+*.zip
+
+dist/
+.env*
+!.env.example
+backups/
+*.bak
+*.pem
+*.key
+
+*.bak-*

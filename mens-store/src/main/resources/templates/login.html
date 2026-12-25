@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Đăng nhập quản trị · mens-store</title>
+  <link rel="stylesheet" th:href="@{/vendor/bootstrap-icons/bootstrap-icons.min.css}">
+  <link rel="stylesheet" th:href="@{/assets/studio/access-133.css}">
+  <script defer th:src="@{/assets/studio/access-133.js}"></script>
+</head>
+<body class="access-133">
+<header>
+  <a class="wordmark" th:href="@{/}">MENS <span>STORE.</span></a>
+  <a th:href="@{/}"><i class="bi bi-arrow-left"></i> Về cửa hàng</a>
+</header>
+<main>
+  <section class="login-box" aria-labelledby="access-title">
+    <div class="look" aria-hidden="true">
+      <img th:src="@{/images/mens-store-showroom.svg}" alt="">
+      <strong>MENS<br><span>STORE.</span></strong>
+    </div>
+    <div class="access-form">
+      <span class="overline"><i class="bi bi-shield-lock"></i> MENS STORE</span>
+      <h1 id="access-title">Đăng nhập quản trị</h1>
+      <p class="notice" role="alert" th:if="${param.error}">Tên đăng nhập hoặc mật khẩu chưa đúng.</p>
+      <p class="notice good" role="status" th:if="${param.logout}">Bạn đã đăng xuất.</p>
+      <a class="resume" th:if="${adminLoggedIn}" th:href="@{/quan-tri}">Mở trang quản trị <i class="bi bi-arrow-up-right"></i></a>
+      <form th:action="@{/dang-nhap}" method="post">
+        <label for="admin-user">Tên đăng nhập</label>
+        <div class="field"><i class="bi bi-person"></i><input id="admin-user" name="username" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required></div>
+        <label for="admin-password">Mật khẩu</label>
+        <div class="field"><i class="bi bi-lock"></i><input id="admin-password" name="matKhau" type="password" autocomplete="current-password" required>
+          <button type="button" id="reveal" aria-label="Hiện mật khẩu" aria-controls="admin-password" hidden><i class="bi bi-eye"></i></button>
+        </div>
+        <button type="submit">Đăng nhập <i class="bi bi-arrow-right"></i></button>
+      </form>
+      <a class="customer" th:href="@{/tai-khoan/dang-nhap}">Đăng nhập dành cho khách hàng <i class="bi bi-arrow-up-right"></i></a>
+    </div>
+  </section>
+</main>
+</body>
+</html>

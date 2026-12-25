@@ -1,0 +1,97 @@
+.buying{--pine:#15533e;--fog:#eff5f1;--edge:#dce6e0;font-variant-numeric:tabular-nums}
+.buying [hidden]{display:none!important}
+.buying .buy-head,.buying .buy-foot,.buying .buy-head nav,.buying .buy-period,.buying .buy-preview,.buying .buy-total{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.buying .buy-head,.ops~main.buying .panel,.buying .buy-metrics{margin-bottom:18px}
+.buying .buy-head nav{gap:8px}
+.ops~main.buying .buy-head h1{font-size:clamp(25px,2.1vw,36px);margin:0}
+.ops~main.buying .buy-head h2{font-size:20px;margin:0}
+.ops~main.buying .panel{border:1px solid var(--edge);border-radius:16px;background:white;padding:20px;box-shadow:0 2px 4px #1a413607}
+.buying :is(.buy-btn,.buy-icon){display:inline-flex;justify-content:center;align-items:center;gap:8px;min-height:40px;padding:9px 15px;border:1px solid #cddbd2;border-radius:10px;background:white;color:var(--pine);font-size:13px;font-weight:730;line-height:1.35;white-space:nowrap;cursor:pointer}
+.buying .buy-btn i{font-size:15px}
+.buying .buy-icon{padding:0;width:36px;border:0;font-size:16px}
+.buying :is(.buy-btn,.buy-icon):hover{background:#e7f4ec;color:#153d2f}
+.buying .buy-btn.primary{background:var(--pine);color:white;border-color:var(--pine)}
+.buying .buy-btn.primary:hover{background:#0e3e2c;color:white}
+.buying .buy-icon.remove:hover{color:#a12626;background:#fff1ec}
+.buying button:disabled{opacity:.4;cursor:default}
+.ops~main.buying .input{width:100%;height:42px;min-width:0;min-height:0;line-height:1.35;font-size:13px;letter-spacing:0;font-weight:560;color:#162723;margin:6px 0 0;padding:9px 10px;border:1px solid #ccd9d1;border-radius:9px;background:#fff}
+.ops~main.buying select.input{appearance:auto;padding-right:3px;text-overflow:ellipsis}
+.buying label{display:block;min-width:0;font-size:12px;font-weight:700;color:#3f554c;margin:0}
+.buying input[type=number]{appearance:textfield}
+.buying input::-webkit-inner-spin-button,.buying input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.buying .buy-period{justify-content:flex-start;align-items:flex-end;gap:14px}
+.buying .buy-period .input{min-width:144px}
+.buying .buy-period [name=year]{max-width:145px}
+.buying .buy-tabs{display:flex;padding:4px;background:var(--fog);border-radius:11px;min-height:42px}
+.buying .buy-tabs input{position:absolute;opacity:0;width:1px;height:1px}
+.buying .buy-tabs span{display:grid;place-items:center;padding:0 14px;min-height:35px;cursor:pointer;white-space:nowrap;border-radius:8px}
+.buying .buy-tabs :checked+span{color:var(--pine);background:white;box-shadow:0 1px 5px #154d3b1c}
+.buying .buy-tabs :focus-visible+span{outline:2px solid #368e6f}
+.buying .buy-range{margin:0 0 9px auto;color:#526860;font-size:13px;font-weight:650}
+.buying .buy-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.buying .buy-metrics article{border-radius:15px;padding:18px;background:#fff;color:#152e26;border:1px solid var(--edge);overflow-wrap:anywhere}
+.buying .buy-metrics article:first-child{background:linear-gradient(120deg,#113f31,#1e624e);color:#fff;border-color:transparent}
+.buying .buy-metrics article div{display:flex;gap:4px;justify-content:space-between;align-items:center;font-size:13px;font-weight:680}
+.buying .buy-metrics i{font-size:17px;color:#408069}
+.buying .buy-metrics strong{display:block;font-size:clamp(19px,1.59vw,30px);letter-spacing:-.045em;line-height:1.3;margin:12px 0 6px}
+.buying .buy-metrics small,.buying .purchase-hint,.buying .buy-stock{font-size:12px;color:#586f66;line-height:1.6}
+.buying .buy-metrics article:first-child :is(small,i){color:#cfecde}
+.buying #purchase-form{scroll-margin-top:10px}
+.buying .buy-meta,.buying .buy-inputs{display:grid;gap:12px;grid-template-columns:1fr 1.55fr 1fr 1.25fr;align-items:end}
+.buying .buy-row{border:1px solid var(--edge);border-radius:12px;padding:14px 14px 0;margin:16px 0;background:#fff}
+.buying .buy-inputs{grid-template-columns:minmax(160px,2.4fr) minmax(90px,.94fr) minmax(70px,.7fr) minmax(104px,1.05fr) minmax(66px,.8fr) minmax(104px,1.05fr) 36px;gap:10px}
+.buying .buy-stock{margin-top:8px}
+.buying .buy-stock a{font-weight:700;color:var(--pine)}
+.buying .buy-preview,.buying .buy-total{padding:12px 14px 14px;background:#f4f8f6;color:#536c60;font-size:12px;border-radius:0 0 11px 11px}
+.buying .buy-preview{margin:14px -14px 0}
+.buying .buy-preview b,.buying .buy-total strong{display:block;font-size:14px;color:#153e31;margin-top:3px}
+.buying .buy-total{border-radius:11px;padding:15px 20px;margin:16px 0;background:#e8f3ed}
+.buying .buy-total strong{font-size:17px}
+.buying .buy-foot input{width:16px;height:16px;vertical-align:middle;accent-color:var(--pine);margin-right:6px}
+.buying .purchase-hint{margin:12px 0 0}
+.ops~main.buying #buy-search{max-width:320px;margin-top:0}
+.buying .buy-overflow{overflow:auto;max-height:70vh;border:1px solid var(--edge);border-radius:12px}
+.ops~main.buying table.buy-table{width:100%;min-width:990px;border-collapse:separate;border-spacing:0}
+.ops~main.buying .buy-table :is(td,th){font-size:12px;padding:13px 8px;text-align:right;white-space:nowrap;vertical-align:middle;line-height:1.55}
+.ops~main.buying .buy-table :is(td,th):first-child,.ops~main.buying .buy-table :is(td,th):nth-child(2):not(#sum-qty){white-space:normal;text-align:left;padding-left:13px}
+.buying .buy-table td:first-child{min-width:128px;max-width:210px}
+.buying .buy-table td:nth-child(2){min-width:132px;max-width:205px}
+.ops~main.buying .buy-table th{background:var(--fog);color:#354f43;position:sticky;top:0;z-index:1}
+.ops~main.buying .buy-table tfoot th{bottom:0;top:auto;background:#e3efe8;color:#143f2f;font-size:13px}
+.buying .buy-table small{display:block;color:#66786f;font-size:11.5px;margin-top:3px}
+.buying summary,.buying .positive{color:#116448;font-weight:730}
+.buying .loss{color:#b02428!important}
+@media(max-width:1190px){
+ .buying .buy-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .buying .buy-inputs{grid-template-columns:repeat(3,minmax(0,1fr)) 36px}
+ .buying .buy-product{grid-column:1/3}
+ .buying .remove{grid-column:4;grid-row:1/3;align-self:center}
+ .buying .buy-meta{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .buying .buy-range{margin:0}
+}
+@media(max-width:740px){
+ .ops~main.buying .panel{padding:14px}
+ .buying .buy-tabs{width:100%;justify-content:space-between}
+ .buying .buy-tabs label{flex:1}
+ .buying .buy-tabs span{padding:0 6px;font-size:11px}
+ .buying .buy-head nav,.buying .buy-period{gap:8px}
+ .buying .buy-head nav{width:100%}
+ .buying .buy-btn{padding:9px 10px;flex:auto;font-size:12px}
+ .buying .buy-metrics{gap:8px}
+ .buying .buy-metrics article{padding:12px}
+ .buying .buy-metrics article div{font-size:12px}
+ .buying .buy-metrics i{display:none}
+ .buying .buy-metrics strong{font-size:clamp(15px,4.3vw,20px);margin-top:7px}
+ .buying .buy-metrics small{font-size:11px;display:block}
+ .buying .buy-meta{grid-template-columns:minmax(0,1fr)}
+ .buying .buy-row{padding:12px 10px 0;position:relative}
+ .buying .buy-inputs{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .buying .buy-product{padding-right:38px}
+ .buying .remove{position:absolute;right:8px;top:37px}
+ .buying .buy-inputs label:last-of-type{grid-column:1/-1}
+ .buying .buy-preview,.buying .buy-total{margin:12px -10px 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:12px;gap:10px}
+ .buying .buy-total{margin:12px 0}
+ .buying .buy-total strong,.buying .buy-preview b{font-size:13px;overflow-wrap:anywhere}
+ .buying .buy-period label[data-kind]{flex:1}
+ .buying .buy-head #buy-search{max-width:none}
+}

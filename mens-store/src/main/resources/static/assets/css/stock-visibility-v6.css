@@ -1,0 +1,20 @@
+/* MENS STORE V6: one-glance stock counts, uses V5 markup and unchanged forms. */
+.msiv6-size-strip { display:flex; flex-wrap:wrap; gap:5px; margin-top:7px; }
+.msiv6-size-chip { display:inline-flex; align-items:center; gap:6px; border:1px solid #e0d9d2;
+    border-radius:8px; background:#f7f6f3; color:#3b3733; padding:5px 7px;
+    font-size:.78rem; font-weight:600; white-space:nowrap; }
+.msiv6-size-chip b { color:#835236; font-weight:800; }
+.msiv6-size-chip em { font-style:normal; font-variant-numeric:tabular-nums; font-weight:800; }
+.msiv6-size-chip.is-out { color:#777; background:#f3f3f3; border-style:dashed; }
+.msiv6-size-chip.is-out em { color:#b84646; }
+.msiv6-size-chip.is-low { background:#fff4df; border-color:#e9d7b9; }
+.msiv6-unallocated { margin-top:6px; font-size:.78rem; font-weight:650; color:#986d29 !important; }
+.msiv6-csv { display:inline-flex; align-items:center; justify-content:center; min-height:41px; }
+.msiv6-size-sum { color:#6b6b6b; font-size:.73rem; white-space:nowrap; }
+@media(max-width:650px) {
+  .msiv5-summary { flex-wrap:wrap; }
+  .msiv5-prod { flex-basis:calc(100% - 90px); }
+  .msiv5-count { margin-left:auto; }
+  .msiv6-size-chip { font-size:.7rem; padding:4px 6px; }
+}
+@media print { .msiv5-bottom,.msiv5-tools,.msiv6-csv { display:none!important } }

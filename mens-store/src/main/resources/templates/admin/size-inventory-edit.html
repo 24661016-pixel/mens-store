@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chi tiết tồn kho | mens-store</title>
+  <link rel="stylesheet" th:href="@{/assets/css/style.css}">
+  <link rel="stylesheet" th:href="@{/assets/css/size-inventory.css}">
+<link rel="stylesheet" th:href="@{/vendor/bootstrap-icons/bootstrap-icons.min.css}">
+<link rel="stylesheet" th:href="@{/assets/studio/studio.css}">
+<script defer th:src="@{/assets/studio/studio.js}"></script>
+</head>
+<body>
+<div th:replace="~{admin/studio-nav :: shell}"></div>
+
+<main class="container inventory-v2 inventory-v2--edit">
+  <div class="inventory-v2__crumb"><a th:href="@{/quan-tri/ton-kho-size}">Kho sản phẩm</a><span>/</span><span th:text="${stock.product().sku()}">SP001</span></div>
+  <div class="inventory-v2__edit-head">
+    <div class="inventory-v2__edit-cover">
+      <img th:src="${#strings.isEmpty(stock.product().image()) ? '/images/products/default.svg' : (#strings.startsWith(stock.product().image(), '/') ? stock.product().image() : '/' + stock.product().image())}" th:alt="${stock.product().name()}">
+    </div>
+    <div class="inventory-v2__edit-descr">
+      <span class="inventory-v2__eyebrow">CHI TIẾT TỒN KHO · <span th:text="${stock.product().sku()}">SP001</span></span>
+      <h1 th:text="${stock.product().name()}">Tên sản phẩm</h1>
+      <p th:text="${stock.product().categoryName()}">Loại trang phục</p>
+      <div class="inventory-v2__color"><span class="inventory-v2__swatch" aria-hidden="true"></span>
+        <span th:text="${stock.product().color()}">Theo mẫu</span></div>
+    </div>
+    <div class="inventory-v2__edit-total"><small>Tổng tồn thực tế</small><strong th:text="${stock.product().total()}">25</strong><span>sản phẩm</span></div>
+  </div>
+  <div class="inventory-v2__flash inventory-v2__flash--ok" th:if="${message}" th:text="${message}">Đã lưu</div>
+  <div class="inventory-v2__flash inventory-v2__flash--error" th:if="${error}" th:text="${error}">Thông báo lỗi</div>
+  <div class="inventory-v2__flash" th:unless="${stock.managed()}">
+    <strong>Chưa phân bổ kho theo size.</strong> Lần đầu, hãy nhập số lượng kiểm kê từng size sao cho tổng bằng <b th:text="${stock.product().total()}">0</b>. Hệ thống không tự đoán số lượng của từng size.
+  </div>
+  <form class="inventory-v2__edit-form" method="post"
+        th:action="@{/quan-tri/ton-kho-size/{id}/luu(id=${stock.product().id()})}"
+        data-mens-size-form th:attr="data-current-total=${stock.product().total()},data-managed=${stock.managed()}">
+    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+    <div class="inventory-v2__section-header"><div><h2>Chọn size và chỉnh số lượng</h2>
+      <p>Số lượng theo từng size được cập nhật trực tiếp, không cần nhập size vào ghi chú.</p></div>
+      <span class="inventory-v2__status" th:text="${stock.managed() ? 'Đã quản lý theo size' : 'Chưa phân bổ'}">Đã quản lý</span>
+    </div>
+    <div class="inventory-v2__edit-grid">
+      <label class="inventory-v2__size-field" th:each="size : ${stock.rows()}">
+        <span th:text="${'Size ' + size.label()}">Size M</span>
+        <span class="inventory-v2__size-hint" th:text="${size.quantity() == 0 ? 'Hết hàng' : (size.quantity() <= 5 ? 'Sắp hết hàng' : 'Còn hàng')}">Còn hàng</span>
+        <input type="number" required min="0" max="1000000" step="1" inputmode="numeric"
+               th:name="${'size_' + size.code()}" th:value="${size.quantity()}">
+      </label>
+    </div>
+    <div class="inventory-v2__edit-summary"><span>Tổng sau khi điều chỉnh</span><strong data-mens-size-total>0</strong></div>
+    <p class="inventory-v3__validation" data-size-validation role="status" aria-live="polite"></p>
+    <label class="inventory-v2__reason"><span>Lý do điều chỉnh <small>(khi tổng tồn thay đổi)</small></span>
+      <input name="reason" maxlength="255" placeholder="Ví dụ: Nhập thêm hàng size L, kiểm kê kho...">
+    </label>
+    <p class="inventory-v2__note">Khi sản phẩm đã được phân bổ theo size, hệ thống phải trừ đúng size lúc bán và hoàn đúng size khi hủy đơn. Không chỉnh tổng tồn độc lập ở trang sửa sản phẩm.</p>
+    <div class="inventory-v2__actions">
+      <button type="submit" class="inventory-v2__primary">Lưu số lượng từng size</button>
+      <a class="inventory-v2__outline" th:href="@{/quan-tri/ton-kho-size}">Quay lại danh sách</a>
+    </div>
+  </form>
+  <section class="inventory-v3__audit" aria-labelledby="size-audit-title">
+    <h2 id="size-audit-title">Lịch sử nhập, kiểm kê và điều chỉnh size</h2>
+    <p class="inventory-v2__note">Hiển thị 30 thay đổi gần nhất để đối chiếu số lượng từng size. Chỉ quản trị viên được xem.</p>
+    <div th:if="${#lists.isEmpty(auditHistory)}" class="inventory-v3__unmanaged">Chưa có lịch sử điều chỉnh.</div>
+    <div th:unless="${#lists.isEmpty(auditHistory)}" class="inventory-v3__audit-scroll">
+      <table class="inventory-v3__audit-table">
+        <thead><tr><th>Ngày giờ</th><th>Size</th><th>Trước</th><th>Sau</th><th>Thay đổi</th><th>Lý do</th><th>Thực hiện</th></tr></thead>
+        <tbody><tr th:each="row : ${auditHistory}">
+          <td th:text="${row.changedAt()}">11/12/2026 16:00</td>
+          <td th:text="${row.size()}">M</td>
+          <td th:text="${row.previous()}">5</td>
+          <td th:text="${row.current()}">9</td>
+          <td th:text="${row.current() - row.previous() > 0 ? '+' + (row.current()-row.previous()) : row.current()-row.previous()}">+4</td>
+          <td th:text="${row.reason()}">Kiểm kê</td>
+          <td th:text="${row.actor()}">admin</td>
+        </tr></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<script th:src="@{/assets/js/size-inventory.js}" defer></script>
+</body>
+</html>
+<!-- MS_STUDIO_V13 -->

@@ -1,0 +1,15 @@
+/* MENS_DETAIL_LIVE_STOCK_V1 – compact live stock counts inside existing size picker */
+.mens-quick-size-chip.msds-size {display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:60px;line-height:1.2;padding:7px 4px}
+.msds-count {font-size:.69rem;font-weight:600;color:#69736f;white-space:nowrap}
+.mens-quick-size-chip.msds-sold-out {background:#f4f4f4;color:#aaa;text-decoration:none;opacity:.7}
+.mens-quick-size-chip.msds-sold-out .msds-count{color:#ac4848}
+.mens-quick-size-chip.msds-low:not(.msds-sold-out) .msds-count{color:#a15e24}
+.msds-status {display:flex;justify-content:space-between;align-items:start;gap:12px;margin:9px 0 12px;padding:10px 12px;background:#f7f8f7;border:1px solid #e5e8e5;border-radius:9px;color:#48504d;font-size:.82rem;line-height:1.5}
+.msds-status.msds-warning {background:#fff6ed;border-color:#f5d9b6;color:#865323}
+.msds-status.msds-error {background:#fff2f2;border-color:#efc8c8;color:#a03e3e}
+.msds-status p {margin:0;flex:1}
+.msds-refresh {font:inherit;font-size:.76rem;font-weight:700;color:#9e5a39;background:transparent;border:none;cursor:pointer;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
+.msds-refresh:disabled {opacity:.5;cursor:default}
+.msds-legacy-size {display:inline-block;min-width:38px;font-size:.72rem;font-weight:650;margin-left:5px;color:#67806d}
+.msds-legacy-size.msds-sold-out{color:#a03e3e}
+@media(max-width:540px){.mens-quick-size-chip.msds-size{min-height:57px}.msds-count{font-size:.66rem}.msds-status{padding:9px 10px}}

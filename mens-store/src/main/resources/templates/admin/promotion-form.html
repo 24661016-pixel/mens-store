@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{admin/studio-layout :: head('Soạn kế hoạch ưu đãi MENS STORE')}">  <!-- MENS-ADMIN-CLEAN-UI-V1 -->
+  
+  
+</head>
+<body>
+<div th:replace="~{admin/studio-nav :: shell}"></div>
+
+<main class="container section">
+  <span class="eyebrow">MENS STORE / KẾ HOẠCH ƯU ĐÃI</span>
+  <h1 th:text="${editId==null?'Lập kế hoạch ưu đãi thời trang':'Điều chỉnh kế hoạch ưu đãi'}">Kế hoạch ưu đãi</h1>
+  
+  <form class="panel edit-form" method="post" th:action="@{/quan-tri/khuyen-mai/luu}" th:object="${promotionForm}">
+    <input th:if="${editId!=null}" type="hidden" name="id" th:value="${editId}">
+    <p class="note">Nội dung này dành cho quản lý cửa hàng. Lưu kế hoạch không tự giảm giá sản phẩm hoặc tạo mã ưu đãi ở bước thanh toán.</p>
+    <label>Mã kế hoạch nội bộ *
+      <input class="input" th:field="*{code}" required minlength="2" maxlength="30" placeholder="Ví dụ: MENS_WEEKEND">
+      <small class="field-error" th:errors="*{code}"></small>
+    </label>
+    <label>Tên chương trình dự kiến *
+      <input class="input" th:field="*{name}" required maxlength="120" placeholder="Ví dụ: Tuần lễ áo thun MENS STORE">
+      <small class="field-error" th:errors="*{name}"></small>
+    </label>
+    <label>Mức giảm dự kiến (%) *
+      <input class="input" type="number" th:field="*{percentage}" min="1" max="80" required>
+      <small class="field-error" th:errors="*{percentage}"></small>
+    </label>
+    <p class="note">Nhập mức giảm từ 1% đến 80%. Cần đối chiếu giá vốn và hàng thực tế trước khi quyết định triển khai ưu đãi.</p>
+    <div class="form-grid">
+      <label>Ngày bắt đầu dự kiến *
+        <input class="input" type="date" th:field="*{starts}" min="2000-01-01" max="2100-12-31" required>
+        <small class="field-error" th:errors="*{starts}"></small>
+      </label>
+      <label>Ngày kết thúc dự kiến *
+        <input class="input" type="date" th:field="*{ends}" min="2000-01-01" max="2100-12-31" required>
+        <small class="field-error" th:errors="*{ends}"></small>
+      </label>
+    </div>
+    <label><input type="checkbox" th:field="*{active}"> Đánh dấu kế hoạch đang sử dụng</label>
+    <p class="note">Bỏ chọn để tạm ngừng kế hoạch. Ngày kết thúc phải bằng hoặc sau ngày bắt đầu.</p>
+    <button class="btn btn-orange" type="submit">Lưu kế hoạch ưu đãi</button>
+    <a class="btn btn-outline" th:href="@{/quan-tri/khuyen-mai}">Quay lại các kế hoạch</a>
+  </form>
+</main>
+
+</body>
+</html>
+<!-- MS_STUDIO_V13 -->

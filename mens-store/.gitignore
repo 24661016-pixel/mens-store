@@ -1,0 +1,17 @@
+.env
+.idea/
+.vscode/
+target/
+*.log
+uploads/
+.DS_Store
+
+dist/
+.env*
+!.env.example
+backups/
+*.bak
+*.pem
+*.key
+
+*.bak-*

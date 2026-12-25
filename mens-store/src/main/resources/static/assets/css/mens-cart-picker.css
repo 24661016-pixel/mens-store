@@ -1,0 +1,64 @@
+/* MENS CART PICKER V1 — light, mobile-first shopping sheet */
+body.mscp-open { overflow: hidden; }
+.mscp-launch { display:inline-flex; align-items:center; justify-content:center; gap:.35rem;
+  margin:.45rem 0 0; padding:.52rem .85rem; border:1px solid #cba48c; border-radius:11px;
+  background:#fffaf7; color:#95502d; font-size:.86rem; font-weight:700; cursor:pointer; }
+.mscp-launch:hover,.mscp-launch:focus-visible { background:#f8e9dc; outline-offset:2px; }
+.mscp-backdrop[hidden] { display:none !important; }
+.mscp-backdrop { position:fixed; inset:0; z-index:99999; background:rgba(10,13,17,.60);
+  display:flex; align-items:flex-end; justify-content:center; padding:0; }
+.mscp-panel { box-sizing:border-box; background:#fff; color:#202326; width:100%; max-width:660px;
+  max-height:min(90dvh,920px); display:flex; flex-direction:column; position:relative;
+  overflow:hidden; border-radius:24px 24px 0 0; box-shadow:0 -10px 55px #0002;
+  font-family:inherit; animation:mscp-rise .18s ease-out; }
+@keyframes mscp-rise { from { transform:translateY(28px); opacity:.8; } to { transform:none; opacity:1; } }
+.mscp-close { position:absolute; top:12px; right:14px; background:#f6f3ef; border:none; cursor:pointer;
+  border-radius:100%; width:38px; height:38px; font-size:29px; line-height:35px; color:#505050; z-index:1; }
+.mscp-product { display:grid; grid-template-columns:120px 1fr; gap:15px; padding:27px 24px 20px;
+  border-bottom:1px solid #e8e5e1; align-items:center; }
+.mscp-photo { width:120px; height:120px; border-radius:16px; object-fit:cover; background:#f5f4f1; }
+.mscp-overview { min-width:0; padding-right:42px; }
+.mscp-overview h2 { font-size:1rem; line-height:1.45; font-weight:750; margin:0 0 7px; color:#202326; }
+.mscp-price { display:block; font-size:1.4rem; color:#b45c35; font-weight:800; }
+.mscp-stock { margin:6px 0 0; color:#858585; font-size:.86rem; }
+.mscp-scroll { overflow-y:auto; overscroll-behavior:contain; flex:1; padding:8px 24px 24px; }
+.mscp-field { padding:12px 0; }
+.mscp-field h3 { margin:0 0 13px; font-size:1rem; font-weight:700; }
+.mscp-size-label { font-weight:500; color:#966f5a; font-size:.9rem; }
+.mscp-colors,.mscp-sizes { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; }
+.mscp-color,.mscp-size { display:flex; flex-direction:column; align-items:center; justify-content:center;
+  min-height:58px; padding:9px 7px; border:1px solid #e5e4e2; border-radius:12px;
+  background:#f7f6f4; font-family:inherit; color:#282a2c; font-size:.88rem; font-weight:650; text-align:center; }
+.mscp-size { cursor:pointer; }
+.mscp-size.active,.mscp-color.selected { border:2px solid #b45c35; background:#fff5ed; color:#ae532d; }
+.mscp-size:disabled { opacity:.5; cursor:not-allowed; text-decoration:line-through; }
+.mscp-size small { margin-top:4px; display:block; font-size:.72rem; color:#888; font-weight:500; }
+.mscp-note { margin:10px 0 0; font-size:.8rem; color:#848484; line-height:1.5; }
+.mscp-qty { display:flex; align-items:center; gap:8px; }
+.mscp-qty button { width:41px; height:41px; border-radius:9px; border:1px solid #dedbd7; background:#f8f6f4;
+  cursor:pointer; font-size:1.25rem; }
+.mscp-qty input { width:66px; height:41px; text-align:center; border:1px solid #dedbd7; border-radius:9px;
+  font:inherit; font-weight:650; }
+.mscp-available { margin-left:10px; color:#888; font-size:.82rem; }
+.mscp-footer { position:sticky; bottom:0; background:white; border-top:1px solid #eee9e4;
+  padding:14px 24px max(16px,env(safe-area-inset-bottom)); box-shadow:0 -3px 15px #0000000b; }
+.mscp-notice { min-height:0; margin:0 0 10px; font-size:.8rem; color:#826a5f; line-height:1.4; }
+.mscp-notice:empty { display:none; }
+.mscp-actions { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.mscp-actions button { min-height:50px; border-radius:12px; font:inherit; font-size:.9rem; font-weight:750; cursor:pointer; }
+.mscp-update { border:1px solid #be997f; color:#9b5438; background:white; }
+.mscp-buy { border:1px solid #af5835; color:white; background:#ad5c37; }
+.mscp-update:disabled,.mscp-buy:disabled { opacity:.54; cursor:not-allowed; }
+@media(min-width:760px){ .mscp-backdrop{align-items:center;padding:20px;} .mscp-panel{border-radius:24px; max-height:min(85dvh,820px);} }
+@media(max-width:480px){
+ .mscp-product{grid-template-columns:94px 1fr;padding:20px 18px 17px;gap:12px;}
+ .mscp-photo{width:94px;height:94px;border-radius:12px;}
+ .mscp-overview{padding-right:29px;}
+ .mscp-overview h2{font-size:.92rem;}
+ .mscp-price{font-size:1.23rem;}
+ .mscp-scroll{padding:7px 16px 16px;}
+ .mscp-footer{padding:12px 14px max(14px,env(safe-area-inset-bottom));}
+ .mscp-size,.mscp-color{min-height:51px;padding:7px 4px;}
+ .mscp-actions button{font-size:.8rem;}
+}
+@media(prefers-reduced-motion:reduce){.mscp-panel{animation:none;}}

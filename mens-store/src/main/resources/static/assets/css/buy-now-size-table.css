@@ -1,0 +1,23 @@
+/* MENS STORE: mua ngay + bang chon size theo tung loai san pham. */
+.ms-buy-now-link { flex:1;display:inline-flex;justify-content:center;align-items:center;gap:7px;min-height:40px;padding:7px 12px;border:1px solid #252b2e;border-radius:9px;background:#252b2e;color:#fff;text-decoration:none;font-weight:700;font-size:13px;cursor:pointer;line-height:1.2;transition:background .2s; }
+.ms-buy-now-link:hover {background:#b76642;border-color:#b76642;color:#fff;text-decoration:none}
+.ms-buy-now-link:focus-visible {outline:3px solid #deab73;outline-offset:2px}
+.ms-buy-now-link:disabled {opacity:.5;cursor:not-allowed;background:#777;border-color:#777}
+.ms-size-table-picker {display:block!important;max-width:100%;min-width:0;scroll-margin-top:96px;margin:15px 0;padding:14px;border:1px solid #e8ddd2;border-radius:13px;background:#fff}
+.ms-size-table-picker legend {font-weight:800;font-size:16px;color:#252b2e;padding:0 4px;margin-bottom:5px}
+.ms-size-table-picker legend span {color:#b45130}
+.ms-table-explain {margin:4px 0 10px;font-weight:600;font-size:13px;color:#685647}
+.ms-table-scroll {max-width:100%;overflow-x:auto;border:1px solid #e5ded7;border-radius:9px}
+.ms-table-scroll:focus-visible {outline:2px solid #b76642;outline-offset:2px}
+.ms-size-select-table {width:100%;min-width:320px;border-collapse:collapse;font-size:13px;text-align:left}
+.ms-size-select-table caption {caption-side:top;text-align:left;padding:8px 10px;color:#635d53;background:#faf7f2;font-size:12px}
+.ms-size-select-table th,.ms-size-select-table td {padding:9px 10px;border-bottom:1px solid #eee5dc;vertical-align:middle}
+.ms-size-select-table thead th {background:#272e30;color:#fff;font-size:12px;font-weight:700}
+.ms-size-select-table tbody tr:nth-child(even) {background:#faf8f5}
+.ms-size-select-table tbody tr:has(input:checked) {background:#fff0e5}
+.ms-size-select-table tbody tr:last-child> * {border-bottom:0}
+.ms-size-table-radio {display:flex;align-items:center;gap:9px;cursor:pointer;white-space:nowrap;margin:0;font-weight:800;min-height:30px}
+.ms-size-table-radio input {margin:0;width:17px;height:17px;accent-color:#b76642;cursor:pointer}
+.ms-size-table-radio input:focus-visible {outline:2px solid #b76642;outline-offset:3px}
+.ms-size-table-picker .ms-size-note {display:block;color:#68625c;font-size:12px;line-height:1.55;margin-top:10px}
+@media(max-width:600px){.ms-size-table-picker{padding:10px}.ms-size-select-table th,.ms-size-select-table td{padding:8px 7px}.ms-buy-now-link{font-size:12px;padding:7px 8px}}

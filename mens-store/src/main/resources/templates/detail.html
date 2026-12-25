@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Chi tiết trang phục')}"></head>
+<body>
+<header th:replace="~{fragments :: header}"></header>
+<div th:replace="~{fragments :: alerts}"></div>
+<nav class="container breadcrumb" aria-label="Đường dẫn trang">
+  <a th:href="@{/}">MENS STORE</a> / <a th:href="@{/san-pham}">Trang phục nam</a> /
+  <span th:text="${product.name()}">Chi tiết mẫu</span>
+</nav>
+<main class="container detail-layout">
+  <div class="detail-photo">
+    <img th:src="${#strings.startsWith(product.image(), '/') ? product.image() : '/' + product.image()}"
+         th:alt="${product.name()}">
+  </div>
+  <div class="detail-info">
+    <span class="eyebrow" th:text="${product.categoryName()}">Danh mục thời trang</span>
+    <h1 th:text="${product.name()}">Trang phục MENS STORE</h1>
+    <p class="muted" th:text="${'Mã mẫu: ' + product.sku()}">Mã mẫu</p>
+    <p class="detail-description" th:text="${product.description()}">Mô tả chất liệu và phong cách của mẫu.</p>
+    <a class="ms-size-jump" href="#ms-size-guide">Xem bảng size &amp; cách đo ↓</a>
+    <strong class="detail-price" th:text="${#numbers.formatInteger(product.price(),3,'POINT') + '₫'}">0₫</strong>
+    <p class="ms-stock ms-stock-detail" th:classappend="${product.stock() <= 0 ? 'ms-stock-out' : (product.stock() <= 10 ? 'ms-stock-low' : 'ms-stock-ok')}" th:text="${product.stock() <= 0 ? 'Hết hàng' : (product.stock() <= 10 ? 'Sắp hết – chỉ còn ' + product.stock() + ' sản phẩm' : 'Còn ' + product.stock() + ' sản phẩm trong kho')}">Tồn kho</p>
+    <section id="directPurchaseActions" class="direct-buy-box">
+      <p class="direct-kicker">CHỌN SẢN PHẨM</p>
+      <form th:action="@{/gio-hang/them}" method="post" class="direct-buy-form">
+        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+        <input type="hidden" name="id" th:value="${product.id()}">
+        <input type="hidden" name="stayOnDetail" value="true">
+
+                <fieldset id="mua-ngay" class="ms-size-picker ms-size-table-picker" th:if="${sizeGuide.reference()}" th:disabled="${product.stock() <= 0}">
+          <legend>Chọn size <span>*</span></legend>
+          <p class="ms-size-panel-description" th:text="${sizeGuide.title()}">Bảng size phù hợp với sản phẩm</p>
+          <div class="ms-size-panel-table-wrap" tabindex="0" role="region" aria-label="Bảng chọn size sản phẩm">
+            <table class="ms-size-select-table">
+              <caption>Chọn size ở cột đầu tiên. Số đo cơ thể tham khảo (cm).</caption>
+              <thead><tr>
+                <th scope="col">Chọn size</th>
+                <th scope="col" th:each="col, stat : ${sizeGuide.columns()}" th:if="${!stat.first}" th:text="${col}">Số đo</th>
+              </tr></thead>
+              <tbody><tr th:each="row : ${sizeGuide.rows()}">
+                <th scope="row"><label class="ms-size-panel-select">
+                  <input type="radio" name="size" th:value="${row[0]}" required>
+                  <span th:text="${row[0]}">M</span>
+                </label></th>
+                <td th:each="cell, stat : ${row}" th:if="${!stat.first}" th:text="${cell}">Số đo</td>
+              </tr></tbody>
+            </table>
+          </div>
+          <small>Chọn size trực tiếp tại đây. Không cần ghi vào ghi chú. Số đo chỉ để tham khảo; cần xác nhận size có hàng với cửa hàng.</small>
+        </fieldset>
+                <fieldset id="mua-ngay" class="ms-size-picker ms-size-accessory-picker" th:unless="${sizeGuide.reference()}" th:disabled="${product.stock() <= 0}">
+          <legend>Chọn kích cỡ</legend>
+          <p class="ms-size-panel-description" th:text="${sizeGuide.title()}">Kích cỡ phụ kiện</p>
+          <div class="ms-accessory-size-choices">
+            <label class="ms-accessory-size-choice" th:each="option : ${sizeGuide.options()}">
+              <input type="radio" name="size" th:value="${option}" th:checked="${sizeGuide.options().size() == 1}" required>
+              <span th:text="${option == 'DEFAULT' ? 'Theo mẫu (một cỡ)' : option}">Theo mẫu</span>
+            </label>
+          </div>
+          <small>Kích cỡ được lưu trực tiếp khi bấm Thêm vào giỏ hàng hoặc Mua ngay. Mẫu phụ kiện này chưa được khai báo các size khác nhau trong dữ liệu.</small>
+          <details class="ms-accessory-sizing-guide">
+            <summary>Xem bảng đo và cách chọn kích cỡ</summary>
+            <div class="ms-size-panel-table-wrap">
+              <table class="ms-size-select-table">
+                <thead><tr><th scope="col" th:each="col : ${sizeGuide.columns()}" th:text="${col}">Thông số</th></tr></thead>
+                <tbody><tr th:each="row : ${sizeGuide.rows()}">
+                  <th scope="row" th:text="${row[0]}">Thông số</th>
+                  <td th:each="cell, stat : ${row}" th:if="${!stat.first}" th:text="${cell}">Hướng dẫn</td>
+                </tr></tbody>
+              </table>
+            </div>
+            <p class="ms-accessory-sizing-note" th:text="${sizeGuide.tip()}"></p>
+          </details>
+        </fieldset>
+        <div class="ms-quantity" th:attr="data-unit-price=${product.price()}">
+          <label for="msPurchaseQuantity">Số lượng mua</label>
+          <div class="ms-quantity-control">
+            <button type="button" class="ms-step" data-step="-1" aria-label="Giảm số lượng" disabled>−</button>
+            <input id="msPurchaseQuantity" type="number" name="quantity" class="input" min="1" step="1"
+                   th:max="${T(java.lang.Math).min(99, product.stock())}" th:value="${product.stock() > 0 ? 1 : 0}"
+                   required th:disabled="${product.stock() <= 0}">
+            <button type="button" class="ms-step" data-step="1" aria-label="Tăng số lượng" th:disabled="${product.stock() <= 1}">+</button>
+          </div>
+          <small class="ms-quantity-help" th:text="${product.stock() <= 0 ? 'Hiện không thể mua sản phẩm này.' : 'Tối đa ' + T(java.lang.Math).min(99, product.stock()) + ' sản phẩm mỗi lần mua.'}">Giới hạn số lượng</small>
+          <div class="ms-subtotal"><span>Tạm tính</span><strong id="msPurchaseSubtotal" aria-live="polite" th:text="${#numbers.formatInteger(product.stock() > 0 ? product.price() : 0,1,'POINT') + ' ₫'}">0 ₫</strong></div>
+          <p class="ms-quantity-error" id="msQuantityError" role="status" hidden></p>
+        </div>
+        <div class="direct-buy-buttons">
+          <button class="btn btn-outline" type="submit" th:disabled="${product.stock() == 0}">Thêm vào giỏ hàng</button>
+          <button class="btn btn-orange" type="submit" th:formaction="@{/dat-hang/mua-ngay/bat-dau}" th:disabled="${product.stock() == 0}">Mua ngay</button>
+        </div>
+      </form>
+      <p class="note">Thêm vào giỏ chỉ lưu sản phẩm. Mua ngay chỉ đặt mua mẫu này, không thay đổi giỏ hàng.</p>
+      <p th:unless="${customerLoggedIn}" class="note">Bạn có thể mua ngay mà không cần đăng ký hay đăng nhập. Giỏ khách được lưu trong phiên trình duyệt.</p>
+      <a class="link" th:href="@{/gio-hang}">Xem giỏ hàng (<span th:text="${cartCount}">0</span>) →</a>
+    </section>
+    <section class="info-panel">
+      <h3>Chất liệu, phom dáng và màu sắc</h3>
+      <p class="spec-text" th:text="${product.specifications()}">Thông tin của mẫu do cửa hàng cập nhật.</p>
+      <p class="note">Chọn size trực tiếp trong bảng ở phía trên. Hãy đối chiếu phom và số đo tham khảo; cửa hàng xác nhận size và màu thực tế trước khi giao.</p>
+    </section>
+    <section th:replace="~{size-guide :: guide(${sizeGuide})}"></section>
+    <section class="info-panel">
+      <h3>Giữ món đồ mặc được lâu hơn</h3>
+      <p class="note">Xem nhãn hướng dẫn trên sản phẩm trước khi giặt, sấy hoặc ủi. Cách chăm sóc cotton, linen, denim và len có thể khác nhau; ưu tiên hướng dẫn của từng mẫu.</p>
+    </section>
+  </div>
+
+  <!-- MENS_SIZE_STOCK_V1: stock availability for the currently viewed product -->
+  <aside class="mens-size-public" data-mens-public-size-stock
+         th:attr="data-product-id=${product.id()}" aria-live="polite" hidden></aside>
+</main>
+<!-- MENS_CARE_V1_REVIEWS -->
+<section class="container section mens-reviews" aria-label="Đánh giá đã mua">
+  <h2>Đánh giá từ khách đã mua</h2>
+  <p class="muted">Đánh giá chỉ hiển thị sau khi xác minh đơn đã giao thành công và được duyệt.</p>
+  <div class="panel">
+    <article class="mens-review" th:each="r : ${@mensCustomerCare.reviews(product.id())}">
+      <span class="mens-review-stars" th:text="${r.rating() + '/5 sao'}"></span>
+      <p th:text="${r.comment()}"></p>
+      <small class="muted" th:text="${#temporals.format(r.createdAt(),'dd/MM/yyyy')}"></small>
+    </article>
+    <a class="link" th:href="@{/tai-khoan/don-hang}">Đã mua sản phẩm? Mở đơn hàng để đánh giá</a>
+  </div>
+</section>
+<section class="container section" id="binh-luan">
+  <div class="section-title">
+    <div>
+      <span class="eyebrow">TÌM HIỂU KỸ TRƯỚC KHI CHỌN</span>
+      <h2>Trao đổi về mẫu này</h2>
+      <p class="muted">Đặt câu hỏi về chất liệu, phom dáng hoặc chia sẻ cách phối đồ của bạn.</p>
+    </div>
+  </div>
+  <article class="panel" th:each="c : ${comments}" style="margin-bottom:12px">
+    <b th:text="${c.author()}">Khách hàng MENS STORE</b>
+    <p th:text="${c.content()}"></p>
+    <small class="muted" th:text="${#temporals.format(c.createdAt(),'dd/MM/yyyy HH:mm')}"></small>
+  </article>
+  <p th:if="${comments.isEmpty()}" class="muted">Chưa có trao đổi được duyệt cho mẫu này. Bạn có thể gửi câu hỏi đầu tiên.</p>
+  <form th:if="${customerLoggedIn}" method="post"
+        th:action="@{/san-pham/{id}/binh-luan(id=${product.id()})}" class="panel">
+    <label for="commentContent">Câu hỏi hoặc chia sẻ của bạn</label>
+    <textarea id="commentContent" class="input" name="content" required maxlength="1000" rows="4"
+              placeholder="Ví dụ: Mẫu này có phom ôm hay rộng? Chất liệu có phù hợp mặc hằng ngày không?"></textarea>
+    <p class="note">Tối đa 1.000 ký tự. Bình luận được MENS STORE duyệt trước khi hiển thị trên trang sản phẩm.</p>
+    <button class="btn btn-dark" type="submit">Gửi trao đổi</button>
+  </form>
+  <p th:unless="${customerLoggedIn}">
+    <a class="link" th:href="@{/tai-khoan/dang-nhap}">Đăng nhập để hỏi về mẫu này →</a>
+  </p>
+</section>
+<section class="container ms-related" th:if="${related != null and !related.isEmpty()}">
+    <h2>Sản phẩm liên quan</h2>
+    <div class="product-grid">
+        <th:block th:each="suggestion : ${related}">
+            <article th:replace="~{fragments :: card(${suggestion})}"></article>
+        </th:block>
+    </div>
+</section>
+<footer th:replace="~{fragments :: footer}"></footer>
+<script th:src="@{/assets/js/stock-quantity.js}" defer></script>
+<link rel="stylesheet" th:href="@{/assets/css/size-inventory.css}">
+<script th:src="@{/assets/js/size-inventory.js}" defer></script>
+
+<!-- MENS_DETAIL_QUICK_SIZE_V1 -->
+<link rel="stylesheet" th:href="@{/assets/css/mens-size-quick.css}">
+<script th:src="@{/assets/js/mens-size-quick.js}" defer></script>
+
+<!-- MENS_DETAIL_LIVE_STOCK_V1 -->
+<link rel="stylesheet" th:href="@{/assets/css/mens-detail-live-stock.css(v='v1')}">
+<script th:src="@{/assets/js/mens-detail-live-stock.js(v='v1')}" defer></script>
+</body>
+</html>

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{admin/studio-layout :: head('Danh mục trang phục nam')}">  <!-- MENS-ADMIN-CLEAN-UI-V1 -->
+  
+  
+</head>
+<body>
+<div th:replace="~{admin/studio-nav :: shell}"></div>
+
+<main class="container section admin-catalog">
+  <span class="eyebrow">MENS STORE / DANH MỤC</span>
+  <h1>Quản lý danh mục sản phẩm</h1>
+  
+  <div th:replace="~{fragments :: alerts}"></div>
+  <div class="admin-actions">
+    <p class="note">Ẩn danh mục sẽ tạm ẩn các mẫu thuộc nhóm đó. Chỉ danh mục chưa có sản phẩm mới có thể xóa vĩnh viễn.</p>
+    <a class="btn btn-orange" th:href="@{/quan-tri/danh-muc/them}">+ Thêm danh mục</a>
+  </div>
+  <div class="panel tablewrap">
+    <table>
+      <thead>
+        <tr><th>Mã danh mục</th><th>Tên nhóm</th><th>Mô tả lựa chọn</th><th>Số mẫu</th><th>Thứ tự</th><th>Hiển thị</th><th>Quản lý</th></tr>
+      </thead>
+      <tbody>
+        <tr th:each="c : ${categoryRows}">
+          <td th:text="${c.code()}"></td>
+          <td th:text="${c.name()}"></td>
+          <td th:text="${c.description()}"></td>
+          <td th:text="${c.products()}"></td>
+          <td th:text="${c.sort()}"></td>
+          <td><span class="admin-state" th:classappend="${c.active() ? 'is-active' : 'is-hidden'}" th:text="${c.active() ? 'Đang hoạt động' : 'Đã ẩn'}"></span></td>
+          <td class="admin-row-actions">
+            <a class="btn btn-small btn-outline" th:href="@{/quan-tri/danh-muc/{id}/sua(id=${c.id()})}">Sửa</a>
+            <form style="display:inline" method="post" th:action="@{/quan-tri/danh-muc/{id}/trang-thai(id=${c.id()})}">
+              <input type="hidden" name="active" th:value="${!c.active()}">
+              <button class="btn btn-small" type="submit" th:text="${c.active()?'Ẩn danh mục':'Hiển thị danh mục'}">Đổi trạng thái</button>
+            </form>
+            <form th:if="${c.products()==0}" style="display:inline" method="post" th:action="@{/quan-tri/danh-muc/{id}/xoa(id=${c.id()})}">
+              <button class="btn btn-small admin-delete" type="submit" onclick="return confirm('Xóa danh mục trống này?');">Xóa</button>
+            </form>
+          </td>
+        </tr>
+        <tr th:if="${categoryRows.isEmpty()}">
+          <td colspan="7">Chưa có nhóm trang phục. Tạo danh mục như Áo thun nam hoặc Sơ mi nam trước khi thêm mẫu vào cửa hàng.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</main>
+
+</body>
+</html>
+<!-- MS_STUDIO_V13 -->

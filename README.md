@@ -1,4 +1,8 @@
 # MENS STORE
+## Bản cuối kỳ V14
+
+Mở [mens-store](mens-store/) để chạy ứng dụng hoàn chỉnh. Xem [hướng dẫn cài đặt](mens-store/README.md), [kịch bản demo](mens-store/DEMO.md) và [Postman](mens-store/mens-store.postman_collection.json). Các gói cũ chỉ dùng để tham khảo.
+
 
 **Ngân hàng chuyển khoản thống nhất: Vietcombank (VCB), BIN VietQR `970436`.**
 

@@ -1,0 +1,22 @@
+/* Stock labels: text and color convey the same status. */
+.ms-stock{display:inline-flex;align-items:center;gap:5px;max-width:100%;padding:5px 9px;border-radius:7px;font-size:12px;font-weight:700;line-height:1.35;white-space:normal}
+.ms-stock::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;flex:none}
+.ms-stock.ms-stock-ok{background:#e9f4ec;color:#286044}
+.ms-stock.ms-stock-low{background:#fff2d8;color:#86500d}
+.ms-stock.ms-stock-out{background:#fbe8e5;color:#9f2c27}
+.ms-stock-detail{font-size:14px;margin:12px 0;padding:9px 12px;width:fit-content}
+.product-content .stock-label.ms-stock{display:flex;width:fit-content;margin:7px 0 0;font-size:11px}
+.product-bottom{flex-wrap:wrap;gap:8px}
+.ms-stock-cart{display:flex;width:fit-content;margin:5px 0}
+.ms-admin-stock{min-width:150px}.ms-admin-stock>strong{font-size:18px}.ms-admin-stock .ms-stock{margin-top:6px;font-size:11px}
+.report-kpis article.ms-alert-low{background:#fff2d8;border-color:#e8bc6c}.report-kpis article.ms-alert-out{background:#fbe8e5;border-color:#e4a8a2}
+.report-kpis article.ms-alert-low strong,.report-kpis article.ms-alert-low span{color:#86500d}.report-kpis article.ms-alert-out strong,.report-kpis article.ms-alert-out span{color:#9f2c27}
+.ms-quantity{display:grid;gap:8px;min-width:0;flex:1}.ms-quantity>label{font-weight:700;font-size:13px;width:auto;max-width:none}
+.ms-quantity-control{display:grid;grid-template-columns:42px minmax(48px,72px) 42px;align-items:center;gap:5px;width:max-content;max-width:100%}
+.ms-step{width:42px;height:42px;border:1px solid #ded7cd;border-radius:8px;background:#f7f3ed;color:#282d2c;font:700 20px/1 sans-serif;cursor:pointer}
+.ms-step:disabled{opacity:.4;cursor:not-allowed}.ms-step:focus-visible{outline:2px solid #b96c43;outline-offset:2px}
+.ms-quantity-control .input{width:100%;height:42px;text-align:center;padding:5px;appearance:textfield;margin:0}
+.ms-quantity-control input::-webkit-inner-spin-button,.ms-quantity-control input::-webkit-outer-spin-button{appearance:none;margin:0}
+.ms-quantity-help{font-size:12px;color:#666d66}.ms-subtotal{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:14px}.ms-subtotal strong{color:#a65330;font-size:19px;font-variant-numeric:tabular-nums}
+.ms-quantity-error{color:#a52626;font-size:12px;margin:0}.ms-quantity-error[hidden]{display:none}
+.purchase-add-box .buy-form,.purchase-detail .buy-form,.detail-info .buy-form{flex-wrap:wrap}.detail-info .buy-form .ms-quantity{flex-basis:100%}

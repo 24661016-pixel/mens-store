@@ -1,0 +1,32 @@
+/* MENS STORE: isolated order queue, not coupled to product/admin forms. */
+.admin-orders-queue{min-height:70vh}
+.admin-orders-heading{display:flex;gap:20px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:22px}
+.admin-orders-heading h1{margin:5px 0 7px}
+.admin-orders-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:22px 0}
+.admin-orders-tabs a{color:inherit;display:flex;gap:10px;align-items:center;justify-content:space-between;background:#fff;border:1px solid #e2ddd5;border-radius:14px;padding:17px;min-height:69px;text-decoration:none;font-weight:700;transition:border-color .15s,background .15s}
+.admin-orders-tabs a strong{display:grid;place-items:center;background:#f0eae2;color:#764e38;border-radius:10px;min-width:32px;height:32px;padding:0 8px;font-size:17px}
+.admin-orders-tabs a:hover,.admin-orders-tabs a:focus-visible{border-color:#b5663d;background:#fff9f3;outline-offset:2px}
+.admin-orders-tabs a.is-active{border:2px solid #ae5c32;background:#fff4e9;color:#8f471f}
+.admin-orders-panel{padding:20px 22px;border-radius:16px}
+.admin-orders-search{display:flex;align-items:end;gap:12px;flex-wrap:wrap;margin:0 0 22px}
+.admin-orders-search label{font-weight:750;flex:0 0 100%;font-size:14px}
+.admin-orders-search .input{flex:1 1 280px;min-width:180px;margin:0}
+.admin-orders-search .btn{min-height:43px}
+.admin-orders-summary{display:flex;justify-content:space-between;gap:10px;color:#59605d;font-weight:600;font-size:14px;margin:14px 0}
+.admin-orders-table{overflow:auto;max-width:100%;border:1px solid #e4ded6;border-radius:12px}
+.admin-orders-table table{border-collapse:collapse;min-width:900px;width:100%}
+.admin-orders-table th{background:#f4f0ea;color:#525954;font-size:12px;white-space:nowrap}
+.admin-orders-table td,.admin-orders-table th{padding:14px 12px;vertical-align:middle}
+.admin-orders-table tbody tr:hover{background:#faf7f2}
+.admin-orders-code{font-weight:800;color:#a55b32;text-decoration:underline;text-underline-offset:3px}
+.admin-orders-price{white-space:nowrap;font-weight:800}
+.admin-orders-state{display:inline-block;padding:7px 11px;border-radius:999px;font-size:12px;font-weight:800;white-space:nowrap;background:#eceef0;color:#454d54}
+.admin-orders-state.CHO_XAC_NHAN{background:#fff1d8;color:#976017}
+.admin-orders-state.DA_XAC_NHAN{background:#e1edf9;color:#285f98}
+.admin-orders-state.DANG_GIAO{background:#e5e7fa;color:#51449e}
+.admin-orders-state.HOAN_TAT{background:#e2f3e7;color:#276a41}
+.admin-orders-state.DA_HUY{background:#fae6e5;color:#9c3737}
+.admin-orders-empty{text-align:center;padding:34px!important;color:#65706a}
+.admin-orders-pagination{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:20px}
+@media(min-width:1100px){.admin-orders-tabs{grid-template-columns:repeat(6,minmax(0,1fr))}.admin-orders-tabs a{padding:12px;flex-wrap:wrap}.admin-orders-tabs a strong{margin-left:auto}}
+@media(max-width:650px){.admin-orders-tabs{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.admin-orders-tabs a{padding:11px;min-height:60px}.admin-orders-panel{padding:12px}.admin-orders-search .btn{flex:1 1 auto}.admin-orders-summary{font-size:12px}}

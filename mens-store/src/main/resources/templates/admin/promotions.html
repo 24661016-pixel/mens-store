@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{admin/studio-layout :: head('Kế hoạch ưu đãi thời trang nam')}">  <!-- MENS-ADMIN-CLEAN-UI-V1 -->
+  
+  
+</head>
+<body>
+<div th:replace="~{admin/studio-nav :: shell}"></div>
+
+<main class="container section">
+  <span class="eyebrow">MENS STORE / KẾ HOẠCH ƯU ĐÃI</span>
+  <h1>Lên kế hoạch ưu đãi cho cửa hàng</h1>
+  
+  <div th:replace="~{fragments :: alerts}"></div>
+  <div class="admin-actions">
+    <p class="note">Đây là kế hoạch nội bộ. Lưu hoặc bật kế hoạch chưa làm thay đổi giá sản phẩm, giỏ hàng hay số tiền khách thanh toán.</p>
+    <a class="btn btn-orange" th:href="@{/quan-tri/khuyen-mai/them}">+ Lập kế hoạch ưu đãi</a>
+  </div>
+  <div class="panel tablewrap">
+    <table>
+      <thead>
+        <tr><th>Mã kế hoạch</th><th>Tên chương trình dự kiến</th><th>Mức giảm dự kiến</th><th>Thời gian dự kiến</th><th>Tiến độ kế hoạch</th><th>Quản lý</th></tr>
+      </thead>
+      <tbody>
+        <tr th:each="p : ${campaigns}">
+          <td th:text="${p.code()}"></td>
+          <td th:text="${p.name()}"></td>
+          <td th:text="${p.percentage()+'%'}"></td>
+          <td th:text="${#temporals.format(p.starts(),'dd/MM/yyyy')+' – '+#temporals.format(p.ends(),'dd/MM/yyyy')}"></td>
+          <td th:text="${p.status()}"></td>
+          <td>
+            <a class="link" th:href="@{/quan-tri/khuyen-mai/{id}/sua(id=${p.id()})}">Điều chỉnh / tạm ngừng</a>
+            <form style="display:inline" method="post" th:action="@{/quan-tri/khuyen-mai/{id}/xoa(id=${p.id()})}">
+              <button class="btn btn-small" type="submit">Xóa kế hoạch</button>
+            </form>
+          </td>
+        </tr>
+        <tr th:if="${campaigns.isEmpty()}">
+          <td colspan="6">Chưa có kế hoạch ưu đãi. Bạn có thể bắt đầu với một đợt áo thun hoặc trang phục công sở, rồi nhập mức giảm và thời gian dự kiến để xem xét.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="note">Mã kế hoạch dùng để quản lý nội bộ, chưa phải mã giảm giá để khách nhập khi mua hàng.</p>
+</main>
+
+</body>
+</html>
+<!-- MS_STUDIO_V13 -->

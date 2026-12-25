@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Trang phục và phụ kiện nam')}"></head>
+<body>
+<header th:replace="~{fragments :: header}"></header>
+<div th:replace="~{fragments :: alerts}"></div>
+<section class="page-heading">
+  <div class="container">
+    <span class="eyebrow">MENS STORE / TRANG PHỤC NAM</span>
+    <h1>Chọn đồ cho phong cách của bạn</h1>
+    <p>Áo thun, sơ mi, polo, quần nam và phụ kiện để bạn kết hợp theo cách riêng.</p>
+  </div>
+</section>
+<main class="container catalog-layout">
+  <aside class="sidebar">
+    <h3>Chọn nhóm trang phục</h3>
+    <a th:href="@{/san-pham(q=${query},sap_xep=${sort},min=${min},max=${max})}" th:classappend="${selectedCategory == null ? 'selected' : ''}">Tất cả mẫu</a>
+    <a th:each="c : ${categories}" th:href="@{/san-pham(danh_muc=${c.id()},q=${query},sap_xep=${sort},min=${min},max=${max})}"
+       th:classappend="${selectedCategory != null and selectedCategory == c.id() ? 'selected' : ''}"
+       th:text="${c.name()}">Danh mục thời trang</a>
+    <div class="sidebar-help">
+      <b>Bắt đầu từ món đồ còn thiếu</b>
+      <p>Chọn nhóm áo, quần hoặc phụ kiện. Mở từng mẫu để xem chất liệu, phom dáng và màu sắc trước khi thêm vào giỏ.</p>
+    </div>
+  </aside>
+  <div>
+    <form class="toolbar ms-search" method="get" th:action="@{/san-pham}">
+      <input type="hidden" name="danh_muc" th:if="${selectedCategory != null}" th:value="${selectedCategory}">
+      <input class="input" type="search" name="q" th:value="${query}"
+             placeholder="Tìm áo thun, sơ mi, polo, jeans…" aria-label="Tìm trang phục theo tên">
+      <select class="input" name="sap_xep" aria-label="Sắp xếp trang phục">
+        <option value="noi-bat" th:selected="${sort == 'noi-bat'}">Mẫu nổi bật</option>
+        <option value="moi" th:selected="${sort == 'moi'}">Mới nhất</option>
+        <option value="gia-tang" th:selected="${sort == 'gia-tang'}">Giá từ thấp đến cao</option>
+        <option value="gia-giam" th:selected="${sort == 'gia-giam'}">Giá từ cao đến thấp</option>
+        <option value="ten" th:selected="${sort == 'ten'}">Tên mẫu A–Z</option>
+      </select>
+      <label>Giá từ (₫)<input class="input" type="number" inputmode="numeric" min="0" step="1" name="min" th:value="${min}" placeholder="0"></label>
+      <label>Đến (₫)<input class="input" type="number" inputmode="numeric" min="0" step="1" name="max" th:value="${max}" placeholder="Không giới hạn"></label>
+      <button class="btn btn-dark" type="submit">Tìm mẫu</button>
+      <a th:href="@{/san-pham}" class="ms-reset">Xóa bộ lọc</a>
+    </form>
+    <p th:if="${priceError}" th:text="${priceError}" class="ms-field-error" role="alert"></p>
+    <p class="results" th:text="${result.totalElements + ' mẫu trang phục và phụ kiện phù hợp'}">0 mẫu phù hợp</p>
+    <div class="product-grid catalog-grid">
+      <th:block th:each="item : ${products}">
+        <div th:replace="~{fragments :: card(${item})}"></div>
+      </th:block>
+    </div>
+    <nav class="ms-pager" th:if="${result.totalPages > 1}" aria-label="Phân trang sản phẩm">
+      <a rel="prev" th:if="${result.hasPrevious()}" th:href="@{/san-pham(page=${result.number - 1},danh_muc=${selectedCategory},q=${query},sap_xep=${sort},min=${min},max=${max})}">← Trước</a>
+      <span aria-current="page" th:text="|Trang ${result.number+1} / ${result.totalPages}|"></span>
+      <a rel="next" th:if="${result.hasNext()}" th:href="@{/san-pham(page=${result.number + 1},danh_muc=${selectedCategory},q=${query},sap_xep=${sort},min=${min},max=${max})}">Sau →</a>
+    </nav>
+    <div class="empty" th:if="${products.isEmpty()}">
+      <h2>Chưa tìm thấy mẫu bạn cần</h2>
+      <p>Thử một tên ngắn hơn như “áo thun”, “sơ mi” hoặc xem lại tất cả danh mục.</p>
+      <a class="btn btn-orange" th:href="@{/san-pham}">Xem tất cả trang phục</a>
+    </div>
+  </div>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

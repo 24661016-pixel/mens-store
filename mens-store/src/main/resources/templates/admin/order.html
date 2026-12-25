@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{admin/studio-layout :: head('Xử lý đơn mua trang phục')}">  <!-- MENS-ADMIN-CLEAN-UI-V1 -->
+  
+  
+</head>
+<body>
+<div th:replace="~{admin/studio-nav :: shell}"></div>
+
+<div th:replace="~{fragments :: alerts}"></div>
+<main class="container section">
+  <span class="eyebrow">MENS STORE / ĐƠN HÀNG</span>
+  <h1 class="admin-title" th:text="${'Đơn mua hàng ' + order.code()}">Đơn mua trang phục</h1>
+  
+  <div class="checkout-layout">
+    <div class="panel">
+      <h2>Thông tin nhận hàng</h2>
+      <dl class="details">
+        <dt>Mã đơn MENS STORE</dt>
+        <dd th:text="${order.code()}"></dd>
+        <dt>Tên người nhận</dt>
+        <dd th:text="${order.customerName()}"></dd>
+        <dt>Điện thoại nhận hàng</dt>
+        <dd th:text="${order.phone()}"></dd>
+        <dt>Địa chỉ giao hàng</dt>
+        <dd th:text="${order.address()}"></dd>
+        <dt>Ghi chú của khách</dt>
+        <dd th:text="${#strings.isEmpty(order.note()) ? 'Khách chưa để lại ghi chú về size, màu hoặc giao hàng.' : order.note()}"></dd>
+        <dt>Thời gian đặt mua</dt>
+        <dd th:text="${#temporals.format(order.createdAt(),'dd/MM/yyyy HH:mm')}"></dd>
+      </dl>
+      <hr>
+      <h2>Đối chiếu thanh toán</h2>
+      <dl class="details">
+        <dt>Phương thức khách chọn</dt>
+        <dd th:text="${paymentMethodLabels[order.paymentMethod()]}">Phương thức thanh toán</dd>
+        <dt>Tình trạng thu tiền</dt>
+        <dd th:text="${paymentStatusLabels[order.paymentStatus()]}">Trạng thái thanh toán</dd>
+        <dt>Thời điểm xác nhận thu tiền</dt>
+        <dd>
+          <span th:if="${order.paidAt() != null}" th:text="${#temporals.format(order.paidAt(),'dd/MM/yyyy HH:mm')}"></span>
+          <span th:if="${order.paidAt() == null}">Chưa ghi nhận thu tiền</span>
+        </dd>
+        <dt>Mã giao dịch đối chiếu</dt>
+        <dd>
+          <span th:if="${order.bankTransactionCode() != null and !order.bankTransactionCode().isBlank()}" th:text="${order.bankTransactionCode()}"></span>
+          <span th:if="${order.bankTransactionCode() == null or order.bankTransactionCode().isBlank()}">Chưa có mã giao dịch ngân hàng</span>
+        </dd>
+      </dl>
+      <hr>
+      <h2>Các sản phẩm thời trang đã đặt</h2>
+      <p class="note">Tên mẫu và đơn giá được giữ theo thời điểm đặt hàng để cửa hàng đối chiếu khi chuẩn bị đơn.</p>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>Trang phục / phụ kiện</th><th>Size đã chọn</th><th>Số lượng</th><th>Đơn giá đã đặt</th><th>Thành tiền</th></tr></thead>
+          <tbody>
+            <tr th:each="line : ${lines}">
+              <td th:text="${line.productName()}">Tên sản phẩm thời trang</td>
+              <td th:text="${line.sizeLabel()}">M</td>
+              <td th:text="${line.quantity()}">1</td>
+              <td th:text="${#numbers.formatInteger(line.price(),3,'POINT') + '₫'}">0₫</td>
+              <td th:text="${#numbers.formatInteger(line.subtotal(),3,'POINT') + '₫'}">0₫</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="summary-line final">
+        <span>Tổng tiền đơn mua hàng</span>
+        <strong th:text="${#numbers.formatInteger(order.total(),3,'POINT') + '₫'}">0₫</strong>
+      </div>
+    </div>
+    <aside class="panel order-box">
+      <h2>Tiến trình chuẩn bị đơn</h2>
+      <span class="badge" th:text="${orderStatusLabels[order.status()]}">Trạng thái đơn mua hàng</span>
+      <p class="note">Kiểm tra đúng mẫu, số lượng và ghi chú của khách trước khi giao. Đơn hủy khi chưa bắt đầu giao sẽ được hoàn lại tồn kho.</p>
+      <hr>
+      <!-- Xác nhận thực nhận tiền trước khi xử lý đơn chuyển khoản. -->
+      <div th:if="${order.paymentMethod() == 'CHUYEN_KHOAN' and (order.paymentStatus() == 'CHO_KIEM_TRA' or order.paymentStatus() == 'CHUA_THANH_TOAN') and order.status() != 'DA_HUY'}">
+        <h3>Đối chiếu chuyển khoản của khách</h3>
+        <p class="note">Kiểm tra giao dịch trên tài khoản nhận tiền, đối chiếu số tiền, nội dung và mã giao dịch trước khi xác nhận đã thu.</p>
+        <p class="note" th:if="${order.paymentMethod() == 'CHUYEN_KHOAN' and order.status() != 'DA_HUY' and order.paymentStatus() != 'DA_THANH_TOAN'}">
+          Nội dung dự kiến <strong th:text="${@mensTransferMemo.content(order.id(), order.code(), order.customerName())}"></strong>.
+          QR dự phòng dùng mã đơn <strong th:text="${order.code()}"></strong>. Nếu trùng tên và số tiền, hãy kiểm tra mã giao dịch.
+        </p>
+        <form th:action="@{/quan-tri/don-hang/{id}/xac-nhan-thanh-toan(id=${order.id()})}" method="post">
+          <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+          <label for="transactionCode">Mã giao dịch ngân hàng — không bắt buộc</label>
+          <input type="text" id="transactionCode" name="transactionCode" maxlength="100" placeholder="Mã giao dịch đã đối chiếu với đơn này">
+          <button class="btn btn-orange block" type="submit">Xác nhận đã nhận đủ tiền</button>
+        </form>
+      </div>
+      <div th:if="${order.paymentMethod() == 'CHUYEN_KHOAN' and order.paymentStatus() == 'DA_THANH_TOAN'}">
+        <p class="note" th:if="${order.status() != 'DA_HUY'}">Đã ghi nhận tiền chuyển khoản của đơn. Tiếp tục chuẩn bị trang phục theo các bước xử lý bên dưới.</p>
+        <p class="note" th:if="${order.status() != 'DA_HUY'}">Nếu hủy đơn đã thu tiền, cửa hàng cần đối chiếu và hoàn tiền thủ công. Thao tác hủy chỉ hoàn tồn kho, không chuyển tiền cho khách.</p>
+        <p class="alert bad" th:if="${order.status() == 'DA_HUY'}">Đơn đã hủy sau khi nhận tiền. Cửa hàng cần đối chiếu và hoàn tiền thủ công cho khách. Trạng thái đã thanh toán lưu việc nhận tiền trước đó, không xác nhận đã hoàn tiền.</p>
+      </div>
+      <div th:if="${order.paymentMethod() == 'COD'}">
+        <p class="note">Khách trả tiền khi nhận trang phục. Chỉ bấm “Hoàn tất · Đã thu đủ tiền COD” sau khi giao hàng và thu đủ tiền; thao tác này ghi nhận đơn đã thanh toán.</p>
+      </div>
+      <hr>
+      <h3>Bước xử lý tiếp theo</h3>
+      <form th:if="${order.status() == 'CHO_XAC_NHAN' or order.status() == 'DA_XAC_NHAN' or order.status() == 'DANG_GIAO'}"
+            th:action="@{/quan-tri/don-hang/{id}/trang-thai(id=${order.id()})}" method="post">
+        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+        <div th:if="${order.status() == 'CHO_XAC_NHAN'}">
+          <div th:if="${order.paymentMethod() == 'COD' or order.paymentStatus() == 'DA_THANH_TOAN'}">
+            <button class="btn btn-orange block" type="submit" name="status" value="DA_XAC_NHAN">Xác nhận đơn mua hàng</button>
+          </div>
+          <div th:if="${order.paymentMethod() == 'CHUYEN_KHOAN' and order.paymentStatus() != 'DA_THANH_TOAN'}">
+            <p class="note">Cần xác nhận đã nhận tiền chuyển khoản trước khi tiếp nhận và chuẩn bị đơn này.</p>
+          </div>
+        </div>
+        <div th:if="${order.status() == 'DA_XAC_NHAN'}">
+          <button class="btn btn-orange block" type="submit" name="status" value="DANG_GIAO">Chuyển sang đang giao hàng</button>
+        </div>
+        <div th:if="${order.status() == 'DANG_GIAO'}">
+          <button class="btn btn-orange block" type="submit" name="status" value="HOAN_TAT"
+                  th:text="${order.paymentMethod() == 'COD' ? 'Hoàn tất · Đã thu đủ tiền COD' : 'Xác nhận giao hàng hoàn tất'}">Xác nhận giao hàng hoàn tất</button>
+        </div>
+        <div th:if="${order.status() == 'CHO_XAC_NHAN' or order.status() == 'DA_XAC_NHAN'}">
+          <button class="btn btn-outline block" type="submit" name="status" value="DA_HUY">Hủy đơn và hoàn lại tồn kho</button>
+        </div>
+      </form>
+      <p class="note" th:if="${order.status() == 'HOAN_TAT'}">Đơn mua hàng đã hoàn tất. Thông tin sản phẩm và thanh toán được giữ để tra cứu.</p>
+      <p class="note" th:if="${order.status() == 'DA_HUY'}">Đơn đã hủy. Các sản phẩm trong đơn đã được hoàn lại tồn kho.</p>
+    </aside>
+  </div>
+  <!-- MENS_COMMERCE_ADDON_V1_ADMIN -->
+  <section class="panel mens-admin-shipping">
+    <h2>Thông tin vận chuyển</h2>
+    <p class="note">Thời gian giao dự kiến chỉ là ước tính nội bộ. Mốc đang giao và đã giao được ghi khi quản trị cập nhật trạng thái đơn.</p>
+    <form method="post" th:action="@{/quan-tri/don-hang/{id}/giao-hang(id=${order.id()})}">
+      <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+      <label>Dự kiến giao hàng
+        <input class="input" type="datetime-local" name="eta" required th:value="${@mensCommerce.etaInput(order.id())}">
+      </label>
+      <label>Đơn vị vận chuyển (nếu có)
+        <input class="input" type="text" name="carrier" maxlength="100" th:value="${@mensCommerce.carrier(order.id())}">
+      </label>
+      <label>Mã vận đơn (nếu có)
+        <input class="input" type="text" name="trackingNumber" maxlength="100" th:value="${@mensCommerce.trackingNumber(order.id())}">
+      </label>
+      <button class="btn btn-orange" type="submit">Lưu thông tin giao hàng</button>
+    </form>
+  </section>
+</main>
+
+</body>
+</html>
+<!-- MS_STUDIO_V13 -->

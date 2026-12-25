@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Trợ lý phối đồ nam')}"></head>
+<body><header th:replace="~{fragments :: header}"></header>
+<main class="container section" style="max-width:800px">
+  <span class="eyebrow">MENS STORE / GỢI Ý PHONG CÁCH</span>
+  <h1>Cùng bạn chọn bộ đồ phù hợp</h1>
+  <p>Trao đổi về cách phối áo, quần và phụ kiện cho ngày đi học, đi làm hoặc cuối tuần. Trợ lý dùng thông tin đang có trong danh mục MENS STORE để gợi ý chất liệu, phom dáng và màu sắc.</p>
+  <div class="alert bad" th:if="${error}" th:text="${error}" role="alert"></div>
+  <div class="panel" th:unless="${aiConfigured}">
+    <h2>Trợ lý phối đồ hiện chưa sẵn sàng</h2>
+    <p>Bạn có thể xem mô tả chất liệu, phom dáng, cách phối và gợi ý chăm sóc ở từng sản phẩm. Các gợi ý kích cỡ cần được đối chiếu với số đo thực tế trước khi chọn mua.</p>
+    <a class="btn btn-orange" th:href="@{/san-pham}">Khám phá tủ đồ MENS STORE</a>
+  </div>
+  <div class="panel" th:if="${aiConfigured}">
+    <form th:action="@{/tro-ly}" method="post">
+      <label for="aiQuestion">Bạn muốn mặc trong dịp nào?</label>
+      <textarea id="aiQuestion" name="message" class="input" maxlength="1000" rows="4" required placeholder="Tôi có quần chino màu be, muốn phối áo để đi học. Tôi thích phom vừa và màu đơn giản." th:text="${message}"></textarea>
+      <p class="note">Bạn có thể nêu màu sắc, kiểu mặc và khoảng giá mong muốn. Câu hỏi được gửi tới dịch vụ AI; không nhập mật khẩu, OTP hoặc thông tin thanh toán.</p>
+      <button type="submit" class="btn btn-orange">Nhận gợi ý phối đồ</button>
+    </form>
+  </div>
+  <section class="panel" style="margin-top:24px">
+    <h2>Bắt đầu từ bộ đồ bạn cần</h2>
+    <ul>
+      <li>Phối áo polo navy với quần nào để đi làm gọn gàng?</li>
+      <li>Chọn áo thun regular hay oversize khi phối jeans ống đứng?</li>
+      <li>Thêm nón, thắt lưng hoặc túi tote thế nào cho bộ đồ cuối tuần?</li>
+    </ul>
+    <p class="note">Số đo từng size, thành phần vải hoặc tính năng chưa được công bố cần cửa hàng xác nhận. Tồn kho theo sản phẩm không có nghĩa mọi size hoặc màu đều còn hàng.</p>
+  </section>
+  <section class="panel" th:if="${answer}" style="margin-top:24px">
+    <h2>Gợi ý trang phục từ MENS STORE AI</h2>
+    <p th:text="${answer}" style="white-space:pre-wrap;overflow-wrap:anywhere"></p>
+    <p class="note">Đối chiếu giá, tồn kho và thông tin sản phẩm trước khi đặt. Gợi ý phối đồ không thay cho bảng số đo hay hướng dẫn chăm sóc trên nhãn.</p>
+    <a class="link" th:href="@{/san-pham}">Xem áo, quần và phụ kiện →</a>
+  </section>
+</main><footer th:replace="~{fragments :: footer}"></footer></body></html>

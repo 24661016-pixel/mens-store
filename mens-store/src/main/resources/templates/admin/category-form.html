@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{admin/studio-layout :: head('Thông tin danh mục trang phục')}">  <!-- MENS-ADMIN-CLEAN-UI-V1 -->
+  
+  
+</head>
+<body>
+<div th:replace="~{admin/studio-nav :: shell}"></div>
+
+<main class="container section">
+  <span class="eyebrow">MENS STORE / NHÓM TRANG PHỤC</span>
+  <h1 th:text="${editId==null?'Thêm nhóm trang phục':'Chỉnh sửa nhóm trang phục'}">Danh mục thời trang nam</h1>
+  
+  <form class="panel edit-form" method="post" th:action="@{/quan-tri/danh-muc/luu}" th:object="${categoryForm}">
+    <input th:if="${editId!=null}" type="hidden" name="id" th:value="${editId}">
+    <label>Mã danh mục *
+      <input class="input" th:field="*{code}" required minlength="2" maxlength="30" pattern="[A-Za-z0-9_-]{2,30}" placeholder="Ví dụ: AO_THUN">
+      <small class="field-error" th:errors="*{code}"></small>
+    </label>
+    <p class="note">Mã có 2–30 ký tự chữ không dấu, số, dấu gạch ngang hoặc gạch dưới; mỗi danh mục dùng một mã riêng.</p>
+    <label>Tên nhóm trang phục *
+      <input class="input" th:field="*{name}" required maxlength="100" placeholder="Ví dụ: Áo thun nam">
+      <small class="field-error" th:errors="*{name}"></small>
+    </label>
+    <label>Giới thiệu danh mục
+      <textarea class="input" th:field="*{description}" maxlength="255" placeholder="Ví dụ: Áo thun basic, phom rộng và họa tiết cho trang phục hằng ngày."></textarea>
+      <small class="field-error" th:errors="*{description}"></small>
+    </label>
+    <label>Thứ tự xuất hiện
+      <input class="input" type="number" th:field="*{sort}" min="0" max="10000">
+      <small class="field-error" th:errors="*{sort}"></small>
+    </label>
+    <p class="note">Số nhỏ được sắp trước. Khi ẩn danh mục, các sản phẩm trong nhóm vẫn được lưu để quản lý và giữ lịch sử đơn hàng.</p>
+    <label><input type="checkbox" th:field="*{active}"> Hiển thị danh mục và cho phép các mẫu đang kinh doanh xuất hiện</label>
+    <button class="btn btn-orange" type="submit">Lưu nhóm trang phục</button>
+    <a class="btn btn-outline" th:href="@{/quan-tri/danh-muc}">Quay lại danh mục</a>
+  </form>
+</main>
+
+</body>
+</html>
+<!-- MS_STUDIO_V13 -->

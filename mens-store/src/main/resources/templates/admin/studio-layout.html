@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(title)">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title th:text="${title} + ' | mens-store'">Quản trị · mens-store</title>
+  <link rel="stylesheet" th:href="@{/vendor/bootstrap/bootstrap.min.css}">
+  <link rel="stylesheet" th:href="@{/assets/css/style.css}">
+  <link rel="stylesheet" th:href="@{/vendor/bootstrap-icons/bootstrap-icons.min.css}">
+  <link rel="stylesheet" th:href="@{/assets/studio/studio.css(v=134)}">
+  <script defer th:src="@{/assets/studio/studio.js}"></script>
+  <link rel="stylesheet" th:href="@{/assets/studio/receipts.css(v=134)}">
+  <link rel="stylesheet" th:href="@{/assets/studio/purchases.css(v=135)}">
+  <link rel="stylesheet" th:href="@{/assets/studio/profit.css(v=136)}">
+</head>
+<body>
+<section th:fragment="filters(url)" class="ms-filter">
+  <form th:action="@{${url}}" method="get">
+    <input class="input" type="search" name="q" maxlength="100" th:value="${query}" placeholder="Tên hoặc mã sản phẩm" aria-label="Tìm kiếm">
+    <select class="input" name="danh_muc" aria-label="Danh mục">
+      <option value="">Mọi danh mục</option><option th:each="c : ${categories}" th:value="${c.id()}" th:text="${c.name()}" th:selected="${selectedCategory == c.id()}"></option>
+    </select>
+    <input class="input" name="min" type="number" min="0" max="999999999999" placeholder="Giá từ (₫)" th:value="${minPrice}" aria-label="Giá từ">
+    <input class="input" name="max" type="number" min="0" max="999999999999" placeholder="Đến (₫)" th:value="${maxPrice}" aria-label="Giá đến">
+    <select class="input" name="sap_xep" aria-label="Sắp xếp">
+      <option value="moi">Mới nhất</option>
+      <option value="noi-bat" th:selected="${sort == 'noi-bat'}">Nổi bật</option>
+      <option value="gia-tang" th:selected="${sort == 'gia-tang'}">Giá tăng dần</option>
+      <option value="gia-giam" th:selected="${sort == 'gia-giam'}">Giá giảm dần</option>
+      <option value="ten" th:selected="${sort == 'ten'}">Tên A–Z</option>
+    </select>
+    <button class="btn btn-dark" type="submit"><i class="bi bi-sliders"></i> Lọc</button>
+  </form>
+  <div class="ms-count"><span th:text="${result.totalElements + ' sản phẩm'}"></span><span th:if="${minPrice != null and maxPrice != null and minPrice gt maxPrice}">Giá từ phải nhỏ hơn hoặc bằng giá đến.</span><a th:href="@{${url}}">Xóa bộ lọc</a></div>
+</section>
+<nav th:fragment="pages(url)" th:if="${result.totalPages gt 1 or result.number gt 0}" class="ms-pages" aria-label="Phân trang">
+  <a th:if="${result.hasPrevious()}" th:href="@{${url}(page=${result.number - 1},q=${query},danh_muc=${selectedCategory},sap_xep=${sort},min=${minPrice},max=${maxPrice})}">← Trước</a>
+  <span th:text="${'Trang ' + (result.number + 1) + ' / ' + result.totalPages}"></span>
+  <a th:if="${result.hasNext()}" th:href="@{${url}(page=${result.number + 1},q=${query},danh_muc=${selectedCategory},sap_xep=${sort},min=${minPrice},max=${maxPrice})}">Tiếp →</a>
+</nav>
+</body></html>

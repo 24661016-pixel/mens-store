@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{admin/studio-layout :: head('Doanh thu')}"></head>
+<body>
+<div th:replace="~{admin/studio-nav :: shell}"></div>
+<main class="container section revenue">
+  <div class="ms-row rev-title">
+    <h1>Doanh thu</h1>
+    <div class="rev-tools" th:if="${sales!=null}">
+      <a class="btn" th:href="@{${window.purchases()}}"><i class="bi bi-box-seam"></i> Nhập hàng</a>
+      <a class="btn" th:href="@{${window.link(true,null)}}">CSV</a>
+      <a class="btn btn-dark" style="background:#155e46;color:white" th:href="@{${window.excel()}}"><i class="bi bi-file-earmark-excel"></i> Xuất Excel</a>
+    </div>
+  </div>
+  <form class="panel rev-filter" th:action="@{/quan-tri/doanh-thu}" method="get" th:with="kind=${values['type'] ?: 'month'}">
+    <div class="rev-kinds" role="group" aria-label="Kỳ báo cáo">
+      <label><input type="radio" name="type" value="day" th:checked="${kind=='day'}"><span>Ngày</span></label>
+      <label><input type="radio" name="type" value="month" th:checked="${kind=='month'}"><span>Tháng</span></label>
+      <label><input type="radio" name="type" value="year" th:checked="${kind=='year'}"><span>Năm</span></label>
+      <label><input type="radio" name="type" value="custom" th:checked="${kind=='custom'}"><span>Khoảng ngày</span></label>
+    </div>
+    <div class="rev-pick">
+      <label data-period="day">Ngày bán
+        <input class="input" type="date" name="day" min="2000-01-01" max="2100-12-31" th:value="${values['day'] ?: today.toString()}">
+      </label>
+      <label data-period="month">Chọn tháng
+        <input class="input" type="month" name="month" min="2000-01" max="2100-12" th:value="${values['month'] ?: #temporals.format(today,'yyyy-MM')}">
+      </label>
+      <label data-period="year">Chọn năm
+        <input class="input" type="number" name="year" min="2000" max="2100" step="1" th:value="${values['year'] ?: today.getYear()}">
+      </label>
+      <label data-period="custom">Từ ngày
+        <input class="input" type="date" name="from" min="2000-01-01" max="2100-12-31" th:value="${values['from'] ?: today.withDayOfMonth(1).toString()}">
+      </label>
+      <label data-period="custom">Đến ngày
+        <input class="input" type="date" name="to" min="2000-01-01" max="2100-12-31" th:value="${values['to'] ?: today.toString()}">
+      </label>
+      <label>Chi tiết theo
+        <select class="input" name="group">
+          <option value="auto">Tự động</option>
+          <option value="hour" th:selected="${values['group']=='hour'}">Từng giờ</option>
+          <option value="day" th:selected="${values['group']=='day'}">Từng ngày</option>
+          <option value="month" th:selected="${values['group']=='month'}">Từng tháng</option>
+          <option value="year" th:selected="${values['group']=='year'}">Từng năm</option>
+        </select>
+      </label>
+      <button class="btn btn-dark" type="submit"><i class="bi bi-calendar3"></i> Xem báo cáo</button>
+    </div>
+    <div class="rev-quick">
+      <a th:href="@{/quan-tri/doanh-thu(type='day',day=${today})}">Hôm nay</a>
+      <a th:href="@{/quan-tri/doanh-thu(type='day',day=${today.minusDays(1)})}">Hôm qua</a>
+      <a th:href="@{/quan-tri/doanh-thu(type='custom',from=${today.minusDays(6)},to=${today})}">7 ngày qua</a>
+      <a th:href="@{/quan-tri/doanh-thu(type='custom',from=${today.minusDays(29)},to=${today})}">30 ngày qua</a>
+      <a th:href="@{/quan-tri/doanh-thu(type='month')}">Tháng này</a>
+      <a th:href="@{/quan-tri/doanh-thu(type='month',month=${#temporals.format(today.minusMonths(1),'yyyy-MM')})}">Tháng trước</a>
+      <a th:href="@{/quan-tri/doanh-thu(type='year')}">Năm nay</a>
+    </div>
+    <div th:if="${filterError}" class="alert bad" role="alert" th:text="${filterError}"></div>
+  </form>
+  <th:block th:if="${sales!=null}">
+    <div class="ms-row rev-period"><h2 th:text="${window.label()}"></h2><span>Đơn hoàn tất theo ngày đặt · Trả hàng theo ngày hoàn</span></div>
+    <div class="rev-kpis">
+      <article class="ops-lead"><div><span>Doanh thu thuần</span><strong id="sales-money" th:text="${#numbers.formatInteger(sales.net(),1,'POINT')+' ₫'}"></strong></div><i class="bi bi-wallet2"></i></article>
+      <article><div><span>Số lượng sản phẩm bán ra</span><strong id="sales-units" th:text="${#numbers.formatInteger(sales.units(),1,'POINT')}"></strong></div><i class="bi bi-bag-check"></i></article>
+    </div>
+    <nav class="rc-shortcuts" aria-label="Các khoản thu và hoàn tiền trong kỳ">
+      <a th:href="@{${sales.channel('COD')}}">
+        <i class="bi bi-cash-stack"></i>
+        <div><span>Tiền mặt</span><strong id="cash-total" th:text="${#numbers.formatInteger(sales.cash(),1,'POINT')+' ₫'}"></strong></div>
+        <i class="bi bi-arrow-down-right"></i>
+      </a>
+      <a th:href="@{${sales.channel('CHUYEN_KHOAN')}}">
+        <i class="bi bi-bank"></i>
+        <div><span>Chuyển khoản</span><strong id="wire-total" th:text="${#numbers.formatInteger(sales.wire(),1,'POINT')+' ₫'}"></strong></div>
+        <i class="bi bi-arrow-down-right"></i>
+      </a>
+      <a class="refund-shortcut" th:href="@{${sales.channel('RETURN')}}">
+        <i class="bi bi-arrow-counterclockwise"></i>
+        <div><span>Trả hàng</span><strong id="refund-total" th:text="${(sales.returned()>0?'− ':'')+#numbers.formatInteger(sales.returned(),1,'POINT')+' ₫'}"></strong></div>
+        <i class="bi bi-arrow-down-right"></i>
+      </a>
+    </nav>
+    <p class="rc-scope" th:if="${sales.pending()>0}" th:text="${'Đang chờ xác nhận thu · '+#numbers.formatInteger(sales.pending(),1,'POINT')+' ₫'}"></p>
+    <div class="rev-main">
+      <section class="panel rev-plot">
+        <div class="ms-row">
+          <h2 th:text="${'Biểu đồ theo '+window.unit()}"></h2>
+          <div class="rev-switch"><button type="button" data-series="money" aria-pressed="true">Doanh thu</button><button type="button" data-series="units" aria-pressed="false">Số lượng</button></div>
+        </div>
+        <div class="rev-canvas"><canvas id="revenue-chart" role="img" aria-label="Biểu đồ theo kỳ. Xem số liệu và chọn mốc ở bảng chi tiết."></canvas></div>
+        <p class="muted">Chọn một cột hoặc mốc thời gian để xem từng sản phẩm bên dưới.</p>
+      </section>
+      <section class="panel rev-periods">
+        <h2 th:text="${'Chi tiết theo '+window.unit()}"></h2>
+        <div class="rev-scroll"><table id="time-rows">
+          <thead><tr><th>Thời gian</th><th>Thuần (₫)</th><th>SL bán</th></tr></thead>
+          <tbody>
+            <tr th:each="b : ${sales.rows()}" th:classappend="${sales.focus() !=null and b.index()==sales.focus().index() ? 'rev-selected' : ''}"
+                th:attr="data-money=${b.net()},data-cash=${b.cash()},data-wire=${b.wire()},data-returned=${b.returned()},data-units=${b.units()},data-label=${b.shortLabel()}">
+              <td><a th:href="@{${window.link(false,b.index())} + '#products'}" th:text="${b.label()}"></a></td>
+              <td th:text="${#numbers.formatInteger(b.net(),1,'POINT')}"></td>
+              <td th:text="${#numbers.formatInteger(b.units(),1,'POINT')}"></td>
+            </tr>
+          </tbody>
+          <tfoot><tr><th>Tổng</th><th th:text="${#numbers.formatInteger(sales.net(),1,'POINT')}"></th><th th:text="${#numbers.formatInteger(sales.units(),1,'POINT')}"></th></tr></tfoot>
+        </table></div>
+      </section>
+    </div>
+    <section class="panel rev-products" id="products">
+      <div class="focus-net" th:if="${sales.focus()!=null}" th:with="b=${sales.focus()}">
+        <strong th:text="${b.label()}"></strong>
+        <a th:href="@{${receipts.url('COD','placed',null,1)}}" th:text="${'Tiền mặt · '+#numbers.formatInteger(b.cash(),1,'POINT')+' ₫'}"></a>
+        <a th:href="@{${receipts.url('CHUYEN_KHOAN','placed',null,1)}}" th:text="${'Chuyển khoản · '+#numbers.formatInteger(b.wire(),1,'POINT')+' ₫'}"></a>
+        <a th:href="@{${receipts.url('RETURN','placed',null,1)}}" th:text="${'Trả hàng · '+#numbers.formatInteger(b.returned(),1,'POINT')+' ₫'}"></a>
+      </div>
+      <div class="ms-row">
+        <div><h2>Sản phẩm đã bán</h2><span class="muted" th:text="${sales.focus()==null ? window.label() : sales.focus().label()}"></span></div>
+        <div class="rev-tools">
+          <a class="link" th:if="${sales.focus()!=null}" th:href="@{${window.link(false,null)} + '#products'}">Xem cả kỳ</a>
+          <a class="btn btn-small" th:if="${sales.focus()!=null}" th:href="@{${window.link(true,sales.focus().index())}}">CSV chi tiết</a>
+          <select class="input" id="sales-sort" aria-label="Sắp xếp sản phẩm">
+            <option value="money">Giá trị cao nhất</option><option value="units">Bán nhiều nhất</option><option value="name">Tên A–Z</option>
+          </select>
+        </div>
+      </div>
+      <div class="rev-scroll">
+        <p class="rc-scope">Giá trị đơn đã giao trước khi trừ tiền trả hàng, gồm cả đơn chưa xác nhận thu.</p>
+        <table id="sales-products">
+          <thead><tr><th>Sản phẩm / Size</th><th>Số lượng bán</th><th>Giá trị đơn (₫)</th></tr></thead>
+          <tbody>
+            <tr th:each="p : ${sales.products()}" th:attr="data-money=${p.money()},data-units=${p.units()},data-name=${p.name()}">
+              <td><details>
+                <summary><strong th:text="${p.name()}"></strong><small th:text="${p.sku()}"></small></summary>
+                <div class="rev-sizes" th:each="v : ${p.variants()}">
+                  <span th:text="${v.size()}"></span><b th:text="${v.units()+' SP'}"></b>
+                  <span th:text="${#numbers.formatInteger(v.money(),1,'POINT')+' ₫'}"></span>
+                </div>
+              </details>
+              <a th:if="${p.id()>0}" class="sale-link" th:href="@{${receipts.productLink(p.id())}}">Xem đơn bán <i class="bi bi-arrow-down-right"></i></a></td>
+              <td th:text="${#numbers.formatInteger(p.units(),1,'POINT')}"></td><td th:text="${#numbers.formatInteger(p.money(),1,'POINT')}"></td>
+            </tr>
+            <tr th:if="${sales.products().isEmpty()}"><td colspan="3">Không có sản phẩm bán ra trong thời gian này.</td></tr>
+          </tbody>
+          <tfoot><tr><th>Tổng</th><th th:text="${#numbers.formatInteger(sales.detailUnits(),1,'POINT')}"></th><th th:text="${#numbers.formatInteger(sales.detailMoney(),1,'POINT')}"></th></tr></tfoot>
+        </table>
+      </div>
+      <p th:if="${sales.incomplete()}" class="alert bad">Trong cả kỳ có đơn thiếu chi tiết. Giá trị đơn vẫn bao gồm tiền đơn đó. Số lượng chưa xác định được ghi là 0.</p>
+      <details class="rev-about"><summary>Cách tính doanh thu và số lượng</summary>
+        <p>Tính cả ngày đầu và ngày cuối theo giờ Việt Nam. Chỉ tính đơn đã hoàn tất, gồm cả khách vãng lai. Số lượng là tổng số món bán ra, kể cả các size khác nhau của cùng một mẫu.</p>
+        <p>Doanh thu thuần bằng tiền mặt và chuyển khoản đã xác nhận của đơn hoàn tất trong kỳ, trừ khoản hoàn thực tế theo ngày hoàn. Số lượng bán giữ nguyên vì yêu cầu trả hàng chỉ lưu ở cấp đơn. Mỗi dòng nhận phần tương ứng với giá trị hàng trong đơn. Chênh lệch làm tròn được cân chỉnh đến từng đồng. Một kỳ chỉ có tiền trả hàng có thể có doanh thu thuần âm.</p>
+      </details>
+    </section>
+    <section th:replace="~{admin/receipts :: ledger}"></section>
+  </th:block>
+</main>
+<script defer th:src="@{/assets/studio/chart.js}"></script>
+<script defer th:src="@{/assets/studio/revenue.js(v=134)}"></script>
+</body></html>

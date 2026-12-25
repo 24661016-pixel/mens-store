@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Quản lý đơn hàng | mens-store</title>
+  <link rel="stylesheet" th:href="@{/assets/css/style.css}">
+  <link rel="stylesheet" th:href="@{/assets/css/admin-order-queue.css}">
+  <!-- MENS-ADMIN-CLEAN-UI-V1 -->
+  
+  
+<link rel="stylesheet" th:href="@{/vendor/bootstrap-icons/bootstrap-icons.min.css}">
+<link rel="stylesheet" th:href="@{/assets/studio/studio.css(v=134)}">
+<script defer th:src="@{/assets/studio/studio.js}"></script>
+</head>
+<body>
+<div th:replace="~{admin/studio-nav :: shell}"></div>
+
+<main class="container section admin-orders-queue">
+  <div class="admin-orders-heading">
+    <div>
+      <span class="eyebrow">MENS STORE / QUẢN TRỊ</span>
+      <h1 class="admin-title">Quản lý đơn hàng</h1>
+    </div>
+    <a class="btn btn-outline" th:href="@{/quan-tri}">← Tổng quan cửa hàng</a>
+  </div>
+  
+  <div th:replace="~{fragments :: alerts}"></div>
+
+  <nav class="admin-orders-tabs" aria-label="Lọc đơn hàng theo trạng thái">
+    <a th:each="tab : ${statusTabs}"
+       th:href="@{/quan-tri/don-hang(status=${tab.code()})}"
+       th:classappend="${activeStatus == tab.code() ? 'is-active' : ''}"
+       th:attr="aria-current=${activeStatus == tab.code() ? 'page' : null}">
+      <span th:text="${tab.label()}">Trạng thái</span>
+      <strong th:text="${tab.count()}">0</strong>
+    </a>
+  </nav>
+
+  <section class="panel admin-orders-panel" aria-label="Danh sách đơn hàng">
+    <form method="get" th:action="@{/quan-tri/don-hang}" class="admin-orders-search" role="search">
+      <input type="hidden" name="status" th:value="${activeStatus}">
+      <label for="adminOrderKeyword">Tìm kiếm đơn hàng</label>
+      <input id="adminOrderKeyword" name="q" class="input" type="search" maxlength="64"
+             th:value="${keyword}" placeholder="Mã đơn, người nhận hoặc số điện thoại">
+      <button class="btn btn-orange" type="submit">Tìm đơn</button>
+      <a class="btn btn-outline" th:href="@{/quan-tri/don-hang(status=${activeStatus})}">Xóa tìm kiếm</a>
+    </form>
+    <div class="admin-orders-summary">
+      <span th:text="${'Tìm thấy ' + matchedOrders + ' đơn hàng'}">Tìm thấy 0 đơn hàng</span>
+      <span th:text="${'Trang ' + page + ' / ' + pages}">Trang 1 / 1</span>
+    </div>
+    <div class="tablewrap admin-orders-table">
+      <table>
+        <thead><tr>
+          <th>Mã đơn</th><th>Người nhận</th><th>Số điện thoại</th><th>Ngày đặt</th>
+          <th>Tổng tiền</th><th>Trạng thái</th><th>Thao tác</th>
+        </tr></thead>
+        <tbody>
+          <tr th:each="o : ${orders}">
+            <td><a class="admin-orders-code" th:href="@{/quan-tri/don-hang/{id}/xu-ly(id=${o.id()})}" th:text="${o.code()}">MS00001</a></td>
+            <td th:text="${o.customerName()}">Khách hàng</td>
+            <td th:text="${o.phone()}">0900000000</td>
+            <td th:text="${#temporals.format(o.createdAt(), 'dd/MM/yyyy HH:mm')}">01/12/2026 12:00</td>
+            <td class="admin-orders-price" th:text="${#numbers.formatInteger(o.total(),1,'POINT') + ' ₫'}">0 ₫</td>
+            <td><span class="admin-orders-state" th:classappend="${o.status()}" th:text="${statusLabels[o.status()]}">Chờ xác nhận</span></td>
+            <td><a class="btn btn-small btn-dark" th:href="@{/quan-tri/don-hang/{id}/xu-ly(id=${o.id()})}">Xem / xử lý</a></td>
+          </tr>
+          <tr th:if="${orders.isEmpty()}"><td colspan="7" class="admin-orders-empty">Chưa có đơn hàng phù hợp. Hãy chọn trạng thái khác hoặc xóa tìm kiếm.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <nav class="admin-orders-pagination" aria-label="Phân trang đơn hàng" th:if="${pages > 1}">
+      <a class="btn btn-outline" th:if="${page > 1}"
+         th:href="@{/quan-tri/don-hang(status=${activeStatus},q=${keyword},page=${page - 1})}">← Trang trước</a>
+      <span th:text="${page + ' / ' + pages}">1 / 1</span>
+      <a class="btn btn-outline" th:if="${page < pages}"
+         th:href="@{/quan-tri/don-hang(status=${activeStatus},q=${keyword},page=${page + 1})}">Trang sau →</a>
+    </nav>
+  </section>
+</main>
+
+</body>
+</html>
+<!-- MS_STUDIO_V13 -->

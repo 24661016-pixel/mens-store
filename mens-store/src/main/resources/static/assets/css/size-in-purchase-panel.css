@@ -1,0 +1,23 @@
+/* Size selector in MENS STORE purchase box. Only visual changes. */
+.ms-size-picker.ms-size-table-picker,.ms-size-picker.ms-size-accessory-picker{display:block;max-width:100%;min-width:0;margin:14px 0 18px;padding:14px;border:1px solid #e9dfd4;border-radius:13px;background:#fff}
+.ms-size-picker.ms-size-table-picker legend,.ms-size-picker.ms-size-accessory-picker legend{display:block;font-size:16px;font-weight:800;padding:0 5px;color:#20252a;margin:0 0 5px}
+.ms-size-panel-description{font-size:13px;font-weight:600;color:#765942;margin:0 0 10px}
+.ms-size-picker.ms-size-table-picker small,.ms-size-picker.ms-size-accessory-picker small{display:block;font-size:12px;line-height:1.5;color:#6b6b6b;margin-top:9px}
+.ms-size-panel-table-wrap{max-width:100%;overflow-x:auto;border:1px solid #e8dfd5;border-radius:10px}
+.ms-size-select-table{border-collapse:collapse;width:100%;min-width:300px;font-size:13px;line-height:1.5;text-align:left}
+.ms-size-select-table caption{caption-side:top;padding:8px 11px;text-align:left;background:#fbf7f2;color:#6b625b;font-size:12px}
+.ms-size-select-table th,.ms-size-select-table td{padding:9px 10px;border-bottom:1px solid #ece8e2;text-align:left;vertical-align:middle}
+.ms-size-select-table thead th{background:#303132;color:#fff;font-size:12px}
+.ms-size-select-table tbody tr:nth-child(even){background:#fcfaf8}
+.ms-size-select-table tbody tr:has(input:checked){background:#fff0e2}
+.ms-size-select-table tbody tr:last-child>*{border-bottom:0}
+.ms-size-panel-select,.ms-accessory-size-choice{display:flex;align-items:center;gap:9px;cursor:pointer;font-weight:750;margin:0}
+.ms-size-panel-select input,.ms-accessory-size-choice input{width:17px;height:17px;margin:0;accent-color:#aa5a32;cursor:pointer;flex-shrink:0}
+.ms-accessory-size-choices{display:flex;flex-wrap:wrap;gap:10px}
+.ms-accessory-size-choice{border:1px solid #ded7ce;border-radius:10px;padding:10px 13px;min-height:44px;background:#fdfaf7;color:#252525}
+.ms-accessory-size-choice:has(input:checked){border-color:#aa5a32;background:#fff0e4}
+.ms-accessory-sizing-guide{margin-top:14px;border-top:1px solid #ece3da;padding-top:10px}
+.ms-accessory-sizing-guide summary{cursor:pointer;font-weight:700;color:#a05b35;font-size:13px}
+.ms-accessory-sizing-guide .ms-size-panel-table-wrap{margin-top:10px}
+.ms-accessory-sizing-note{font-size:12px;color:#6b625b;line-height:1.5;margin:10px 0 0}
+@media(max-width:600px){.ms-size-picker.ms-size-table-picker,.ms-size-picker.ms-size-accessory-picker{padding:11px}.ms-size-select-table th,.ms-size-select-table td{padding:8px 7px}}

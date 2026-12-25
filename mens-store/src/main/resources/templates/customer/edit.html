@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Chỉnh sửa hồ sơ')}"></head>
+<body>
+<header th:replace="~{fragments :: header}"></header>
+<main class="container section">
+  <div class="ms-form">
+    <a class="link" th:href="@{/tai-khoan}">← Tài khoản của tôi</a>
+    <h1>Chỉnh sửa hồ sơ</h1>
+    <p>Thay đổi địa chỉ này sẽ giữ nguyên địa chỉ của các đơn hàng đã đặt.</p>
+    <form method="post" th:action="@{/tai-khoan/chinh-sua}" th:object="${edit}">
+      <label>Họ và tên<input class="input" th:field="*{fullName}" autocomplete="name" maxlength="100" required></label>
+      <small class="ms-field-error" th:errors="*{fullName}"></small>
+      <label>Địa chỉ nhận hàng<input class="input" th:field="*{address}" maxlength="255" autocomplete="street-address" required></label>
+      <small class="ms-field-error" th:errors="*{address}"></small>
+      <label>Ngày sinh<input class="input" type="date" th:field="*{birthday}" min="1900-01-01" th:max="${todayInVietnam}"></label>
+      <small class="ms-field-error" th:if="${#fields.hasErrors('birthday')}">Ngày sinh phải từ 01/01/1900 đến hôm nay.</small>
+      <button type="submit" class="btn btn-dark block">Lưu thay đổi</button>
+    </form>
+  </div>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

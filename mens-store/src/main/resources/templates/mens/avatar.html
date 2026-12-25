@@ -1,0 +1,20 @@
+<!DOCTYPE html><html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Ảnh đại diện')}"></head><body>
+<header th:replace="~{fragments :: header}"></header>
+<main class="container section mens-avatar-page">
+  <a class="link" th:href="@{/tai-khoan}">← Tài khoản của tôi</a>
+  <div class="panel mens-avatar-card">
+    <h1>Ảnh đại diện của bạn</h1>
+    <img th:if="${avatarExists}" th:src="@{/tai-khoan/anh-dai-dien.png}" class="mens-avatar-photo" alt="Ảnh đại diện hiện tại">
+    <div th:unless="${avatarExists}" class="mens-avatar-placeholder" aria-label="Chưa có ảnh đại diện">M</div>
+    <div th:replace="~{fragments :: alerts}"></div>
+    <form method="post" enctype="multipart/form-data" th:action="@{/tai-khoan/anh-dai-dien}">
+      <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+      <label>Chọn ảnh JPEG hoặc PNG (tối đa 1 MB)
+        <input class="input" type="file" name="image" accept="image/jpeg,image/png" required>
+      </label>
+      <button type="submit" class="btn btn-orange block">Lưu ảnh đại diện</button>
+    </form>
+    <p class="mens-small">Ảnh được lưu theo tài khoản và chỉ hiển thị cho chính bạn khi đăng nhập.</p>
+  </div>
+</main><footer th:replace="~{fragments :: footer}"></footer></body></html>

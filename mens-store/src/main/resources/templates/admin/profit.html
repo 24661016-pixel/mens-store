@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{admin/studio-layout :: head('Báo cáo sản phẩm')}"></head>
+<body>
+<div th:replace="~{admin/studio-nav :: shell}"></div>
+<main class="container section buying profit-page">
+  <div class="buy-head">
+    <h1>Báo cáo sản phẩm</h1>
+    <nav>
+      <div class="profit-source">
+        <a th:href="@{/quan-tri/bao-cao}" th:classappend="${!demo?'selected':''}">Cửa hàng</a>
+        <a th:href="@{/quan-tri/bao-cao(source='sample')}" th:classappend="${demo?'selected':''}">Dữ liệu mẫu</a>
+      </div>
+      <a class="buy-btn primary" id="profit-download" th:if="${report!=null}" th:href="@{${report.excel()}}">
+        <i class="bi bi-file-earmark-excel"></i> Xuất Excel</a>
+    </nav>
+  </div>
+  <p class="profit-hint demo" th:if="${demo}"><i class="bi bi-info-circle"></i> Minh họa tháng 12/2026 · 20 mặt hàng, thuế nhập giả định 8%. Số liệu mẫu tách riêng khỏi kho và đơn thật.</p>
+  <form class="panel buy-period" th:action="@{/quan-tri/bao-cao}" method="get" th:with="kind=${values['type'] ?: 'month'}">
+    <input th:if="${demo}" type="hidden" name="source" value="sample">
+    <div class="buy-tabs" role="group" aria-label="Kỳ báo cáo">
+      <label><input type="radio" name="type" value="day" th:checked="${kind=='day'}"><span>Ngày</span></label>
+      <label><input type="radio" name="type" value="month" th:checked="${kind=='month'}"><span>Tháng</span></label>
+      <label><input type="radio" name="type" value="year" th:checked="${kind=='year'}"><span>Năm</span></label>
+      <label><input type="radio" name="type" value="custom" th:checked="${kind=='custom'}"><span>Khoảng ngày</span></label>
+    </div>
+    <label data-kind="day">Ngày bán<input class="input" type="date" name="day" th:value="${values['day'] ?: today.toString()}"></label>
+    <label data-kind="month">Tháng<input class="input" type="month" name="month" th:value="${values['month'] ?: #temporals.format(today,'yyyy-MM')}"></label>
+    <label data-kind="year">Năm<input class="input" type="number" name="year" min="2000" max="2100" th:value="${values['year'] ?: today.getYear()}"></label>
+    <label data-kind="custom">Từ ngày<input class="input" type="date" name="from" th:value="${values['from'] ?: today.withDayOfMonth(1).toString()}"></label>
+    <label data-kind="custom">Đến ngày<input class="input" type="date" name="to" th:value="${values['to'] ?: today.toString()}"></label>
+    <button class="buy-btn primary" type="submit"><i class="bi bi-calendar3"></i> Tạo báo cáo</button>
+    <span class="buy-range" th:if="${report!=null}" th:text="${report.period().label()}"></span>
+    <p class="alert bad" th:if="${filterError}" th:text="${filterError}"></p>
+  </form>
+  <div th:if="${report!=null}" th:with="r=${report}">
+    <section class="buy-metrics">
+      <article><div>Doanh thu<i class="bi bi-wallet2"></i></div>
+        <strong th:text="${#numbers.formatInteger(r.revenue(),1,'POINT')+' ₫'}"></strong><small>Đã thu, trước hoàn tiền</small></article>
+      <article><div>Sản phẩm bán<i class="bi bi-box-seam"></i></div>
+        <strong th:text="${#numbers.formatInteger(r.units(),1,'POINT')}"></strong><small th:text="${r.lines().size()+' dòng bán hàng'}"></small></article>
+      <article><div>Lãi gộp ước tính<i class="bi bi-graph-up-arrow"></i></div>
+        <strong th:classappend="${r.profit()<0?'loss':''}" th:text="${r.missing()>0 and r.missing()==r.lines().size()?'—':#numbers.formatInteger(r.profit(),1,'POINT')+' ₫'}"></strong>
+        <small th:text="${r.missing()==0?'Trước hoàn tiền và chi phí khác':r.missing()+' dòng thiếu giá vốn'}"></small></article>
+      <article><div>Giảm 30% vẫn lãi<i class="bi bi-tags"></i></div>
+        <strong th:text="${r.safe()+' / '+r.items().size()}"></strong>
+        <small th:text="${r.checked()==r.items().size()?'Mặt hàng trong danh mục':(r.items().size()-r.checked())+' mã chưa có giá vốn'}"></small></article>
+    </section>
+    <p class="profit-hint" th:if="${!demo and r.missing()>0}">
+      <i class="bi bi-exclamation-circle"></i> Chỉ cộng lãi cho dòng có phiếu nhập phù hợp. <a th:href="@{/quan-tri/nhap-hang}">Kiểm tra phiếu nhập ↗</a>
+    </p>
+    <section class="panel profit-list">
+      <div class="profit-toolbar">
+        <nav aria-label="Bảng báo cáo">
+          <button type="button" aria-pressed="true" data-view="detail">Chi tiết theo ngày</button>
+          <button type="button" aria-pressed="false" data-view="product">Theo mặt hàng</button>
+          <button type="button" aria-pressed="false" data-view="discount">Thử giảm giá</button>
+        </nav>
+        <input class="input" type="search" id="profit-filter" aria-label="Tìm sản phẩm" placeholder="Tìm mã hoặc tên sản phẩm">
+      </div>
+      <div id="detail" class="profit-view">
+        <p th:if="${r.lines().isEmpty()}" class="profit-empty">Chưa có đơn hoàn tất đã thu tiền trong kỳ này. Chọn kỳ khác hoặc xem Dữ liệu mẫu.</p>
+        <div class="buy-overflow" th:unless="${r.lines().isEmpty()}">
+          <table class="profits"><thead><tr><th>Ngày bán</th><th>Tên mặt hàng</th><th>SL</th><th>Giá gốc</th><th>Thuế / SP</th><th>Giá bán</th><th>Lãi / SP</th><th>Doanh thu</th><th>Tổng lãi</th></tr></thead>
+          <tbody><tr th:each="s : ${r.lines()}" th:attr="data-key=${s.sku()+' '+s.name()}" th:with="c=${s.cost()}">
+            <td><span th:text="${s.day()}"></span><small th:text="${s.payment()}"></small></td>
+            <td><b th:text="${s.name()}"></b><small th:text="${s.sku()+' · '+s.size()}"></small></td>
+            <td th:text="${s.units()}"></td>
+            <td><span th:text="${c==null?'—':#numbers.formatInteger(c.base(),1,'POINT')}"></span><small th:if="${c!=null}" th:text="${c.day()}"></small></td>
+            <td><span th:text="${c==null?'—':#numbers.formatInteger(c.tax(),1,'POINT')}"></span><small th:if="${c!=null}" th:text="${c.rate().stripTrailingZeros().toPlainString()+'%'}"></small></td>
+            <td><b th:text="${s.price()==null?'—':#numbers.formatInteger(s.price(),1,'POINT')}"></b><small class="off" th:if="${s.off()!=null}" th:text="${'−'+s.off()+'%'}"></small></td>
+            <td class="positive" th:classappend="${s.unitProfit()!=null and s.unitProfit()<0?'loss':''}" th:text="${s.unitProfit()==null?'—':#numbers.formatInteger(s.unitProfit(),1,'POINT')}"></td>
+            <td th:text="${#numbers.formatInteger(s.revenue(),1,'POINT')}"></td>
+            <td class="positive" th:classappend="${s.profit()!=null and s.profit()<0?'loss':''}" th:text="${s.profit()==null?'Thiếu giá vốn':#numbers.formatInteger(s.profit(),1,'POINT')}"></td>
+          </tr></tbody></table>
+        </div>
+        <p class="purchase-hint">Giá gốc, thuế và giá bán tính trên một sản phẩm. Lãi gộp bằng doanh thu trừ giá gốc và thuế đầu vào của số đã bán.</p>
+      </div>
+      <div id="product" class="profit-view" hidden>
+        <div class="buy-overflow">
+          <table class="profits"><thead><tr><th>Mã hàng</th><th>Tên mặt hàng</th><th>SL bán</th><th>Doanh thu</th><th>Lãi gộp</th></tr></thead>
+          <tbody><tr th:each="p : ${r.items()}" th:attr="data-key=${p.sku()+' '+p.name()}">
+            <td th:text="${p.sku()}"></td><td><b th:text="${p.name()}"></b></td><td th:text="${p.units()}"></td>
+            <td th:text="${#numbers.formatInteger(p.revenue(),1,'POINT')}"></td>
+            <td class="positive" th:classappend="${p.profit()!=null and p.profit()<0?'loss':''}" th:text="${p.profit()==null?'Thiếu giá vốn':#numbers.formatInteger(p.profit(),1,'POINT')}"></td>
+          </tr></tbody></table>
+        </div>
+        <p class="purchase-hint">Số lượng và doanh thu tính theo sản phẩm đã thu tiền. Chỉ cộng lãi khi có giá vốn.</p>
+      </div>
+      <div id="discount" class="profit-view" hidden>
+        <div class="buy-overflow">
+          <table class="profits"><thead><tr><th>Mã hàng</th><th>Tên mặt hàng</th><th>Giá niêm yết</th><th>Vốn gồm thuế</th><th>Giảm 20%</th><th>Giảm 25%</th><th>Giảm 30%</th><th>Ở mức 30%</th></tr></thead>
+          <tbody><tr th:each="p : ${r.items()}" th:attr="data-key=${p.sku()+' '+p.name()}">
+            <td th:text="${p.sku()}"></td><td><b th:text="${p.name()}"></b></td>
+            <td th:text="${#numbers.formatInteger(p.retail(),1,'POINT')}"></td>
+            <td th:text="${p.cost()==null?'—':#numbers.formatInteger(p.cost().full(),1,'POINT')}"></td>
+            <td th:each="pct : ${#numbers.sequence(20,30,5)}"><span th:text="${#numbers.formatInteger(p.price(pct),1,'POINT')}"></span>
+              <small th:if="${p.cost()!=null}" class="positive" th:classappend="${p.gain(pct)<=0?'loss':''}" th:text="${(p.gain(pct)>0?'Lãi ':p.gain(pct)<0?'Lỗ ':'')+#numbers.formatInteger((p.gain(pct)<0?-p.gain(pct):p.gain(pct)),1,'POINT')}"></small></td>
+            <td><span class="profit-tag" th:classappend="${p.cost()==null?'neutral':p.gain(30)<=0?'warn':''}" th:text="${p.status()}"></span></td>
+          </tr></tbody></table>
+        </div>
+        <p class="purchase-hint">Dòng trên là giá sau giảm, dòng dưới là lãi hoặc lỗ mỗi sản phẩm. Mức thử tính theo giá niêm yết và giá vốn gần nhất đến cuối kỳ, lấy mức vốn cao nhất giữa các size đã có phiếu. Không đổi giá trên web.</p>
+      </div>
+      <p id="profit-none" class="profit-empty" hidden>Không có sản phẩm phù hợp.</p>
+      <p class="purchase-hint">Đơn vị tiền là đồng. Ô tìm kiếm lọc bảng đang xem. Excel gồm hai bảng cho toàn kỳ đã chọn.</p>
+    </section>
+    <div class="profit-hint" th:if="${!demo}">
+      <span>Đơn hoàn tất đã thu tiền tính theo ngày đặt. Giá bán bình quân gồm ưu đãi và phí giao hàng phân bổ. Giá vốn ước tính từ phiếu gần nhất theo size đến ngày đặt, ưu tiên phiếu tổng kho nếu mới hơn.</span>
+      <a th:href="@{${r.period().link(false,null)}}" th:text="${'Đã hoàn trong kỳ '+#numbers.formatInteger(r.returns(),1,'POINT')+' ₫ · Xem doanh thu thuần ↗'}"></a>
+    </div>
+  </div>
+</main>
+<script defer th:src="@{/assets/studio/profit.js(v=136)}"></script></body></html>

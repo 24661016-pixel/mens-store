@@ -1,0 +1,12 @@
+/* Separate saved cart and direct purchase */
+.direct-buy-box{padding:20px;border:1px solid #e4ddd4;border-radius:16px;margin:20px 0;background:#fff}
+.direct-kicker{font-size:11px;font-weight:800;letter-spacing:.1em;color:#a65f39;margin:0 0 12px}
+.direct-buy-form{display:grid;gap:14px;margin:0 0 12px}
+.direct-buy-form label{display:grid;gap:6px;width:110px;font-size:13px;font-weight:700}
+.direct-buy-buttons{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.direct-buy-buttons .btn{min-height:48px;text-align:center;font-weight:800;white-space:normal}
+.saved-cart-photo{display:block;width:93px;height:93px;border-radius:9px;overflow:hidden;background:#f2efe8}
+.saved-cart-photo img{width:100%;height:100%;object-fit:contain}
+.saved-buy{display:inline-flex;margin-top:7px}
+.direct-checkout-notice{padding:12px;border:1px solid #e8d4c0;background:#faf1e6;color:#784522;border-radius:10px;font-size:13px;font-weight:700}
+@media(max-width:760px){.direct-buy-box{padding:14px}.direct-buy-buttons{grid-template-columns:1fr}.saved-cart-photo{width:64px;height:76px}}

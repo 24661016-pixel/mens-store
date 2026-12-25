@@ -1,0 +1,45 @@
+/* MENS STORE - inventory intake V5: mobile-first, no global overrides */
+.msiv5{max-width:1260px;margin:24px auto 72px;padding:0 18px;color:#232527}
+.msiv5 *{box-sizing:border-box}
+.msiv5-crumb{display:flex;gap:8px;align-items:center;color:#958a80;font-size:.82rem;margin-bottom:18px}
+.msiv5-crumb a{color:#975c3e;text-decoration:none}
+.msiv5-header{display:flex;gap:20px;align-items:center;justify-content:space-between;margin-bottom:20px}
+.msiv5-eyebrow{color:#a46642;font-weight:750;letter-spacing:.12em;font-size:.71rem}
+.msiv5-header h1{font-size:clamp(1.6rem,3vw,2.15rem);line-height:1.2;margin:8px 0;color:#222528}
+.msiv5-header p{color:#77716d;margin:0;max-width:640px;line-height:1.55}
+.msiv5-links{display:flex;flex-wrap:wrap;gap:8px}
+.msiv5-links a,.msiv5-bottom>a{border:1px solid #ded8d2;background:white;color:#76523d;text-decoration:none;padding:10px 12px;border-radius:10px;font-weight:650;font-size:.86rem;white-space:nowrap}
+.msiv5-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0}
+.msiv5-stats>div{display:flex;flex-direction:column;gap:6px;padding:20px;border-radius:16px;border:1px solid #e7e3de;background:white}
+.msiv5-stats span{font-size:.84rem;color:#77726d}.msiv5-stats strong{font-size:1.65rem;font-weight:800}
+.msiv5-notice{line-height:1.55;background:#fff8ef;border:1px solid #eddcc8;padding:16px 19px;border-radius:13px;margin:12px 0 22px;font-size:.9rem}
+.msiv5-flash{padding:13px 16px;border-radius:11px;margin-bottom:12px;line-height:1.5}
+.msiv5-flash--success{background:#eef7ee;color:#255b37}.msiv5-flash--error{background:#fff0f0;color:#a12f2f}
+.msiv5-tools{display:flex;gap:10px;margin:20px 0}.msiv5-tools label:first-child{flex:1}.msiv5-tools label{min-width:0}
+.msiv5-tools input,.msiv5-tools select{width:100%;padding:12px 14px;border:1px solid #dbd6d1;border-radius:11px;background:white;font:inherit}
+.msiv5-sr{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.msiv5-list{display:grid;gap:12px}.msiv5-item{background:#fff;border:1px solid #e7e2db;border-radius:17px;box-shadow:0 3px 15px #1b17110a;overflow:hidden}
+.msiv5-item[hidden],.msiv5-empty[hidden]{display:none}
+.msiv5-summary{cursor:pointer;display:flex;gap:15px;align-items:center;padding:16px;list-style:none}
+.msiv5-summary::-webkit-details-marker{display:none}.msiv5-summary:focus-visible{outline:2px solid #b36539;outline-offset:-3px}
+.msiv5-thumb{flex:0 0 78px}.msiv5-thumb img{width:78px;height:78px;object-fit:cover;border-radius:10px;background:#f5f2ed}
+.msiv5-prod{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}.msiv5-prod small{color:#b07249;font-weight:800;font-size:.74rem}.msiv5-prod strong{font-size:1.02rem;color:#242424}.msiv5-prod span{color:#888079;font-size:.82rem}
+.msiv5-count{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:85px}.msiv5-count small{color:#88817b;font-size:.75rem}.msiv5-count strong{font-size:1.55rem;color:#2c2d2e}
+.msiv5-state{border-radius:99px;padding:7px 11px;white-space:nowrap;font-size:.77rem;font-weight:700}.msiv5-state--ok{background:#edf6ee;color:#317348}.msiv5-state--pending{background:#fff4df;color:#96671c}.msiv5-state--mismatch{background:#ffefef;color:#a43030}
+.msiv5-arrow{font-size:1.3rem;color:#998b7d;transition:transform .12s}.msiv5-disclosure[open] .msiv5-arrow{transform:rotate(180deg)}
+.msiv5-inside{border-top:1px solid #eeeae6;padding:16px 20px 20px}
+.msiv5-context{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-bottom:14px}.msiv5-context span{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:13px;background:#f8f7f5;border-radius:10px}.msiv5-context b{font-size:.84rem;color:#69635d;font-weight:500}.msiv5-context strong{font-size:1rem}
+.msiv5-warn,.msiv5-advise{line-height:1.5;padding:12px 14px;border-radius:9px;font-size:.87rem}.msiv5-warn{background:#ffeded;color:#994040}.msiv5-advise{background:#fdf6e9;color:#72562c}
+.msiv5-form fieldset{padding:0;border:none;margin:18px 0 12px}.msiv5-form legend{margin-bottom:12px;font-weight:750;font-size:1rem}
+.msiv5-sizes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}.msiv5-size{padding:12px 10px;background:#faf9f7;border:1px solid #e8e3db;border-radius:12px;display:flex;flex-direction:column;gap:7px}
+.msiv5-size label{font-weight:800;text-align:center;color:#a45f3d}.msiv5-size input{min-width:0;width:100%;border:1px solid #d8d2cd;background:#fff;font-size:1rem;font-weight:700;text-align:center;border-radius:8px;padding:10px 2px}
+.msiv5-size input:focus-visible,.msiv5-tools input:focus-visible,.msiv5-tools select:focus-visible{outline:2px solid #bc744e;outline-offset:1px}
+.msiv5-balance{display:flex;gap:14px 22px;align-items:center;flex-wrap:wrap;padding:13px 0;border-bottom:1px solid #efebe6;color:#625d59;font-size:.86rem}
+.msiv5-balance b{color:#242424}.msiv5-balance-state{color:#23754b;font-weight:600}.msiv5-invalid{color:#a52e2e}
+.msiv5-bottom{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap;padding-top:17px}.msiv5-reason{display:flex;flex-direction:column;gap:7px;flex:1;min-width:240px;color:#4e4a46;font-size:.84rem;font-weight:600}
+.msiv5-reason input{padding:12px 13px;border:1px solid #ddd8d2;border-radius:10px;font:inherit;font-weight:400}
+.msiv5-bottom button{background:#a85d37;border:0;border-radius:11px;min-height:45px;padding:11px 16px;color:white;font:inherit;font-size:.9rem;font-weight:750;cursor:pointer}
+.msiv5-bottom button:disabled{background:#b7b3ae;cursor:not-allowed}.msiv5-bottom>a{min-height:45px;display:flex;align-items:center}
+.msiv5-empty{text-align:center;color:#858079;padding:35px}
+@media(max-width:850px){.msiv5-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.msiv5-header{align-items:flex-start;flex-direction:column}.msiv5-sizes{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:550px){.msiv5{padding:0 12px;margin-top:18px}.msiv5-tools{flex-direction:column}.msiv5-summary{gap:9px;padding:13px}.msiv5-thumb{flex-basis:56px}.msiv5-thumb img{width:56px;height:64px}.msiv5-prod strong{font-size:.89rem}.msiv5-count{min-width:55px}.msiv5-count strong{font-size:1.25rem}.msiv5-state{font-size:.67rem;padding:6px 7px}.msiv5-arrow{display:none}.msiv5-inside{padding:13px}.msiv5-context{grid-template-columns:1fr}.msiv5-sizes{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.msiv5-bottom button{width:100%}.msiv5-bottom>a{width:100%;justify-content:center}}

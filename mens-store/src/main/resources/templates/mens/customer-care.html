@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Hỗ trợ đơn hàng')}"></head>
+<body>
+<header th:replace="~{fragments :: header}"></header>
+<main class="container section mens-care-page">
+  <nav class="mens-breadcrumb"><a th:href="${guestCare ? '/theo-doi/' + careOrder.code() + '/' + careToken : '/tai-khoan/don-hang/' + careOrder.code()}">← Trở lại đơn hàng</a></nav>
+  <div class="eyebrow">MENS STORE / CHĂM SÓC KHÁCH HÀNG</div>
+  <h1 th:text="${'Hỗ trợ đơn ' + careOrder.code()}">Hỗ trợ đơn</h1>
+  <p class="muted">Bạn có thể yêu cầu hủy đơn còn chờ xác nhận, yêu cầu trả hàng sau khi nhận hoặc đánh giá sản phẩm.</p>
+  <div th:replace="~{fragments :: alerts}"></div>
+  <div class="mens-care-cards">
+    <section class="panel">
+      <h2>Yêu cầu hủy đơn</h2>
+      <p th:if="${!canCancel}" class="muted">Đơn đã xác nhận, đang giao hoặc đã hoàn tất không thể tự hủy. Vui lòng liên hệ cửa hàng nếu cần hỗ trợ.</p>
+      <form th:if="${canCancel}" method="post" th:action="${guestCare ? '/theo-doi/' + careOrder.code() + '/' + careToken + '/cham-soc/cancel' : '/tai-khoan/don-hang/' + careOrder.code() + '/cham-soc/cancel'}" onsubmit="return confirm('Xác nhận hủy đơn hàng này?');">
+        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+        <label>Lý do hủy đơn<select class="input" name="reason" required><option value="">Chọn lý do</option>
+          <option th:each="reason : ${cancelReasons}" th:value="${reason.key}" th:text="${reason.value}"></option></select></label>
+        <label>Ghi chú (nếu có)<textarea class="input" name="details" rows="3" maxlength="500"></textarea></label>
+        <button type="submit" class="btn btn-outline block">Hủy đơn hàng</button>
+      </form>
+    </section>
+    <section class="panel">
+      <h2>Yêu cầu trả hàng</h2>
+      <p th:if="${!canReturn}" class="muted">Tạo yêu cầu trong 7 ngày kể từ khi giao thành công; mỗi đơn một yêu cầu. Đơn chưa giao hoặc quá hạn chưa đủ điều kiện.</p>
+      <form th:if="${canReturn}" method="post" th:action="${guestCare ? '/theo-doi/' + careOrder.code() + '/' + careToken + '/cham-soc/return' : '/tai-khoan/don-hang/' + careOrder.code() + '/cham-soc/return'}">
+        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+        <label>Lý do trả hàng<select class="input" name="reason" required><option value="">Chọn lý do</option>
+          <option th:each="reason : ${returnReasons}" th:value="${reason.key}" th:text="${reason.value}"></option></select></label>
+        <label>Mô tả vấn đề (ít nhất 10 ký tự)<textarea class="input" name="details" minlength="10" maxlength="500" required rows="4" placeholder="Ghi rõ vấn đề với size, mẫu, màu hoặc tình trạng sản phẩm"></textarea></label>
+        <button class="btn btn-orange block" type="submit">Gửi yêu cầu trả hàng</button>
+      </form>
+      <p class="mens-small">Yêu cầu trả hàng phải được cửa hàng kiểm tra và xác nhận; gửi yêu cầu không đồng nghĩa đã hoàn tiền.</p>
+    </section>
+    <section class="panel">
+      <h2>Đánh giá sản phẩm đã mua</h2>
+      <p th:unless="${careOrder.status() == 'HOAN_TAT'}" class="muted">Chỉ gửi đánh giá sau khi đơn được xác nhận giao thành công.</p>
+      <form th:if="${careOrder.status() == 'HOAN_TAT'}" method="post" th:action="${guestCare ? '/theo-doi/' + careOrder.code() + '/' + careToken + '/cham-soc/review' : '/tai-khoan/don-hang/' + careOrder.code() + '/cham-soc/review'}">
+        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+        <label>Sản phẩm<select class="input" name="productId" required><option value="">Chọn sản phẩm</option>
+          <option th:each="p : ${careProducts}" th:value="${p.id()}" th:text="${p.name()}"></option></select></label>
+        <label>Đánh giá<select class="input" name="rating" required>
+          <option value="5">★★★★★ Rất tốt</option><option value="4">★★★★☆ Tốt</option>
+          <option value="3">★★★☆☆ Bình thường</option><option value="2">★★☆☆☆ Chưa hài lòng</option>
+          <option value="1">★☆☆☆☆ Kém</option></select></label>
+        <label>Nội dung đánh giá<textarea class="input" name="details" minlength="10" maxlength="1000" rows="4" required></textarea></label>
+        <button type="submit" class="btn btn-dark block">Gửi đánh giá</button>
+      </form>
+      <p class="mens-small">Mỗi sản phẩm trong một đơn được đánh giá một lần. Đánh giá cần được duyệt trước khi hiển thị.</p>
+    </section>
+  </div>
+  <section class="panel" th:if="${!careRequests.isEmpty()}">
+    <h2>Lịch sử yêu cầu</h2><div class="mens-request" th:each="r : ${careRequests}">
+      <strong th:text="${r.kind() == 'RETURN' ? 'Trả hàng' : 'Hủy đơn'}"></strong>
+      <b th:text="${r.status()}"></b>
+      <time th:text="${#temporals.format(r.createdAt(),'dd/MM/yyyy HH:mm')}"></time>
+      <p th:text="${r.details()}"></p>
+      <p th:if="${r.adminNote() != null and !r.adminNote().isBlank()}" th:text="${'Phản hồi cửa hàng: '+r.adminNote()}"></p>
+    </div>
+  </section>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+</body></html>

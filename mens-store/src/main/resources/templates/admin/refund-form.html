@@ -1,0 +1,31 @@
+<div xmlns:th="http://www.thymeleaf.org" th:fragment="settle" class="refund-entry" th:with="e=${settlements[r.id()]}">
+  <small th:if="${e==null}">Chưa đủ điều kiện ghi nhận hoàn tiền. Kiểm tra thanh toán của đơn.</small>
+  <th:block th:if="${e!=null}">
+    <div class="refund-saved" th:if="${e.amount()!=null}">
+      <strong th:text="${'Đã hoàn '+#numbers.formatInteger(e.amount(),1,'POINT')+' ₫'}"></strong>
+      <small th:text="${e.confirmation()}"></small>
+    </div>
+    <details th:if="${e.amount()==null}">
+      <summary>Ghi nhận hoàn tiền</summary>
+      <form th:action="@{/quan-tri/ho-tro-khach-hang/tra-hang/{id}/hoan-tien(id=${e.request()})}" method="post">
+        <strong th:text="${e.code()+' · Đã thu '+#numbers.formatInteger(e.limit(),1,'POINT')+' ₫'}"></strong>
+        <label>Số tiền đã hoàn (₫)
+          <input name="amount" type="number" inputmode="numeric" min="1" step="1" th:max="${e.limit()}" required class="input" placeholder="Nhập số tiền thực trả">
+        </label>
+        <label>Hình thức hoàn
+          <select name="method" required class="input">
+            <option value="">Chọn hình thức</option>
+            <option value="CASH">Tiền mặt</option>
+            <option value="BANK">Chuyển khoản</option>
+          </select>
+        </label>
+        <label>Ngày giờ đã hoàn (giờ Việt Nam)
+          <input name="refundedAt" type="datetime-local" required class="input" th:min="${e.minTime()}" th:max="${refundNow}" th:value="${refundNow}">
+        </label>
+        <small>Mỗi đơn ghi nhận một lần. Nhập tổng số tiền đã trả cho khách. Thao tác này chỉ cập nhật báo cáo.</small>
+        <label class="acknowledge"><input type="checkbox" name="acknowledged" value="true" required> Tôi đã hoàn tiền và kiểm tra số tiền.</label>
+        <button class="btn btn-dark" type="submit">Lưu khoản đã hoàn</button>
+      </form>
+    </details>
+  </th:block>
+</div>

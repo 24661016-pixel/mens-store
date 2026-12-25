@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<!-- mens-store: CHECKOUT_COPY_SIMPLIFIED_V1 -->
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Hoàn thiện đơn hàng')}"></head>
+<body>
+<header th:replace="~{fragments :: header}"></header>
+<section class="page-heading">
+  <div class="container">
+    <span class="eyebrow">mens-store / ĐẶT HÀNG</span>
+    <h1>Hoàn thiện đơn hàng của bạn</h1>
+    <p>Kiểm tra các món đồ đã chọn, thông tin người nhận và cách thanh toán.</p>
+  </div>
+</section>
+<main class="container section">
+  <div class="alert bad" role="alert" th:if="${checkoutError}" th:text="${checkoutError}"></div>
+  <div class="checkout-layout">
+    <form class="panel checkout-form" th:action="@{${directPurchase == true ? '/dat-hang/mua-ngay' : '/dat-hang'}}" th:object="${checkoutForm}" method="post">
+      <input type="hidden" name="checkoutToken" th:value="${checkoutToken}">
+      <h2>Thông tin nhận hàng</h2>
+      <div class="form-grid">
+        <label>Họ tên người nhận *
+          <input class="input" th:field="*{fullName}" minlength="2" maxlength="100" autocomplete="name" required>
+          <small class="field-error" th:errors="*{fullName}"></small>
+        </label>
+        <label>Số điện thoại *
+          <input class="input" type="tel" th:field="*{phone}" maxlength="10" pattern="0[0-9]{9}" autocomplete="tel" required>
+          <small class="field-error" th:errors="*{phone}"></small>
+        </label>
+      </div>
+      <label>Email (tùy chọn)
+        <input class="input" type="email" th:field="*{email}" maxlength="150" autocomplete="email">
+        <small class="field-error" th:errors="*{email}"></small>
+      </label>
+      <label>Địa chỉ giao hàng *
+        <input class="input" th:field="*{address}" minlength="5" maxlength="255" autocomplete="street-address"
+               required placeholder="Số nhà, tên đường, phường/xã, tỉnh/thành phố">
+        <small class="field-error" th:errors="*{address}"></small>
+      </label>
+      <label>Ghi chú (tùy chọn)
+        <textarea class="input" th:field="*{note}" rows="4" maxlength="500"
+                  placeholder="Ví dụ: Giao giờ hành chính"></textarea>
+        <small class="field-error" th:errors="*{note}"></small>
+      </label>
+      <p class="note">Size đã chọn được lưu tự động với từng sản phẩm. Cửa hàng xác nhận size thực tế trước khi giao.</p>
+      <!-- MENS_COMMERCE_ADDON_V1_CHECKOUT -->
+      <section class="mens-reward-checkout" th:if="${customerLoggedIn}">
+        <strong>Điểm thưởng</strong>
+        <p class="mens-point-tip">Bạn có <b th:text="${@mensCommerce.currentBalance()}">0</b> điểm · 1 điểm = 500đ.</p>
+        <label>Sử dụng điểm cho đơn hàng
+          <input class="input" type="number" min="0" step="1" th:max="${@mensCommerce.maximumForOrder(total)}"
+                 th:field="*{redeemPoints}">
+        </label>
+        <p class="mens-point-tip">Giảm tối đa 20% giá trị đơn. Điểm được trừ khi đặt hàng và hoàn lại nếu đơn hủy.</p>
+        <div id="mens-reward-preview" th:attr="data-total=${total == null ? 0 : total},data-max=${@mensCommerce.maximumForOrder(total)}">
+          <small>Giảm dự kiến: <b id="mens-reward-discount">0đ</b> · Còn thanh toán: <b id="mens-reward-total">0đ</b></small>
+        </div>
+      </section>
+      <h3>Phương thức thanh toán</h3>
+      <div class="payment-method">
+        <label><input type="radio" th:field="*{paymentMethod}" value="COD"> Thanh toán khi nhận hàng (COD)</label>
+        <p class="note">Thanh toán cho nhân viên giao hàng khi nhận đơn.</p>
+      </div>
+      <div class="payment-method">
+        <label><input type="radio" th:field="*{paymentMethod}" value="CHUYEN_KHOAN"
+                      th:disabled="${!transferConfigured}"> Chuyển khoản cho mens-store qua VietQR (Vietcombank)</label>
+        <p class="note" th:if="${transferConfigured}">Mã QR sẽ điền sẵn số tiền và nội dung theo tên tài khoản hoặc tên khách khi đặt hàng.
+          Ngân hàng nhận: <strong th:text="${bankName}"></strong>,
+          số tài khoản <strong th:text="${bankAccount}"></strong>.
+        </p>
+        <p class="note" th:unless="${transferConfigured}">mens-store chưa mở thanh toán chuyển khoản. Bạn có thể chọn thanh toán khi nhận hàng.</p>
+      </div>
+      <small class="field-error" th:errors="*{paymentMethod}"></small>
+      <button type="submit" class="btn btn-orange block">Đặt hàng tại mens-store →</button>
+      <p class="note">Sau khi xác nhận, hãy lưu mã đơn. Khách vãng lai xem xác nhận trong phiên trình duyệt hiện tại; khách có tài khoản xem thêm trong lịch sử đơn. Chuyển khoản cần được cửa hàng đối soát.</p>
+    </form>
+    <aside class="panel order-box">
+      <h2>Đơn hàng của bạn</h2>
+      <div class="summary-product" th:each="item : ${items}">
+        <img th:src="${#strings.startsWith(item.product().image(), '/') ? item.product().image() : '/' + item.product().image()}"
+             th:alt="${item.product().name()}">
+        <div>
+          <b th:text="${item.product().name()}">Trang phục mens-store</b>
+          <small class="ms-cart-size" th:text="${'Size: ' + item.sizeLabel()}"></small>
+          <small th:text="${'Số lượng: ' + item.quantity()}"></small>
+        </div>
+        <strong th:text="${#numbers.formatInteger(item.subtotal(),1,'POINT') + ' ₫'}"></strong>
+      </div>
+      <div class="summary-line final">
+        <span>Tổng cộng</span>
+        <strong th:text="${#numbers.formatInteger(total,1,'POINT') + ' ₫'}"></strong>
+      </div>
+      <p class="note">Hãy kiểm tra tên mẫu và số lượng trước khi xác nhận đơn.</p>
+      <a class="link" th:if="${directPurchase == true}" th:href="@{/san-pham/{id}(id=${directProductId})}">← Quay lại sản phẩm</a>
+      <a class="link" th:unless="${directPurchase == true}" th:href="@{/gio-hang}">← Chỉnh sửa giỏ hàng</a>
+    </aside>
+  </div>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+<!-- MENS_COMMERCE_ADDON_V1_JS -->
+<script>
+(function(){
+  const input=document.querySelector('[name="redeemPoints"]');
+  const info=document.getElementById('mens-reward-preview');
+  if(!input || !info) return;
+  const total=Math.max(0,Number(info.dataset.total)||0);
+  const maximum=Math.max(0,Number(info.dataset.max)||0);
+  const fmt=v=>Math.round(v).toLocaleString('vi-VN')+'đ';
+  const update=()=>{
+    const p=Math.max(0,Math.min(maximum,Math.floor(Number(input.value)||0)));
+    document.getElementById('mens-reward-discount').textContent=fmt(p*500);
+    document.getElementById('mens-reward-total').textContent=fmt(total-p*500);
+  };
+  input.addEventListener('input',update);update();
+})();
+</script>
+</body>
+</html>

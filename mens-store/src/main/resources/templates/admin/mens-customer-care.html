@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{admin/studio-layout :: head('Đánh giá và trả hàng')}">  <!-- MENS-ADMIN-CLEAN-UI-V1 -->
+  
+  
+</head>
+<body>
+<div th:replace="~{admin/studio-nav :: shell}"></div>
+<main class="container section mens-care-page">
+  <span class="eyebrow">MENS STORE / HỖ TRỢ KHÁCH</span><h1>Đánh giá và đổi trả</h1>
+  
+  <div th:replace="~{fragments :: alerts}"></div>
+  <section class="panel">
+    <h2>Yêu cầu hủy và trả hàng</h2>
+    <div class="tablewrap"><table><thead><tr><th>Đơn hàng</th><th>Loại</th><th>Lý do</th><th>Mô tả</th><th>Ngày gửi</th><th>Xử lý</th></tr></thead>
+      <tbody><tr th:each="r : ${requests}">
+        <td><a class="link" th:href="@{/quan-tri/don-hang/{id}/xu-ly(id=${r.orderId()})}" th:text="${'#' + r.orderId()}"></a></td>
+        <td th:text="${r.kind() == 'RETURN' ? 'Trả hàng' : 'Hủy đơn'}"></td><td th:text="${r.kind()=='RETURN' ? (returnReasons[r.reason()] ?: r.reason()) : r.reason()}"></td>
+        <td th:text="${r.details()}"></td><td th:text="${#temporals.format(r.createdAt(),'dd/MM/yyyy HH:mm')}"></td>
+        <td><span th:switch="${r.status()}">
+              <span th:case="'MOI'">Mới</span>
+              <span th:case="'DANG_XU_LY'">Đang kiểm tra</span>
+              <span th:case="'CHAP_NHAN'">Đã chấp nhận</span>
+              <span th:case="'TU_CHOI'">Đã từ chối</span>
+              <span th:case="'HOAN_THANH'">Đã xử lý</span>
+              <span th:case="*" th:text="${r.status()}"></span>
+            </span>
+            <th:block th:if="${r.kind()=='RETURN' and r.status()=='HOAN_THANH'}">
+              <div th:replace="~{admin/refund-form :: settle}"></div>
+            </th:block>
+          <form th:if="${r.kind() == 'RETURN' and (r.status() == 'MOI' or r.status() == 'DANG_XU_LY' or r.status() == 'CHAP_NHAN')}"
+                th:action="@{/quan-tri/ho-tro-khach-hang/tra-hang/{id}(id=${r.id()})}" method="post">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+            <select name="status" class="input" aria-label="Cập nhật trạng thái yêu cầu trả hàng">
+              <option th:if="${r.status() == 'MOI'}" value="DANG_XU_LY">Bắt đầu kiểm tra</option>
+              <option th:if="${r.status() == 'MOI' or r.status() == 'DANG_XU_LY'}" value="CHAP_NHAN">Chấp nhận trả hàng</option>
+              <option th:if="${r.status() == 'MOI' or r.status() == 'DANG_XU_LY'}" value="TU_CHOI">Từ chối yêu cầu</option>
+              <option th:if="${r.status() == 'CHAP_NHAN'}" value="HOAN_THANH">Xác nhận đã nhận hàng trả</option>
+            </select>
+            <textarea class="input" name="adminNote" maxlength="500" rows="2" placeholder="Ghi chú cho khách (bắt buộc nếu từ chối)"></textarea>
+            <button type="submit" class="btn btn-small btn-dark">Cập nhật</button>
+          </form>
+        </td>
+      </tr><tr th:if="${requests.isEmpty()}"><td colspan="6">Chưa có yêu cầu.</td></tr></tbody>
+    </table></div>
+    <p class="mens-small">Sau khi nhận lại hàng và trả tiền cho khách, chọn Ghi nhận hoàn tiền. Cửa hàng thực hiện chuyển tiền và nhập kho riêng.</p>
+  </section>
+  <section class="panel">
+    <h2>Đánh giá khách hàng</h2><div class="tablewrap"><table>
+      <thead><tr><th>Sản phẩm</th><th>Sao</th><th>Nội dung</th><th>Ngày gửi</th><th>Hiển thị</th></tr></thead>
+      <tbody><tr th:each="r : ${reviews}">
+        <td th:text="${r.productName()}"></td><td th:text="${r.rating() + '/5'}"></td>
+        <td th:text="${r.comment()}"></td><td th:text="${#temporals.format(r.createdAt(),'dd/MM/yyyy HH:mm')}"></td>
+        <td><form method="post" th:action="@{/quan-tri/ho-tro-khach-hang/danh-gia/{id}(id=${r.id()})}">
+          <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+          <input type="hidden" name="visible" th:value="${!r.visible()}">
+          <button class="btn btn-small" type="submit" th:text="${r.visible() ? 'Ẩn đánh giá' : 'Duyệt hiển thị'}"></button>
+        </form></td>
+      </tr><tr th:if="${reviews.isEmpty()}"><td colspan="5">Chưa có đánh giá.</td></tr></tbody>
+    </table></div>
+  </section>
+</main></body></html>
+<!-- MS_STUDIO_V13 -->
