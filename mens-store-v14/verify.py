@@ -19,12 +19,16 @@ with socket.socket() as sock:
     port=sock.getsockname()[1]
 base='http://127.0.0.1:'+str(port)
 def docker(*args, **options):
+    if args[0]=='exec':
+        args=('exec','--env','MYSQL_PWD',*args[1:])
+        options['env']={**os.environ,'MYSQL_PWD':dbpass}
     return sp.check_output(['docker',*args],**options)
 def sql(query):
     return docker('exec','-i',name,'mysql','--default-character-set=utf8mb4','-N','-ums14','-D','trial',input=query.encode()).decode().strip()
 
 @contextmanager
 def server(work, env):
+    print('Starting test application...',flush=True)
     log=work/'web-test.log'
     with log.open('wb') as out:
         proc=sp.Popen([java,'-Xmx448m','-jar',str(jar),'--server.address=127.0.0.1','--server.port='+str(port)],
@@ -122,8 +126,8 @@ def check():
 
 with tempfile.TemporaryDirectory(prefix='mens14-check-') as folder:
     tmp=Path(folder)
-    dbvars=dict(MYSQL_ROOT_PASSWORD=secrets.token_hex(22),MYSQL_DATABASE='trial',MYSQL_USER='ms14',MYSQL_PASSWORD=dbpass,MYSQL_PWD=dbpass)
-    docker('run','--rm','-d','--name',name,'--tmpfs','/var/lib/mysql:rw,size=512m','--memory=820m','-p','127.0.0.1::3306',
+    dbvars=dict(MYSQL_ROOT_PASSWORD=secrets.token_hex(22),MYSQL_DATABASE='trial',MYSQL_USER='ms14',MYSQL_PASSWORD=dbpass)
+    docker('run','--rm','-d','--name',name,'-p','127.0.0.1::3306',
            *sum((['-e',k] for k in dbvars),[]),'mysql:8.0','--innodb-buffer-pool-size=64M','--performance-schema=OFF',
            env={**os.environ,**dbvars})
     try:
@@ -132,12 +136,15 @@ with tempfile.TemporaryDirectory(prefix='mens14-check-') as folder:
         env=dict(PATH=os.environ['PATH'],HOME=folder,LANG='C.UTF-8',APP_ADMIN_USERNAME=admin,APP_ADMIN_PASSWORD=secret,
             DB_USER='ms14',DB_PASSWORD=dbpass,DB_URL='jdbc:mysql://'+endpoint+'/trial?useSSL=false&allowPublicKeyRetrieval=true&connectionTimeZone=Asia/Ho_Chi_Minh',
             SHOP_UPLOAD_DIR=str(tmp/'uploads'),AI_ENABLED='false')
-        for _ in range(100):
+        print('MySQL instance',name,flush=True)
+        for _ in range(60):
             try:
                 if docker('exec',name,'mysql','--protocol=TCP','-h127.0.0.1','-ums14','-N','trial','-e','select 1',stderr=sp.DEVNULL).strip()==b'1':break
-            except sp.CalledProcessError:pass
+            except sp.CalledProcessError:
+                if not docker('ps','-q','--filter','name='+name).strip():raise RuntimeError('Temporary DB exited')
             time.sleep(1)
         else:raise RuntimeError("Test DB timeout")
+        print('DB ready',flush=True)
         sql((app/'sql/mens_store.sql').read_text())
         with server(tmp,env):check()
         with server(tmp,env):
@@ -146,4 +153,4 @@ with tempfile.TemporaryDirectory(prefix='mens14-check-') as folder:
             assert sql('select count(*) from ms_contact')=='1'
         print('PASS restart with existing data. ALL CHECKS PASSED.')
     finally:
-        docker('stop','-t','8',name)
+        if docker('ps','-q','--filter','name='+name).strip(): docker('stop','-t','8',name)
