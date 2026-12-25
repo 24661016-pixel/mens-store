@@ -124,6 +124,54 @@ def check():
     assert link and 'PHÂN NHÓM SẢN PHẨM' in get(a,link[1]),'archive'
     print('PASS admin, REST, local AI, saved report',flush=True)
 
+
+def product_photo():
+    """Submit the real admin multipart form, then retrieve its PNG as a guest."""
+    from base64 import b64decode
+    a=client()
+    send(a,'/dang-nhap',username=admin,matKhau=secret)
+    form=get(a,'/quan-tri/san-pham/them')
+    assert 'multipart/form-data' in form and 'name="file"' in form
+    token=re.search(r'name="_csrf"[^>]*value="([^"]+)"',form)
+    assert token
+    fields=dict(_csrf=html.unescape(token[1]),sku='TRIALPNG14',name='Mẫu thử ảnh',
+                price='135000',categoryId='1',stock='0',active='true',
+                description='Dữ liệu thử',specifications='Cotton')
+    png=b64decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=')
+    boundary='MS'+secrets.token_hex(20)
+    start='--'+boundary+'\r\nContent-Disposition: form-data; name='
+    parts=[(start+'"'+k+'"\r\n\r\n'+v+'\r\n').encode() for k,v in fields.items()]
+    parts.append((start+'"file"; filename="trial.png"\r\nContent-Type: image/png\r\n\r\n').encode())
+    body=b''.join(parts)+png+('\r\n--'+boundary+'--\r\n').encode()
+    request=http.Request(base+'/quan-tri/san-pham/luu',data=body,
+            headers={'Content-Type':'multipart/form-data; boundary='+boundary,'Accept':'text/html'})
+    with a.open(request,timeout=20) as response:
+        assert response.status==200
+    row=sql("select san_pham_id,hinh_anh from san_pham where ma_san_pham='TRIALPNG14'")
+    assert row,'Admin did not save image'
+    item,image=row.split('\t')
+    assert re.fullmatch(r'uploads/[a-f0-9-]+\.png',image)
+    guest=client()
+    assert '/'+image in get(guest,'/san-pham/'+item)
+    with guest.open(base+'/'+image,timeout=10) as response:
+        assert response.headers.get_content_type()=='image/png' and response.read(8)==png[:8]
+    print('PASS multipart image, product detail and public PNG',flush=True)
+
+def postman(tmp):
+    """Set NEWMAN to a local Newman executable to also run the collection."""
+    if not os.environ.get('NEWMAN'):
+        print('Postman skipped (set NEWMAN to run)')
+        return
+    collection=tmp/'suite.json'
+    source=(app/'mens-store.postman_collection.json').read_text()
+    collection.write_text(source.replace('http://localhost:8080',base))
+    values=dict(baseUrl=base,adminLogin=admin,adminPassword=secret)
+    envfile=tmp/'postman-temporary.json'
+    envfile.write_text(json.dumps({'name':'isolated-test','values':[
+        {'key':k,'value':v,'enabled':True} for k,v in values.items()]}))
+    sp.run([os.environ['NEWMAN'],'run',str(collection),'-e',str(envfile),
+        '--color','off','--reporters','cli','--reporter-cli-no-console'],check=True)
+
 with tempfile.TemporaryDirectory(prefix='mens14-check-') as folder:
     tmp=Path(folder)
     dbvars=dict(MYSQL_ROOT_PASSWORD=secrets.token_hex(22),MYSQL_DATABASE='trial',MYSQL_USER='ms14',MYSQL_PASSWORD=dbpass)
@@ -151,6 +199,9 @@ with tempfile.TemporaryDirectory(prefix='mens14-check-') as folder:
             assert sql('select count(*) from san_pham')=='20'
             assert sql('select count(*) from don_hang')=='1'
             assert sql('select count(*) from ms_contact')=='1'
-        print('PASS restart with existing data. ALL CHECKS PASSED.')
+            print('PASS restart with existing data',flush=True)
+            postman(tmp)
+            product_photo()
+        print('ALL ENABLED CHECKS PASSED.')
     finally:
         if docker('ps','-q','--filter','name='+name).strip(): docker('stop','-t','8',name)
